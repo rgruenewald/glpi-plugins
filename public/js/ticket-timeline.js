@@ -65,7 +65,11 @@
     } else {
         scheduleSync();
     }
-    for (const event of ['show.bs.collapse', 'shown.bs.collapse', 'hide.bs.collapse', 'hidden.bs.collapse']) {
+    // The fallback modal lives under body, outside the observed ticket subtree.
+    for (const event of [
+        'show.bs.collapse', 'shown.bs.collapse', 'hide.bs.collapse', 'hidden.bs.collapse',
+        'shown.bs.modal', 'hidden.bs.modal', 'ticketmailer:compose-mounted',
+    ]) {
         document.addEventListener(event, scheduleSync);
     }
     if (typeof $ === 'function') {
