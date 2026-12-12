@@ -6,19 +6,19 @@
 class PluginTicketmailerHistory
 {
     /** @return array<int, string> Document ID => first public source. */
-    private static function publicDocuments(Ticket $ticket, ?array $requested = null): array
+    private static function publicDocuments(int $ticketId, ?array $requested = null): array
     {
         global $DB;
 
         $item_ids = [
-            'Ticket' => [(int) $ticket->getField('id')],
+            'Ticket' => [$ticketId],
             'ITILFollowup' => [],
         ];
         foreach ($DB->request([
             'SELECT' => ['id'],
             'FROM' => 'glpi_itilfollowups',
             'WHERE' => [
-                'items_id' => (int) $ticket->getField('id'),
+                'items_id' => $ticketId,
                 'itemtype' => 'Ticket',
                 'is_private' => 0,
             ],
@@ -55,13 +55,13 @@ class PluginTicketmailerHistory
     }
 
     /** @return array<int, array{filename:string, mime:string, path:string, date:string, source:string}> */
-    private static function files(Ticket $ticket, ?array $requested = null): array
+    private static function files(int $ticketId, ?array $requested = null): array
     {
         global $DB;
         if ($requested === []) {
             return [];
         }
-        $sources = self::publicDocuments($ticket, $requested);
+        $sources = self::publicDocuments($ticketId, $requested);
         $files = [];
         foreach (array_chunk(array_keys($sources), 500) as $ids) {
             $rows = [];
@@ -95,7 +95,7 @@ class PluginTicketmailerHistory
         $available = [];
         $url = PluginTicketmailerConfig::getWebDir() . '/front/history_attachment.php'
             . '?tickets_id=' . (int) $ticket->getField('id') . '&documents_id=';
-        foreach (self::files($ticket) as $id => $file) {
+        foreach (self::files((int) $ticket->getField('id')) as $id => $file) {
             $available[] = [
                 'id' => $id,
                 'filename' => $file['filename'],
@@ -113,7 +113,7 @@ class PluginTicketmailerHistory
     /** @return array{filename:string, mime:string, path:string}|null */
     public static function resolveAttachment(Ticket $ticket, int $documents_id): ?array
     {
-        $file = self::files($ticket, [$documents_id])[$documents_id] ?? null;
+        $file = self::files((int) $ticket->getField('id'), [$documents_id])[$documents_id] ?? null;
         return $file === null ? null : [
             'filename' => $file['filename'], 'mime' => $file['mime'], 'path' => $file['path'],
         ];
@@ -176,7 +176,7 @@ class PluginTicketmailerHistory
     public static function attachOutboundDocuments(Ticket $ticket, array $attachments): void
     {
         $existing = array_filter(array_column($attachments, 'source_documents_id'));
-        $public = self::files($ticket, array_values(array_unique(array_map('intval', $existing))));
+        $public = self::files((int) $ticket->getField('id'), array_values(array_unique(array_map('intval', $existing))));
         foreach ($attachments as $attachment) {
             // Selected public documents already exist. Never duplicate them on each reply.
             if (!empty($attachment['source_documents_id'])) {
@@ -300,7 +300,7 @@ class PluginTicketmailerHistory
             }
             $ids[$id] = $id;
         }
-        $files = self::files($ticket, array_values($ids));
+        $files = self::files((int) $ticket->getField('id'), array_values($ids));
         $selected = [];
         foreach ($ids as $id) {
             $file = $files[$id] ?? throw new InvalidArgumentException('A selected history attachment is no longer available.');

@@ -963,7 +963,7 @@ parameters:
 		-
 			message: '#^Instantiated class Document not found\.$#'
 			identifier: class.notFound
-			count: 4
+			count: 2
 			path: inc/history.class.php
 
 		-
@@ -974,12 +974,6 @@ parameters:
 
 		-
 			message: '#^Instantiated class User not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: inc/history.class.php
-
-		-
-			message: '#^Parameter \$document of method PluginTicketmailerHistory\:\:filename\(\) has invalid type Document\.$#'
 			identifier: class.notFound
 			count: 1
 			path: inc/history.class.php
