@@ -10,6 +10,37 @@ final class PluginIdentityTest extends TestCase
     private const REPO_ROOT = __DIR__ . '/..';
 
     #[Test]
+    public function assets_follow_the_host_page_even_behind_the_front_controller(): void
+    {
+        require_once self::REPO_ROOT . '/setup.php';
+        require_once self::REPO_ROOT . '/inc/config.class.php';
+        $server = $_SERVER;
+        $previous = $GLOBALS['PLUGIN_HOOKS'] ?? null;
+        try {
+            $_SERVER['SCRIPT_NAME'] = '/index.php';
+            foreach ([
+                '/front/central.php?next=ticket.form.php' => [],
+                '/front/config.form.php' => [],
+                '/plugins/other/front/new.php' => [],
+                '/glpi/plugins/ticketmailer/front/config.form.php' => ['settings'],
+                '/marketplace/ticketmailer/front/new.php' => ['proactive-images', 'composer', 'compose-workspace'],
+                '/plugins/ticketmailer/front/compose.php' => ['composer', 'compose-workspace'],
+                '/front/ticket.form.php?id=42' => ['composer', 'compose-workspace', 'ticket-timeline', 'compose-modal', 'compose-dock'],
+            ] as $uri => $scripts) {
+                $_SERVER['REQUEST_URI'] = $uri;
+                $GLOBALS['PLUGIN_HOOKS'] = [];
+                plugin_init_ticketmailer();
+                self::assertSame(array_map(static fn ($name) => "public/js/$name.js", $scripts),
+                    $GLOBALS['PLUGIN_HOOKS']['add_javascript']['ticketmailer'] ?? [], $uri);
+                self::assertSame(in_array('composer', $scripts, true), isset($GLOBALS['PLUGIN_HOOKS']['add_css']['ticketmailer']), $uri);
+            }
+        } finally {
+            $_SERVER = $server;
+            $GLOBALS['PLUGIN_HOOKS'] = $previous;
+        }
+    }
+
+    #[Test]
     public function ticketmailer_is_the_only_active_bootstrap_identity(): void
     {
         $setup = (string) file_get_contents(self::REPO_ROOT . '/setup.php');

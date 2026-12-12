@@ -51,10 +51,13 @@
                 // Enter in this search field must not trigger the form's Send button.
                 if (event.key === 'Enter') event.preventDefault();
             });
+            let entries;
             filter?.addEventListener('input', event => {
                 const query = event.target.value.trim().toLocaleLowerCase();
-                for (const row of files.querySelectorAll('li')) {
-                    row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
+                entries ??= Array.from(files.querySelectorAll('li'), row => [row, row.textContent.toLocaleLowerCase()]);
+                for (const [row, label] of entries) {
+                    const hidden = !label.includes(query);
+                    if (row.hidden !== hidden) row.hidden = hidden;
                 }
             });
         }

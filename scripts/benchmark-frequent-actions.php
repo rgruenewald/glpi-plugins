@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 // Standalone, synthetic benchmark. No GLPI bootstrap, network, or persistent writes.
 $source = $argv[1] ?? dirname(__DIR__);
+function __(string $message, string $domain = ''): string { return $message; }
+require_once $source . '/inc/config.class.php';
 require_once $source . '/inc/recipients.class.php';
 require_once $source . '/inc/mailboxguard.class.php';
 require_once $source . '/inc/history.class.php';

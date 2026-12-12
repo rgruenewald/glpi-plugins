@@ -1,9 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const source = fs.readFileSync(__dirname + "/../public/js/composer.js", "utf8");
-const start = source.indexOf("    function initProactiveImages(form)");
-const end = source.indexOf("function initForm(form)", start);
+const source = fs.readFileSync(__dirname + "/../public/js/proactive-images.js", "utf8");
 let handler;
 let submit;
 let releaseFirst;
@@ -41,7 +39,8 @@ const sandbox = {
         });
     },
 };
-vm.runInNewContext(source.slice(start, end) + ";initProactiveImages(form);", { ...sandbox, form });
+vm.runInNewContext(source, sandbox);
+sandbox.window.ticketmailerProactiveImages(form, sandbox.queueAjax, sandbox.setAjaxCsrf);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
     const blob = { blob() { return {}; }, filename() { return "image.png"; } };

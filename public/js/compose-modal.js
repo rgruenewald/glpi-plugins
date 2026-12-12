@@ -33,6 +33,8 @@
                     url: modal.dataset.composeUrl,
                     data: { _in_modal: 1 },
                     dataType: 'html',
+                    // The response is mounted explicitly, not by GLPI's tab loader.
+                    global: false,
                 }).done(resolve).fail(reject);
             }).catch((error) => {
                 state.pending = null;
@@ -120,5 +122,7 @@
     }
     if (document.readyState === 'complete') schedule();
     else window.addEventListener('load', schedule, { once: true });
-    $(document).ajaxComplete(schedule);
+    $(document).ajaxComplete((event, xhr, settings) => {
+        if (settings?.dataType !== 'json' && settings?.dataType !== 'script') schedule();
+    });
 })();

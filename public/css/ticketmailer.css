@@ -256,9 +256,7 @@
 	min-width: 0;
 	order: 1;
 }
-[data-ticketmailer-panel="internal_note"] .ticketmailer-note-template,
-[data-ticketmailer-panel="internal_note"] .ticketmailer-note-solution-template,
-[data-ticketmailer-panel="internal_note"] .ticketmailer-note-source {
+[data-ticketmailer-panel="internal_note"] :is(.ticketmailer-note-template, .ticketmailer-note-solution-template, .ticketmailer-note-source) {
 	grid-row: 1;
 }
 [data-ticketmailer-panel="internal_note"] .ticketmailer-note-template {
@@ -685,9 +683,7 @@ ul.legacy-timeline-actions li .ticketmailer-timeline-action i {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	[data-ticketmailer-panel="internal_note"] .ticketmailer-note-template,
-	[data-ticketmailer-panel="internal_note"] .ticketmailer-note-solution-template,
-	[data-ticketmailer-panel="internal_note"] .ticketmailer-note-source {
+	[data-ticketmailer-panel="internal_note"] :is(.ticketmailer-note-template, .ticketmailer-note-solution-template, .ticketmailer-note-source) {
 		grid-column: 1;
 		grid-row: auto;
 	}
@@ -704,10 +700,9 @@ ul.legacy-timeline-actions li .ticketmailer-timeline-action i {
 		justify-self: end;
 	}
 
-	.ticketmailer-mail-row:not(.ticketmailer-mail-row--followup-meta) {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 0.25rem;
+	.ticketmailer-compose .ticketmailer-mail-row:not(.ticketmailer-mail-row--followup-meta) {
+		flex-wrap: wrap;
+		gap: .35rem;
 	}
 
 	.ticketmailer-mail-row:not(.ticketmailer-mail-row--followup-meta)
@@ -1163,22 +1158,15 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
 }
 @media (max-width: 640px) {
     .ticketmailer-dock .ticketmailer-dock-header { display: none; }
-    .ticketmailer-compose .ticketmailer-mail-row:not(.ticketmailer-mail-row--followup-meta) {
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: .35rem;
-    }
     .ticketmailer-compose input[name=subject] { flex-basis: 12rem; }
     .ticketmailer-compose input.ticketmailer-recipient-input { flex-basis: 7rem; min-width: 6rem; }
     .ticketmailer-compose .ticketmailer-recipient-control { padding-block: 0; }
     .ticketmailer-delivery-mode label, .ticketmailer-compose :is(button, summary, select),
     .ticketmailer-note-actions :is(button, select) { min-height: 44px; }
     .ticketmailer-compose :is(button, .ticketmailer-attachment-open) { min-width: 44px; }
-    .ticketmailer-compose .ticketmailer-actions { justify-content: space-between; padding-inline: 0; }
+    .ticketmailer-compose .ticketmailer-actions { justify-content: space-between; padding-inline: 0; align-items: end; }
     .ticketmailer-compose .ticketmailer-status { margin-inline: 0; flex-direction: column; gap: .1rem; align-items: start; }
     .ticketmailer-actions [data-discard], .ticketmailer-actions [data-ticketmailer-dock-cancel] { order: 2; }
-    .ticketmailer-compose .ticketmailer-actions { align-items: end; }
     .ticketmailer-compose .ticketmailer-actions [type=submit] { white-space: normal; }
     .ticketmailer-dock .ticketmailer-actions { padding-block: .2rem; }
     .ticketmailer-dock .ticketmailer-mail-row .ticketmailer-mail-label { flex: 0 0 auto; }

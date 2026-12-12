@@ -116,6 +116,35 @@ async function main() {
   await page.waitForTimeout(80);
   assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),false);
   await page.evaluate(()=>document.querySelector('#observed').remove());
+
+  // Bootstrap mounts the fallback modal outside the observed ticket subtree.
+  await page.evaluate(() => {
+   const host = document.createElement('main');
+   host.innerHTML = '<div id="itil-object-container"></div>';
+   document.body.append(host);
+   window.ajaxComplete();
+  });
+  const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await settle();
+  await page.evaluate(() => {
+   const modal = document.createElement('div');
+   modal.id = 'external-modal';
+   modal.innerHTML = '<form class="ticketmailer-compose">Message</form>';
+   document.body.append(modal);
+   window.ajaxComplete();
+  });
+  await settle();
+  const active = () => page.evaluate(() => document.body.classList.contains('ticketmailer-compose-active'));
+  assert.equal(await active(), true);
+  for (const event of ['hidden.bs.modal', 'shown.bs.modal', 'hidden.bs.modal', 'ticketmailer:compose-mounted']) {
+   await page.evaluate(name => {
+    const modal = document.querySelector('#external-modal');
+    modal.hidden = name === 'hidden.bs.modal';
+    modal.dispatchEvent(new Event(name, { bubbles: true }));
+   }, event);
+   await settle();
+   assert.equal(await active(), event !== 'hidden.bs.modal', event);
+  }
  }
  await setup();
  for(const width of [1280,390]) {

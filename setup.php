@@ -42,15 +42,31 @@ function plugin_init_ticketmailer(): void
 
     $PLUGIN_HOOKS['csrf_compliant']['ticketmailer'] = true;
     $PLUGIN_HOOKS['menu_toadd']['ticketmailer'] = ['helpdesk' => 'PluginTicketmailerProactive'];
-    $PLUGIN_HOOKS['add_css']['ticketmailer'] = 'public/css/ticketmailer.css';
-    $PLUGIN_HOOKS['add_javascript']['ticketmailer'] = [
-        'public/js/composer.js',
-        'public/js/settings.js',
-        'public/js/ticket-timeline.js',
-        'public/js/compose-modal.js',
-        'public/js/compose-dock.js',
-        'public/js/compose-workspace.js',
-    ];
+    // GLPI loads timeline tabs asynchronously into the ticket page. Register
+    // against the hosting page, not the presence of a form in the initial DOM.
+    // During plugin init SCRIPT_NAME may still point to GLPI's front controller.
+    $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? '', 2)[0]);
+    $page = basename($path);
+    if ($page !== 'ticket.form.php' && !str_ends_with(dirname($path), '/ticketmailer/front')) {
+        $page = '';
+    }
+    if ($page === 'config.form.php') {
+        $PLUGIN_HOOKS['add_javascript']['ticketmailer'] = ['public/js/settings.js'];
+    } elseif (in_array($page, ['ticket.form.php', 'compose.php', 'new.php', 'send.php', 'log_entry.php'], true)) {
+        $PLUGIN_HOOKS['add_css']['ticketmailer'] = 'public/css/ticketmailer.css';
+        if ($page !== 'log_entry.php') {
+            $scripts = ['public/js/composer.js', 'public/js/compose-workspace.js'];
+            if (in_array($page, ['new.php', 'send.php'], true)) {
+                array_unshift($scripts, 'public/js/proactive-images.js');
+            }
+            if ($page === 'ticket.form.php') {
+                $scripts[] = 'public/js/ticket-timeline.js';
+                $scripts[] = 'public/js/compose-modal.js';
+                $scripts[] = 'public/js/compose-dock.js';
+            }
+            $PLUGIN_HOOKS['add_javascript']['ticketmailer'] = $scripts;
+        }
+    }
 
     PluginTicketmailerConfig::applyTimelineOrderForCurrentTicket();
 
