@@ -26,18 +26,31 @@
         );
         document.body?.classList.toggle('ticketmailer-compose-active', composeActive);
         document.querySelectorAll('.ticketmailer-timeline-action').forEach((action) => {
-            action.hidden = nativeActive;
+            if (action.hidden !== nativeActive) action.hidden = nativeActive;
         });
         // GLPI hides both action groups whenever any timeline form opens.
         if (typeof $ === 'function' && !document.body.classList.contains('ticketmailer-docking')) {
-            const mainActions = $('#itil-footer .main-actions, #right-actions');
             const answerActions = $('#itil-footer .answer-action, #itil-footer .dropdown-toggle-split');
             if (typeof answerActions.toggle === 'function') answerActions.toggle(!composeActive);
-            if (composeActive) mainActions.toggle(true);
+            if (composeActive) $('#itil-footer .main-actions, #right-actions').toggle(true);
         }
         // Attribute writes must not feed back into the observer.
-        if (classObserver) classObserver.takeRecords();
+        if (classObserver) {
+            classObserver.takeRecords();
+            observeTicket();
+        }
     };
+    let observedHost;
+    function observeTicket() {
+        const host = document.getElementById?.('itil-object-container')?.parentElement || document.body;
+        if (host === observedHost) return;
+        classObserver.disconnect();
+        observedHost = host;
+        classObserver.observe(host, {
+            subtree: true, attributes: true, childList: true, attributeOldValue: true,
+            attributeFilter: ['class', 'style', 'hidden'],
+        });
+    }
     // Collapse, Ajax and observer notifications often describe the same update.
     const scheduleSync = () => {
         if (syncPending) return;
@@ -61,7 +74,9 @@
             .on('shown.bs.collapse', scheduleSync)
             .on('hide.bs.collapse', scheduleSync)
             .on('hidden.bs.collapse', scheduleSync)
-            .ajaxComplete(scheduleSync);
+            .ajaxComplete((event, xhr, settings) => {
+                if (settings?.dataType !== 'json' && settings?.dataType !== 'script') scheduleSync();
+            });
     }
     if (typeof MutationObserver !== 'undefined' && document.body) {
         classObserver = new MutationObserver((records) => {
@@ -84,10 +99,6 @@
                 scheduleSync();
             }
         });
-        classObserver.observe(document.body, {
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['class', 'style', 'hidden'], childList: true, attributeOldValue: true,
-        });
+        observeTicket();
     }
 })();

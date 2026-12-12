@@ -41,7 +41,7 @@
         bar.title = bar.getAttribute('aria-label');
         bar.innerHTML = '<i class="ti ti-grip-vertical" aria-hidden="true"></i>';
         let preferred = readSplit();
-        let value, min, max, width, direction, drag;
+        let value, min, max, width, direction, drag, renderFrame = null, pendingRender;
 
         function render(percent) {
             value = Math.max(min, Math.min(max, percent));
@@ -50,7 +50,24 @@
             bar.setAttribute('aria-valuenow', String(Math.round(value)));
         }
 
+        function scheduleRender(percent) {
+            pendingRender = percent;
+            if (renderFrame !== null) return;
+            renderFrame = requestAnimationFrame(() => {
+                renderFrame = null;
+                render(pendingRender);
+            });
+        }
+
+        function clearFrame() {
+            if (renderFrame !== null) {
+                cancelAnimationFrame(renderFrame);
+                renderFrame = null;
+            }
+        }
+
         function save(percent) {
+            clearFrame();
             render(percent);
             preferred = value;
             try {
@@ -60,6 +77,7 @@
 
         function cancel() {
             if (!drag) return;
+            clearFrame();
             const { id } = drag;
             drag = null;
             if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
@@ -91,11 +109,12 @@
         });
         bar.addEventListener('pointermove', (event) => {
             if (drag?.id !== event.pointerId) return;
-            render(drag.start + direction * (event.clientX - drag.x) * 100 / width);
+            scheduleRender(drag.start + direction * (event.clientX - drag.x) * 100 / width);
         });
         bar.addEventListener('pointerup', (event) => {
             if (drag?.id !== event.pointerId) return;
-            if (value !== drag.start) save(value);
+            if (renderFrame !== null) save(pendingRender);
+            else if (value !== drag.start) save(value);
             drag = null;
         });
         for (const type of ['pointercancel', 'lostpointercapture']) {

@@ -326,6 +326,13 @@ global.XMLHttpRequest = class {
 };
 
 require("../public/js/composer.js");
+const mountQueries = [];
+listeners["ticketmailer:compose-mounted"]({target: {
+	querySelectorAll(selector) { mountQueries.push(selector); return []; },
+}});
+assert.deepEqual(mountQueries, [".ticketmailer-compose", "[data-ticketmailer-delivery]"]);
+ajaxComplete(null, null, {dataType: "json"});
+assert.equal(deliveryModePanels.internal_note.queryCount, 0, "JSON completion does not initialize unrelated forms");
 listeners.DOMContentLoaded();
 assert.equal(
 	deliveryModePanels.email.hidden,
@@ -557,7 +564,7 @@ const composerCss = require("node:fs").readFileSync(
 );
 assert.match(composerCss, /\.ticketmailer-note-solution-template \{\s*grid-column: 2;/, "solution templates appear immediately after answer templates on desktop");
 assert.match(composerCss, /\.ticketmailer-note-source \{\s*grid-column: 3;/, "source follows both template dropdowns on desktop");
-assert.match(composerCss, /\.ticketmailer-note-template,[\s\S]*?\.ticketmailer-note-solution-template,[\s\S]*?\.ticketmailer-note-source \{\s*grid-row: 1;/, "desktop template controls share one row despite native DOM order");
+assert.match(composerCss, /:is\(\.ticketmailer-note-template, \.ticketmailer-note-solution-template, \.ticketmailer-note-source\) \{\s*grid-row: 1;/, "desktop template controls share one row despite native DOM order");
 const composeTemplate = require("node:fs").readFileSync(
 	require.resolve("../templates/compose.html.twig"),
 	"utf8",

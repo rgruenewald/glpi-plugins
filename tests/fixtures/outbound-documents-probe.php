@@ -46,7 +46,10 @@ class TestDatabase {
     public function request($criteria, array $where = []): array {
         $table = is_array($criteria) ? ($criteria['FROM'] ?? '') : $criteria;
         if ($table === 'glpi_itilfollowups') return [];
-        return [['items_id'=>42, 'documents_id'=>5]];
+        if ($table === 'glpi_documents') {
+            return [['id'=>5, 'filename'=>'existing.txt', 'filepath'=>'existing.txt', 'mime'=>'text/plain', 'date_creation'=>'']];
+        }
+        return in_array(5, $criteria['WHERE']['documents_id'] ?? [5], true) ? [['items_id'=>42, 'documents_id'=>5]] : [];
     }
 }
 $DB = new TestDatabase();

@@ -105,7 +105,7 @@ global.MutationObserver = class {
 		}
 	}
 
-	takeRecords() { return []; } observe() {}
+	takeRecords() { return []; } observe() {} disconnect() {}
 
 	disconnect() {}
 };
@@ -254,6 +254,9 @@ assert.equal(
 	"timeline actions remain available after the compose form is closed",
 );
 
+ajaxComplete(null, null, {dataType: 'json'});
+ajaxComplete(null, null, {dataType: 'script'});
+assert.equal(frame, null, 'non-HTML requests do not rescan the timeline');
 const queriesBefore = queryCount;
 for (let i = 0; i < 20; i++) ajaxComplete();
 assert.equal(queryCount, queriesBefore, "events defer DOM reads until the next frame");

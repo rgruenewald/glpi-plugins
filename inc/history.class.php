@@ -5,10 +5,8 @@
  */
 class PluginTicketmailerHistory
 {
-    /**
-     * @return list<array{id:int, filename:string, mime:string, preview_url:string, origin:string, size:string, date:string}>
-     */
-    public static function availableAttachments(Ticket $ticket): array
+    /** @return array<int, string> Document ID => first public source. */
+    private static function publicDocuments(Ticket $ticket, ?array $requested = null): array
     {
         global $DB;
 
@@ -17,6 +15,7 @@ class PluginTicketmailerHistory
             'ITILFollowup' => [],
         ];
         foreach ($DB->request([
+            'SELECT' => ['id'],
             'FROM' => 'glpi_itilfollowups',
             'WHERE' => [
                 'items_id' => (int) $ticket->getField('id'),
@@ -34,10 +33,12 @@ class PluginTicketmailerHistory
             }
             $links_by_item = [];
             foreach ($DB->request([
+                'SELECT' => ['items_id', 'documents_id'],
                 'FROM' => 'glpi_documents_items',
                 'WHERE' => [
                     'itemtype' => $itemtype,
                     'items_id' => $ids,
+                    ...($requested === null ? [] : ['documents_id' => $requested]),
                 ],
             ]) as $link) {
                 $links_by_item[(int) $link['items_id']][] = (int) $link['documents_id'];
@@ -50,58 +51,72 @@ class PluginTicketmailerHistory
             }
         }
 
+        return $documents;
+    }
+
+    /** @return array<int, array{filename:string, mime:string, path:string, date:string, source:string}> */
+    private static function files(Ticket $ticket, ?array $requested = null): array
+    {
+        global $DB;
+        if ($requested === []) {
+            return [];
+        }
+        $sources = self::publicDocuments($ticket, $requested);
+        $files = [];
+        foreach (array_chunk(array_keys($sources), 500) as $ids) {
+            $rows = [];
+            foreach ($DB->request([
+                'SELECT' => ['id', 'filename', 'name', 'filepath', 'mime', 'date_creation'],
+                'FROM' => 'glpi_documents',
+                'WHERE' => ['id' => $ids],
+            ]) as $row) {
+                $rows[(int) $row['id']] = $row;
+            }
+            foreach ($ids as $id) {
+                $row = $rows[$id] ?? null;
+                if (!$row || ($path = self::documentPath((string) $row['filepath'])) === null) {
+                    continue;
+                }
+                $files[$id] = [
+                    'filename' => (string) ($row['filename'] ?: ($row['name'] ?: __('Attachment', 'ticketmailer'))),
+                    'mime' => (string) ($row['mime'] ?: 'application/octet-stream'),
+                    'path' => $path,
+                    'date' => (string) $row['date_creation'],
+                    'source' => $sources[$id],
+                ];
+            }
+        }
+        return $files;
+    }
+
+    /** @return list<array{id:int, filename:string, mime:string, preview_url:string, origin:string, size:string, date:string}> */
+    public static function availableAttachments(Ticket $ticket): array
+    {
         $available = [];
-        foreach (array_keys($documents) as $documents_id) {
-            $document = new Document();
-            if (!$document->getFromDB($documents_id)) {
-                continue;
-            }
-            $path = self::documentPath((string) $document->getField('filepath'));
-            if ($path === null) {
-                continue;
-            }
+        $url = PluginTicketmailerConfig::getWebDir() . '/front/history_attachment.php'
+            . '?tickets_id=' . (int) $ticket->getField('id') . '&documents_id=';
+        foreach (self::files($ticket) as $id => $file) {
             $available[] = [
-                'id' => $documents_id,
-                'filename' => self::filename($document),
-                'mime' => (string) ($document->getField('mime') ?: 'application/octet-stream'),
-                'origin' => $documents[$documents_id] === 'Ticket'
-                    ? __('Ticket', 'ticketmailer') : __('Public followup', 'ticketmailer'),
-                'date' => (string) $document->getField('date_creation'),
-                'size' => number_format((int) filesize($path) / 1024, 1) . ' KiB',
-                'preview_url' => PluginTicketmailerConfig::getWebDir() . '/front/history_attachment.php'
-                    . '?tickets_id=' . (int) $ticket->getField('id')
-                    . '&documents_id=' . $documents_id,
+                'id' => $id,
+                'filename' => $file['filename'],
+                'mime' => $file['mime'],
+                'origin' => $file['source'] === 'Ticket' ? __('Ticket', 'ticketmailer') : __('Public followup', 'ticketmailer'),
+                'date' => $file['date'],
+                'size' => number_format((int) filesize($file['path']) / 1024, 1) . ' KiB',
+                'preview_url' => $url . $id,
             ];
         }
-
         usort($available, static fn (array $left, array $right): int => strnatcasecmp($left['filename'], $right['filename']));
         return $available;
     }
 
-    /**
-     * @return array{filename:string, mime:string, path:string}|null
-     */
+    /** @return array{filename:string, mime:string, path:string}|null */
     public static function resolveAttachment(Ticket $ticket, int $documents_id): ?array
     {
-        foreach (self::availableAttachments($ticket) as $attachment) {
-            if ($attachment['id'] !== $documents_id) {
-                continue;
-            }
-            $document = new Document();
-            if (!$document->getFromDB($documents_id)) {
-                return null;
-            }
-            $path = self::documentPath((string) $document->getField('filepath'));
-            if ($path === null) {
-                return null;
-            }
-            return [
-                'filename' => self::filename($document),
-                'mime' => (string) ($document->getField('mime') ?: 'application/octet-stream'),
-                'path' => $path,
-            ];
-        }
-        return null;
+        $file = self::files($ticket, [$documents_id])[$documents_id] ?? null;
+        return $file === null ? null : [
+            'filename' => $file['filename'], 'mime' => $file['mime'], 'path' => $file['path'],
+        ];
     }
 
     /**
@@ -160,10 +175,12 @@ class PluginTicketmailerHistory
      */
     public static function attachOutboundDocuments(Ticket $ticket, array $attachments): void
     {
+        $existing = array_filter(array_column($attachments, 'source_documents_id'));
+        $public = self::files($ticket, array_values(array_unique(array_map('intval', $existing))));
         foreach ($attachments as $attachment) {
             // Selected public documents already exist. Never duplicate them on each reply.
             if (!empty($attachment['source_documents_id'])) {
-                if (self::resolveAttachment($ticket, (int) $attachment['source_documents_id']) === null) {
+                if (!isset($public[(int) $attachment['source_documents_id']])) {
                     throw new RuntimeException('A selected history attachment is no longer available.');
                 }
                 continue;
@@ -216,12 +233,17 @@ class PluginTicketmailerHistory
     {
         global $DB;
 
+        $authors = [];
+        $author = static function (int $id) use (&$authors): string {
+            return $authors[$id] ??= self::userDisplayName($id);
+        };
         $entries = [[
             'date' => (string) $ticket->getField('date_creation'),
-            'author' => self::userDisplayName((int) $ticket->getField('users_id')),
+            'author' => $author((int) $ticket->getField('users_id')),
             'content' => (string) $ticket->getField('content'),
         ]];
         foreach ($DB->request([
+            'SELECT' => ['date', 'users_id', 'content'],
             'FROM' => 'glpi_itilfollowups',
             'WHERE' => [
                 'items_id' => (int) $ticket->getField('id'),
@@ -232,7 +254,7 @@ class PluginTicketmailerHistory
         ]) as $followup) {
             $entries[] = [
                 'date' => (string) $followup['date'],
-                'author' => self::userDisplayName((int) $followup['users_id']),
+                'author' => $author((int) $followup['users_id']),
                 'content' => (string) $followup['content'],
             ];
         }
@@ -270,20 +292,20 @@ class PluginTicketmailerHistory
      */
     private static function selectedAttachments(Ticket $ticket, array $selected_ids): array
     {
-        $available = [];
-        foreach (self::availableAttachments($ticket) as $attachment) {
-            $available[$attachment['id']] = $attachment;
-        }
-
-        $selected = [];
+        $ids = [];
         foreach ($selected_ids as $selected_id) {
-            $documents_id = filter_var($selected_id, FILTER_VALIDATE_INT);
-            if ($documents_id === false || $documents_id <= 0 || !isset($available[$documents_id])) {
+            $id = filter_var($selected_id, FILTER_VALIDATE_INT);
+            if ($id === false || $id <= 0) {
                 throw new InvalidArgumentException('A selected history attachment is no longer available.');
             }
-            $selected[$documents_id] = $available[$documents_id];
+            $ids[$id] = $id;
         }
-
+        $files = self::files($ticket, array_values($ids));
+        $selected = [];
+        foreach ($ids as $id) {
+            $file = $files[$id] ?? throw new InvalidArgumentException('A selected history attachment is no longer available.');
+            $selected[$id] = ['id' => $id, 'filename' => $file['filename'], 'mime' => $file['mime']];
+        }
         return $selected;
     }
 
@@ -300,11 +322,6 @@ class PluginTicketmailerHistory
             return null;
         }
         return $path;
-    }
-
-    private static function filename(Document $document): string
-    {
-        return (string) ($document->getField('filename') ?: $document->getField('name') ?: __('Attachment', 'ticketmailer'));
     }
 
     private static function userDisplayName(int $users_id): string

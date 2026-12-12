@@ -79,7 +79,8 @@ final class FrequentActionsTest extends TestCase
         self::assertSame([1, 2, 3], array_column($attachments, 'id'));
         self::assertSame(['1.txt', '2.txt', '3.txt'], array_column($attachments, 'filename'));
         self::assertSame('application/octet-stream', $attachments[0]['mime']);
-        self::assertSame(3, $GLOBALS['DB']->queries);
+        self::assertSame(4, $GLOBALS['DB']->queries);
+        self::assertSame('glpi_documents', $GLOBALS['DB']->requests[3][0]);
     }
 
     #[Test]
@@ -93,7 +94,7 @@ final class FrequentActionsTest extends TestCase
         Document::$records[1] = ['filename' => 'direct.txt', 'filepath' => 'fixture.txt'];
         self::assertSame([1], array_column(
             PluginTicketmailerHistory::availableAttachments(new Ticket(['id' => 7])), 'id'));
-        self::assertSame(2, $GLOBALS['DB']->queries);
+        self::assertSame(3, $GLOBALS['DB']->queries);
     }
     #[Test]
     public function equal_filenames_preserve_source_order_and_selected_document_metadata(): void
@@ -122,6 +123,31 @@ final class FrequentActionsTest extends TestCase
             $attachments[0]['preview_url']);
         self::assertNull(PluginTicketmailerHistory::resolveAttachment($ticket, 999));
         self::assertSame('same.txt', PluginTicketmailerHistory::resolveAttachment($ticket, 2)['filename']);
+        $requests = $GLOBALS['DB']->requests;
+        self::assertSame([2], end($requests)[1]['WHERE']['id']);
+    }
+
+    #[Test]
+    public function document_metadata_is_loaded_in_bounded_batches_without_individual_loads(): void
+    {
+        $links = [];
+        for ($id = 1; $id <= 501; ++$id) {
+            $links[] = ['itemtype' => 'Ticket', 'items_id' => 7, 'documents_id' => $id];
+            Document::$records[$id] = ['filename' => $id . '.txt', 'filepath' => 'fixture.txt'];
+        }
+        $db = $GLOBALS['DB'] = new FrequentActionsDatabase(['glpi_documents_items' => $links]);
+        $before = Document::$loads;
+        $ticket = new Ticket(['id' => 7]);
+        self::assertCount(501, PluginTicketmailerHistory::availableAttachments($ticket));
+        self::assertSame($before, Document::$loads);
+        self::assertSame(4, $db->queries);
+        self::assertCount(500, $db->requests[2][1]['WHERE']['id']);
+        self::assertSame([501], $db->requests[3][1]['WHERE']['id']);
+        PluginTicketmailerHistory::validateSelectedAttachments($ticket, [501, 1, 501]);
+        self::assertSame([1, 501], $db->requests[6][1]['WHERE']['id']);
+        unset(Document::$records[501]);
+        $this->expectException(InvalidArgumentException::class);
+        PluginTicketmailerHistory::validateSelectedAttachments($ticket, [501]);
     }
 
 }
