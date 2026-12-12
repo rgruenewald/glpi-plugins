@@ -113,8 +113,11 @@
         });
         bar.addEventListener('pointerup', (event) => {
             if (drag?.id !== event.pointerId) return;
-            if (renderFrame !== null) save(pendingRender);
-            else if (value !== drag.start) save(value);
+            if (renderFrame !== null) {
+                clearFrame();
+                render(pendingRender);
+            }
+            if (value !== drag.start) save(value);
             drag = null;
         });
         for (const type of ['pointercancel', 'lostpointercapture']) {
