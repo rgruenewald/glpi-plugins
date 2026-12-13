@@ -8,7 +8,7 @@ Give your GLPI support team a ticket-based email composer with **To, CC, BCC, ri
   <img src="assets/readme/ticketmailer-teaser.webp" width="960" alt="Animated Ticketmailer overview showing the GLPI email composer, ticket context, and audit workflow">
 </p>
 
-*16-second animated overview using the current interface and synthetic data, not a continuous send recording. [Watch or download the MP4](assets/readme/ticketmailer-teaser.mp4).*
+*16-second animated overview using an earlier interface and synthetic data, not a continuous send recording. [Watch or download the MP4](assets/readme/ticketmailer-teaser.mp4).*
 
 [Install the plugin](docs/INSTALLATION.md#installation) · [User guide](docs/wiki/User-Guide-EN.md) · [Deutsches Handbuch](docs/wiki/Benutzerhandbuch-DE.md) · [Releases](https://github.com/rgruenewald/glpi-ticket-email-client/releases)
 
@@ -22,17 +22,17 @@ A ticket reply often needs more than a notification: the right recipients, a cle
 
 ## From ticket to email
 
-Open a ticket, select **Email reply**, check the recipients, and write your message. Attach the files the recipient needs, then send. The message stays with the ticket so another agent can pick up the conversation.
+Open a ticket and select **Email reply** or **Answer**. Write beside the timeline, or switch between **Timeline** and **Draft** on narrow screens. Check recipients, attachments and **Status afterwards**, then select **Send email** once. The **Email delivery log** shows SMTP delivery and timeline recording separately.
 
 <p align="center">
   <img src="assets/readme/email-compose-current.png" width="960" alt="Ticketmailer email composer in GLPI showing To, CC, BCC, subject, rich-text editor, public ticket history option, attachments, and Send action">
 </p>
 
-*Current email composer, captured locally with synthetic example data. See the [user guide](docs/wiki/User-Guide-EN.md) for everyday usage.*
+*Earlier email composer, captured locally with synthetic example data. See the [user guide](docs/wiki/User-Guide-EN.md) for everyday usage.*
 
 ## Key features
 
-- **A full email composer:** GLPI's built-in rich-text editor, inline images, normal attachments, and To/CC/BCC, including BCC-only messages.
+- **A full email composer:** GLPI's built-in rich-text editor, inline images, normal attachments, and To/CC/BCC, with up to 50 entries combined. Ticket replies can use BCC alone; **New email** requires at least one To recipient.
 - **Relevant ticket context:** optionally append public ticket history and select attachments from the ticket or public followups. Private followups and their documents are never offered or sent.
 - **Start a conversation, too:** use **Assistance → New email** to create a ticket and send a proactive message in one workflow. The ticket description starts with a single period (`.`) to satisfy required-description fields; the email body is recorded in the timeline.
 - **Email or internal note:** choose Email by default, or switch to GLPI's native private-followup form for an internal note. GLPI's configured native followup notifications remain unchanged.
@@ -43,7 +43,7 @@ Open a ticket, select **Email reply**, check the recipients, and write your mess
 ## Before you install: security and privacy
 
 - **BCC is not private within GLPI. Every ticket reader can see the full BCC list** in the timeline and audit detail. BCC recipients are excluded from the email's visible To/CC headers.
-- Only ticket readers can view the send log, message details, and stored attachments. Composing and sending require ticket update or followup rights.
+- Only ticket readers with entity access can view the send log, message details and stored attachments. Sending requires a central-interface profile with ticket update rights. Replies also require entity access, read and update access to the ticket, and permission to add a followup.
 - A matching GLPI mail collector address triggers a warning and requires an explicit override. This guard is best effort: aliases, forwarding, and non-email collector logins are not detected.
 - Each email gets exactly one SMTP attempt, with no automatic retry. If SMTP succeeds but the timeline followup fails, the result is **incomplete**, not a full success. **Do not resend:** the email has already been sent.
 

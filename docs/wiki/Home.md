@@ -4,7 +4,7 @@ Ticketmailer adds email replies, new outgoing conversations, and internal notes 
 
 **Compatibility / Kompatibilität:** GLPI 12.0.x primary / Hauptplattform; GLPI 11.0.x supported / unterstützt. GLPI 10 unsupported / nicht unterstützt. PHP ≥ 8.2 plus host GLPI requirements / Anforderungen. Integration targets / Prüfziele: GLPI 12.0.3 and / und 11.0.14; actual run evidence records verification / Prüfnachweise dokumentieren tatsächliche Läufe.
 
-**Documentation scope / Dokumentationsstand:** current `main` code, including changes after released version **2.6.1**. / Aktueller Code auf `main`, einschließlich Änderungen nach der veröffentlichten Version **2.6.1**. Unreleased changes are labelled in the version notes. / Noch unveröffentlichte Änderungen sind in den Versionshinweisen gekennzeichnet.
+**Documentation scope / Dokumentationsstand:** source tree / Quellstand **2.9.0**. Check [Releases](https://github.com/rgruenewald/glpi-ticket-email-client/releases) for available packages. / Verfügbare Pakete finden Sie unter Releases.
 
 ## English
 
@@ -26,10 +26,10 @@ Ticketmailer adds email replies, new outgoing conversations, and internal notes 
 
 - **BCC is visible to every ticket reader** in the followup and audit detail. It is hidden only from the email’s To/CC headers. / **BCC ist für jeden Ticketleser sichtbar**, im Folgeeintrag und Auditdetail. Nur im To-/CC-Header der E-Mail bleibt BCC verborgen.
 - Ticketmailer sends through GLPI’s configured SMTP transport, not the notification queue. / Ticketmailer versendet über den konfigurierten SMTP-Transport von GLPI, nicht über dessen Benachrichtigungswarteschlange.
-- A `sent_with_error` result means SMTP succeeded. Check the ticket and audit before sending again. / Bei `sent_with_error` war SMTP erfolgreich. Vor einem erneuten Versand Ticket und Audit prüfen.
+- If SMTP shows **Sent**, do not resend to repair a missing timeline entry. / Zeigt der SMTP-Versand **Gesendet**, senden Sie die E-Mail auch bei fehlendem Verlaufseintrag nicht erneut.
 
 ## Project / Projekt
 
 [Repository](https://github.com/rgruenewald/glpi-ticket-email-client) · [Releases](https://github.com/rgruenewald/glpi-ticket-email-client/releases) · [Changelog](https://github.com/rgruenewald/glpi-ticket-email-client/blob/main/CHANGELOG.md) · [Report a bug / Fehler melden](https://github.com/rgruenewald/glpi-ticket-email-client/issues)
 
-The wiki is maintained in [docs/wiki](https://github.com/rgruenewald/glpi-ticket-email-client/tree/main/docs/wiki) and published by GitHub Actions. Change the repository sources rather than editing only the published wiki. / Das Wiki wird unter [docs/wiki](https://github.com/rgruenewald/glpi-ticket-email-client/tree/main/docs/wiki) gepflegt und über GitHub Actions veröffentlicht. Änderungen gehören in diese Quellen, nicht nur ins veröffentlichte Wiki.
+The wiki is maintained in [docs/wiki](https://github.com/rgruenewald/glpi-ticket-email-client/tree/main/docs/wiki) and synchronized with the repository script. Change the repository sources rather than editing only the published wiki. / Das Wiki wird unter [docs/wiki](https://github.com/rgruenewald/glpi-ticket-email-client/tree/main/docs/wiki) gepflegt und mit dem Repository-Skript synchronisiert. Änderungen gehören in diese Quellen, nicht nur ins veröffentlichte Wiki.

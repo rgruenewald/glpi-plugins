@@ -8,7 +8,7 @@
 - An operational GLPI installation with outbound SMTP configured by an administrator.
 - A backup of the GLPI database and plugin files before installation or upgrade.
 
-Use a versioned [release package](https://github.com/rgruenewald/glpi-ticket-email-client/releases), not a branch snapshot, for production. These pages also describe unreleased changes, explicitly marked in the [version notes](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Version-Notes-EN).
+Use a versioned [release package](https://github.com/rgruenewald/glpi-ticket-email-client/releases), not a branch snapshot, for production. Compare the installed version with the [version notes](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Version-Notes-EN).
 
 ## 1. Install the package
 
@@ -39,7 +39,7 @@ The package contains runtime files and compiled translations. Node.js, npm, Comp
 1. Sign in as an administrator and open **Setup → Plugins**.
 2. Find **GLPI Ticket Email Client**, choose **Install**, then **Enable**.
 3. Configure outbound email in GLPI’s own settings. Ticketmailer has no SMTP settings page.
-4. Review **Setup → General → Ticket email**, entity settings and profile permissions using the [administrator guide](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administrator-Guide-EN).
+4. Review the plugin configuration, entity settings and profile permissions using the [administrator guide](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administrator-Guide-EN).
 
 Menu names can vary with GLPI’s language. Missing translated strings may require GLPI’s usual cache refresh after an upgrade.
 
@@ -47,12 +47,12 @@ Menu names can vary with GLPI’s language. Missing translated strings may requi
 
 Use a synthetic ticket and a controlled test mailbox, not customer data.
 
-- An authorized user sees the configured reply action; a ticket reader without followup rights cannot send.
+- Test a central-interface profile: replies require entity access, ticket read and update rights, and followup creation rights. Ticketmailer must not send without update permission.
 - To defaults to requesters, CC to observers, BCC is empty.
 - Send one test message and verify it in the receiving mailbox.
 - Verify one corresponding email followup and the send log. The email followup must not cause an additional native notification.
 - If you use status switches, verify permitted transitions and that an unchecked switch preserves the status.
-- On versions containing the post-2.6.1 attachment fix, verify that a sent upload appears among the ticket’s documents and can be selected in another reply.
+- From 2.6.2 onwards, verify that a sent upload appears among the ticket’s documents and can be selected in another reply.
 
 Internal notes are different: native private-followup notifications may apply. Do not use a note test as proof that email replies suppress native notification delivery.
 

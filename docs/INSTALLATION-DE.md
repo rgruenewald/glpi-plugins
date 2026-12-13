@@ -6,7 +6,7 @@
 
 - GLPI 12.0.x ist die Hauptplattform; GLPI 11.0.x bleibt unterstützt. GLPI 10 wird nicht unterstützt. Die Pakettests zielen auf 12.0.3 und 11.0.14; tatsächliche Prüfläufe sind separat nachzuweisen.
 - PHP ab 8.2 und eine funktionierende SMTP-Konfiguration in GLPI.
-- Zum Antworten: Recht zur Ticketaktualisierung oder zum Hinzufügen eines Ticketbeitrags.
+- Für Antworten: zentrale Oberfläche, Ticketrecht `UPDATE` im aktiven Profil, Einheitszugriff, Lese- und Änderungsrechte am Ticket und das Recht für Folgeeinträge.
 - Zum Lesen von Versandprotokoll und Anhängen: Leserecht auf das zugehörige Ticket.
 - Für Neue E-Mail: Rechte zum Erstellen, Aktualisieren und Lesen von Tickets in einer berechtigten Einheit mit gültiger Absenderadresse.
 - Datenbankrechte für Installation und Aktualisierung von GLPI-Plugins.
@@ -58,7 +58,7 @@ Richten Sie SMTP zentral in GLPI ein. Ticketmailer versendet die zusammengestell
 
 ### Einstellungen je Einheit
 
-In der Plugin-Konfiguration wählen Sie eine Einheit. Zu den Einstellungen gehören:
+Speichern Sie globale Vorgaben mit **Global speichern**. Unter **Vorlage je Einheit** speichern Sie jede Zuordnung einzeln. Beim Speichern gehen ungespeicherte Änderungen in anderen Bereichen verloren.
 
 - **Ticket-Benachrichtigungsvorlage:** liefert Betreff und bearbeitbare Signatur. Untereinheiten können die Einstellung erben. Die Empfänger stammen weiterhin aus dem Formular; Zugriffsrechte bleiben wirksam.
 - **Ticket nach Versand auf wartend setzen:** standardmäßig aktiviert.
@@ -67,7 +67,7 @@ In der Plugin-Konfiguration wählen Sie eine Einheit. Zu den Einstellungen gehö
 
 ### Schaltflächen und Dialogfelder
 
-Die globale Konfiguration gruppiert Ticketaktionen, E-Mail-Dialog und Verhalten. Unter anderem sind E-Mail-/Antwort-, Lösungs-, Interne-Notiz-, Aufgaben- und Dokumentaktionen sowie Antwortvorlagen, Lösungsvorlagen, Quelle und Wissensdatenbank steuerbar. Aktivierte Ersetzungen entfernen doppelte native Menüeinträge über GLPI-Deskriptoren. Deaktivierte Ersetzungen lassen die nativen Einträge bestehen.
+Die globale Konfiguration gruppiert Antworten und Ticketverlauf, Ticketaktionen und E-Mail-Dialog. Unter anderem sind E-Mail-/Antwort-, Lösungs-, Interne-Notiz-, Aufgaben- und Dokumentaktionen sowie Antwortvorlagen, Lösungsvorlagen, Quelle und Wissensdatenbank steuerbar. Aktivierte Ersetzungen entfernen doppelte native Menüeinträge über GLPI-Deskriptoren. Deaktivierte Ersetzungen lassen die nativen Einträge bestehen.
 
 Auch das private Notizformular berücksichtigt die Schalter für Antwortvorlagen und Quelle. Die Schalter liegen im GLPI-Plugin-Konfigurationsbereich; dafür ist keine eigene Schemamigration nötig.
 
@@ -77,9 +77,9 @@ Die Modi `available`, `promoted` und `hide_native` steuern die Antwortaktion. Es
 
 ### Neue E-Mail und Absendereinheit
 
-**Helpdesk → Neue E-Mail** erstellt beim Senden ein Ticket in der ausgewählten Absendereinheit. Diese Auswahl bestimmt auch die Signatur und ändert nicht dauerhaft die aktive GLPI-Einheit. Die Liste zeigt nur berechtigte Einheiten mit gültiger Absenderadresse.
+**Helpdesk → Neue E-Mail** erstellt mit **Ticket erstellen und senden** ein Ticket in der ausgewählten Absendereinheit. Diese Auswahl bestimmt auch die Signatur und ändert nicht dauerhaft die aktive GLPI-Einheit. Die Liste zeigt nur berechtigte Einheiten mit gültiger Absenderadresse. Mindestens ein Empfänger in **An** ist erforderlich.
 
-An-Empfänger werden Antragsteller, CC-Empfänger Beobachter. BCC-Empfänger werden keine Beobachter, sind aber im Versanddatensatz für Ticketleser sichtbar. Bei Fehlern nach Ticketerstellung erst das Ticket und den Versandstatus prüfen, bevor ein neuer Versuch gestartet wird.
+An-Empfänger werden Antragsteller, CC-Empfänger Beobachter. BCC-Empfänger werden keine Beobachter, sind aber im Versanddatensatz für Ticketleser sichtbar. Bei Fehlern nach Ticketerstellung erst das Ticket und den Versandstatus prüfen, bevor ein neuer Versuch gestartet wird. Für alle E-Mails gilt: An, CC und BCC dürfen zusammen höchstens 50 Einträge enthalten.
 
 ## Versand und Fehlergrenzen
 
@@ -92,7 +92,7 @@ Nach der Validierung legt Ticketmailer einen dauerhaften Versandversuch an und u
 | SMTP erfolgreich, Verlauf fehlgeschlagen | **Unvollständig. Nicht erneut senden:** Die E-Mail wurde bereits versendet. Fehlenden Ticketeintrag und Fehlerprotokoll administrativ klären. |
 | Unklar oder ausstehend | Versandprotokoll und GLPI-Logs untersuchen. Nicht allein wegen eines fehlenden Verlaufseintrags erneut senden. |
 
-Der Ticketstatus wird beim E-Mail-Versand erst nach SMTP-Erfolg und gespeichertem Verlauf geändert. Wartend und gelöst sind gegenseitig ausschließend.
+Der Ticketstatus wird beim E-Mail-Versand erst nach SMTP-Erfolg und gespeichertem Verlauf geändert. Prüfen Sie vor dem Senden **Status danach** und anschließend im **Versandprotokoll** die Angaben **Versand (SMTP)** und **Verlauf**.
 
 **Interne Notiz** ist dagegen der native private GLPI-Ticketbeitrag. Er verwendet weder Ticketmailer-SMTP noch Ticketmailer-Versandprotokoll. Native Rechte, Uploads, Statusverarbeitung und konfigurierte GLPI-Benachrichtigungen bleiben maßgeblich. Eine private Notiz bedeutet nicht automatisch, dass keinerlei Benachrichtigungs-E-Mail ausgelöst wird.
 
