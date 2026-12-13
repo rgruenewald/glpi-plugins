@@ -1,0 +1,30 @@
+title: GLPI Ticket Email Client
+baseurl: /glpi-ticket-email-client
+markdown: kramdown
+kramdown:
+  input: GFM
+defaults:
+  - scope:
+      path: wiki
+    values:
+      layout: handbook
+exclude:
+  - INSTALLATION-DE.md
+  - INSTALLATION.md
+  - RELEASE-MEDIA.md
+  - RELEASING.md
+  - performance-frequent-actions.md
+  - repository-layout.md
+  - ui-compose-preload.md
+  - ui-first-open-profile.md
+  - ui-rendering-performance.md
+  - ui-rendering-plan.md
+  - adr
+  - archive
+  - images
+  - media
+  - mockups
+  - performance
+  - pr
+  - specifications
+  - verification
