@@ -21,7 +21,7 @@ Native internal notes are separate: they do not use Ticketmailer SMTP/audit, but
 - GLPI 12.0.x (primary) or GLPI 11.0.x (compatibility).
 - PHP 8.2 or later.
 - A working GLPI core SMTP configuration.
-- A GLPI user who can update tickets or add followups.
+- Email replies require the central interface, ticket UPDATE on the active profile, entity access, read and update access to the ticket, and permission to add a followup.
 - Ticket readers can view the send log and stored attachments.
 - Database permissions sufficient for GLPI plugin installation and upgrade.
 
@@ -62,7 +62,7 @@ Configure email delivery in GLPI. The plugin has no separate mail settings.
 
 ### Per-entity preferences
 
-A GLPI administrator can open the plugin configuration page and choose an entity. The following settings are available:
+Open the plugin configuration. Save global changes with **Save global settings**. Under **Template by entity**, save each assignment separately. Saving one section discards unsaved changes in other sections.
 
 - **Ticket notification template** — choose one ticket template for each entity.
   - Child entities can inherit it.
@@ -75,20 +75,20 @@ A GLPI administrator can open the plugin configuration page and choose an entity
 
 ### New email
 
-In **Assistance → New email**, write a proactive message without first creating a ticket. **Send** creates the ticket in the entity selected in Sender, then sends and records the message. To recipients become requesters; CC recipients become observers. BCC recipients are visible to ticket readers but do not become observers. Sender lists authorized entities with their configured email address; its selection determines the ticket entity and signature without changing the active GLPI entity. This action requires ticket creation and update rights in the central interface. The entity signature is appended at send time. Cancelling creates no ticket. Ticket-template mandatory fields and business rules still apply; if creation or post-create authorization fails, no email is sent. Failed or uncertain delivery must be checked on the existing ticket before any manual retry. Incoming replies require a configured GLPI mail collector and reply routing; the ticket marker alone does not retrieve mail.
+In **Assistance → New email**, write a proactive message without first creating a ticket. **Create ticket and send** creates the ticket in the entity selected in Sender, then sends and records the message. At least one To recipient is required. To recipients become requesters; CC recipients become observers. BCC recipients are visible to ticket readers but do not become observers. Sender lists authorized entities with their configured email address; its selection determines the ticket entity and signature without changing the active GLPI entity. This action requires ticket creation and update rights in the central interface. The entity signature is appended at send time. Cancelling creates no ticket. Ticket-template mandatory fields and business rules still apply; if creation or post-create authorization fails, no email is sent. Failed or uncertain delivery must be checked on the existing ticket before any manual retry. Incoming replies require a configured GLPI mail collector and reply routing; the ticket marker alone does not retrieve mail.
 ### Configurable ticket actions
 
 Global settings select the buttons in Ticketmailer's grouped action bar: Answer,
 Task, Solution, Document and Internal note. Task and Document open GLPI's native
-forms. Solution opens the email modal with Solved enabled and Waiting disabled;
-Internal note opens the same modal in private-note mode. Existing GLPI permissions
+forms. Solution opens the email editor with Solved preselected;
+Internal note opens a private-note dialog. Existing GLPI permissions
 still apply. All buttons default to enabled. Hiding replaced native actions is
 optional: GLPI's supported timeline descriptor hook hides only actions with an
 enabled, permitted replacement. Disabled replacement buttons leave native actions
 available. Other plugins and approval actions are not suppressed.
 
 Answer templates, solution templates and followup source are independent global
-UI switches. These affect only Ticketmailer's modal, not standalone GLPI forms.
+UI switches. These affect only Ticketmailer's editor, not standalone GLPI forms.
 The private-note form also follows the answer-template and followup-source switches.
 Switches are stored in GLPI's plugin configuration namespace, without a schema migration.
 
@@ -100,7 +100,7 @@ Suggestions show the user name and email; selected chips show the user name.
 The action bar uses short localized labels and native solid GLPI buttons.
 Enabled replacements automatically remove duplicate native menu entries through
 GLPI descriptors; disabled replacements keep their native entries. Settings are
-grouped into Ticket actions, Email dialog and Behavior using native switches.
+grouped into Replies and timeline, Ticket actions and Email dialog.
 
 ## Email or Internal note
 
@@ -111,15 +111,15 @@ Open **Email reply**, then choose a mode. **Email** is selected by default. Each
 ## Sending an email
 
 1. Open a ticket and select **Email reply**.
-2. Add at least one recipient.
+2. Add at least one recipient (up to 50 entries across To, CC and BCC).
 3. Check the subject and message.
 4. Add files or public ticket history if needed.
-5. Review any warning shown by GLPI.
-6. Select **Send** once.
+5. Check **Status afterwards** and any warnings.
+6. Select **Send email** once.
 
 The send is complete only when SMTP succeeded and the email followup was recorded in the ticket history.
 
-If it does not appear, check the send log. Do not send it again until you know whether it was delivered.
+Check **Delivery (SMTP)** and **Timeline** in the **Email delivery log**. If SMTP shows **Sent**, do not resend, even if the timeline is pending or failed.
 
 ## Data stored by the plugin
 

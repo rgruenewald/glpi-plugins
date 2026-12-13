@@ -4,21 +4,21 @@
 
 ## Zuerst den Versandstatus klären
 
-Vor einer Wiederholung **Versandprotokoll**, Auditdetail und Timeline des Tickets prüfen. Ein Browserfehler oder fehlender Folgeeintrag beweist keinen SMTP-Fehler. Interne Notizen haben keinen E-Mail-Auditdatensatz.
+Prüfen Sie im **Versandprotokoll** beide Spalten. Ein Browserfehler oder fehlender Folgeeintrag beweist keinen SMTP-Fehler. Interne Notizen haben keinen Eintrag im Versandprotokoll.
 
-| Auditstatus | Bedeutung | Nächster Schritt |
+| Versand (SMTP) | Verlauf | Nächster Schritt |
 | --- | --- | --- |
-| `pending` | Die Sendeabsicht ist dauerhaft gespeichert, ein Endergebnis fehlt noch. | Bleibt der Status bestehen, vor erneutem Versand mit einem Administrator untersuchen. |
-| `sent` | SMTP und nachgelagerte Speicherung waren erfolgreich. | Zielpostfach prüfen. Ein veraltet wirkender Dialog ist kein Grund für erneuten Versand. |
-| `failed` | Der SMTP-Versuch ist fehlgeschlagen. | Ursache beheben und Auditfehler vor einer bewussten Wiederholung prüfen. |
-| `sent_with_error` | SMTP war erfolgreich, ein späterer Schritt schlug fehl. | Vorhandenen Folgeeintrag, Dokumente und Ticketstatus prüfen. Nicht erneut senden, nur um GLPI-Daten zu reparieren. |
+| Offen | Ausstehend | Der Versand ist nicht bestätigt. Vor einer Wiederholung mit dem Administrator klären. |
+| Fehlgeschlagen | Nicht erfasst | Fehler im Versanddetail prüfen und Ursache beheben. |
+| Gesendet | Erfasst | Der Mailserver hat die E-Mail angenommen. Bei einer Statuswarnung den Ticketstatus separat prüfen. |
+| Gesendet | Ausstehend oder Fehlgeschlagen | **Nicht erneut senden.** Verlauf und Dokumente prüfen. |
 
 SMTP-Erfolg bedeutet Annahme durch den Transport, keine garantierte Posteingangszustellung oder Lesebestätigung. Nach Absturz, unterbrochener Anfrage oder unklarem Transportergebnis vor einer manuellen Wiederholung mit dem Mailsystem abgleichen. Ticketmailer wiederholt Teilfehler nicht automatisch.
 
 ## Antwortaktion fehlt oder Zugriff verweigert
 
 1. Plugin-Aktivierung und Kompatibilität mit GLPI 12.0.x oder 11.0.x / PHP ab 8.2 und die PHP-Anforderungen von GLPI prüfen.
-2. Aktives Profil, Entität, Ticketleserecht und natives GLPI-Recht zum Hinzufügen eines Folgeeintrags prüfen.
+2. Zentrale Oberfläche, Ticketänderungsrecht im aktiven Profil, Einheitszugriff, Lese- und Änderungsrechte am Ticket sowie das Recht für Folgeeinträge prüfen.
 3. Antwortrichtlinie und globale Schaltflächensichtbarkeit prüfen. Eine hervorgehobene oder umgeleitete native Antwort kann den separaten Einstieg ersetzen.
 4. Nach Rechte- oder Konfigurationsänderungen neu laden. Sichtbarkeit umgeht keine Berechtigungen.
 
@@ -26,7 +26,7 @@ Ist **Gelöst** deaktiviert, Statuswechselrechte, Pflichtfelder und einen bereit
 
 ## Formular wird vor dem Versand abgewiesen
 
-- **Ungültiger Empfänger:** gültige Adressen und die dokumentierten Trennzeichen verwenden. Ein ungültiger Eintrag weist die gesamte Anfrage ab und wird nicht still entfernt.
+- **Ungültiger Empfänger:** gültige Adressen und die dokumentierten Trennzeichen verwenden. Ein ungültiger Eintrag weist die gesamte Anfrage ab und wird nicht still entfernt. An, CC und BCC zusammen auf höchstens 50 Einträge begrenzen.
 - **Kein Empfänger:** bei Ticketantworten genügt To, CC oder BCC. Neue Konversationen benötigen einen To-Empfänger.
 - **Betreff/Nachricht erforderlich:** lesbaren Betreff und nicht leeren Nachrichtentext angeben. Ausgeblendete Felder brauchen weiterhin gültige Werte.
 - **Quelle des Folgeeintrags nicht verfügbar:** eine aktive, für Folgeeinträge zugelassene Quelle wählen oder die optionale Auswahl leeren.
@@ -42,24 +42,24 @@ Keine Zugangsdaten, Tokens, vollständigen Kundennachrichten oder unbereinigten 
 
 ## Nachricht zugestellt, Ticket aber unvollständig
 
-Bei `sent_with_error` den fehlgeschlagenen Schritt bestimmen:
+Öffnen Sie den Betreff im Versandprotokoll und prüfen Sie **Technische Details**:
 
 - **Folgeeintrag:** Die Nachricht wurde auch dann versendet, wenn kein Timeline-Eintrag vorhanden ist.
-- **Dokumentverknüpfung:** Ein Folgeeintrag kann bereits existieren. Im aktuellen Code nach 2.6.1 bleibt dessen Auditverknüpfung trotz Fehler bei der Dokumentverknüpfung erhalten.
+- **Dokumentverknüpfung:** Ein Folgeeintrag kann bereits existieren. Seit 2.6.2 bleibt dessen Auditverknüpfung trotz Fehler bei der Dokumentverknüpfung erhalten.
 - **Statuswechsel:** Versand oder Notizerstellung können erfolgreich gewesen sein, der gewünschte Statuswechsel jedoch nicht. Aktuellen Status und Lebenszyklusrechte prüfen.
 
 Fehlende GLPI-Daten mit den regulären berechtigten Verfahren korrigieren oder dokumentieren. **Nicht erneut auf Senden klicken, nur um Folgeeintrag, Dokumentverknüpfung oder Statuswechsel herzustellen.** Bei neuen Konversationen außerdem prüfen, ob das neue Ticket bereits existiert.
 
 ## Gesendeter Anhang fehlt bei einer späteren Antwort
 
-Zuerst die installierte Version prüfen. In Release 2.6.1 fehlt die Änderung, die neu gesendete Uploads als auswählbare Ticketdokumente speichert. Ein Update ergänzt ältere Uploads nicht rückwirkend. Bei Code mit dieser Korrektur Dokumentrechte, Lesbarkeit der Datei und einen möglichen Auditstatus `sent_with_error` prüfen.
+Seit 2.6.2 werden neue Uploads nach dem Versand als auswählbare Ticketdokumente gespeichert. Ein Update ergänzt ältere Uploads nicht rückwirkend. Prüfen Sie Dokumentrechte, Lesbarkeit und die Verknüpfung im Versandprotokoll.
 
 ## Unerwarteter Inhalt, Status oder Benachrichtigungen
 
 - Entitätsvorgaben und persönliche Einstellungen für Vorlage, Signatur und Wartend prüfen.
-- Wartend kann vorausgewählt sein. Ausschalten, wenn der Status unverändert bleiben soll.
+- Ist **Wartend** vorausgewählt, wählen Sie für den bisherigen Status **Unverändert**.
 - Ohne gewählten Wechsel erhalten Version 2.6.1 und neuer den Status bei Antworten und Notizen. Älterer Code kann anders reagieren.
-- Eine Lösungsvorlage fügt Text ein. Der Schalter Gelöst fordert den Statuswechsel an.
+- Eine Lösungsvorlage kopiert Text in die Zwischenablage. Fügen Sie ihn im Editor ein. Nur **Status danach → Gelöst** fordert den Statuswechsel an.
 - E-Mail-Folgeeinträge unterdrücken native Benachrichtigungen. Interne Notizen können weiterhin native Benachrichtigungen für private Folgeeinträge auslösen.
 - Vollständige BCC-Sichtbarkeit in Timeline und Audit ist beabsichtigt. Siehe [Datenschutz](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administratorhandbuch-DE#datenschutz-aufbewahrung-und-deinstallation).
 

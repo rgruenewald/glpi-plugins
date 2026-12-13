@@ -4,17 +4,27 @@
 
 These notes explain the behavior relevant to users and administrators since the previous wiki, which described 2.4.0. They are not a replacement for release artifacts or the full changelog. Check your installed version before assuming an unreleased feature is available.
 
-## Current main, after 2.6.1: sent attachments (not yet released)
+## 2.9.0 source tree: deferred compose loading and docked editor
 
-The code contains an attachment fix after the latest published release **2.6.1**:
+Check **Releases** for available packages. The 2.9.0 source tree includes these changes:
 
-- New uploads from successfully sent emails become GLPI ticket documents and are linked to the corresponding followup.
-- They are available for selection in later replies. Reusing an existing document does not create a duplicate.
-- Native notifications for automatic document links are suppressed.
-- If document linking fails after SMTP, the result is `sent_with_error`. The existing followup link is retained; SMTP is not repeated.
-- Old sent uploads are not automatically backfilled into ticket documents.
+- Opening a ticket preloads only the email form when it is available. Solution, internal-note and their editors load when requested; the first such click can therefore wait for the request.
+- Starting with an internal note does not validate email recipients until the user switches to Email.
+- On wide ticket layouts, the email editor docks beside the timeline. The divider can be resized with dragging or arrow keys and reset with double-click or Enter. Narrow layouts switch between Timeline and Draft; unsupported layouts use the dialog.
+- Hide editor and Discard changes apply to the current page only. They do not create persistent drafts.
+- The delivery log separates SMTP delivery from timeline recording. Do not resend a sent email to repair a missing timeline entry.
 
-The next release version is managed by the release process. Do not infer that a 2.6.2 package is published merely because a changelog section exists.
+## 2.8.0: sending permissions and recipients
+
+Sending requires a central-interface profile with ticket update rights. Self-Service retains native replies. To, CC and BCC allow 50 entries combined. Ticket actions are grouped on small screens.
+
+## 2.7.x: GLPI 12 and new tickets
+
+GLPI 12 became the primary platform in 2.7.0. Version 2.7.1 fixes a loading error on GLPI 11. Since 2.7.2, **New email** sets the description to a single period to satisfy required-description rules. The message body is in the timeline.
+
+## 2.6.2: sent attachments
+
+New uploads from successful sends become reusable ticket documents. Existing documents are not duplicated and old uploads are not backfilled. Automatic document linking suppresses native notifications. If linking fails, the existing followup reference is retained and SMTP is not repeated.
 
 ## 2.6.1: status preservation and lifecycle checks
 

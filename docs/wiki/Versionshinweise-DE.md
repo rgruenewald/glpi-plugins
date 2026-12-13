@@ -4,17 +4,27 @@
 
 Diese Hinweise erklären die für Benutzer und Administratoren relevanten Änderungen seit dem bisherigen Wiki zu 2.4.0. Sie ersetzen weder Release-Pakete noch das vollständige Changelog. Vor der Nutzung unveröffentlichter Funktionen die tatsächlich installierte Version prüfen.
 
-## Aktueller main nach 2.6.1: gesendete Anhänge, noch nicht veröffentlicht
+## Quellstand 2.9.0: verzögertes Laden und angedockter Editor
 
-Der Code enthält eine Anhangskorrektur nach dem zuletzt veröffentlichten Release **2.6.1**:
+Prüfen Sie unter **Releases**, welches Paket verfügbar ist. Im Quellstand 2.9.0 gelten folgende Änderungen:
 
-- Neue Uploads erfolgreich gesendeter E-Mails werden GLPI-Ticketdokumente und mit dem zugehörigen Folgeeintrag verknüpft.
-- Sie stehen in späteren Antworten erneut zur Auswahl. Vorhandene Dokumente werden beim Wiederverwenden nicht dupliziert.
-- Native Benachrichtigungen für die automatischen Dokumentverknüpfungen werden unterdrückt.
-- Scheitert die Dokumentverknüpfung nach SMTP, lautet das Ergebnis `sent_with_error`. Die vorhandene Verknüpfung zum Folgeeintrag bleibt erhalten; SMTP wird nicht wiederholt.
-- Ältere gesendete Uploads werden nicht automatisch als Ticketdokumente nachgetragen.
+- Beim Öffnen eines Tickets wird nur das E-Mail-Formular vorab geladen, sofern es verfügbar ist. Lösung, interne Notiz und deren Editoren laden erst bei Bedarf; der erste Klick kann daher auf die Anfrage warten.
+- Beim Einstieg als interne Notiz werden E-Mail-Empfänger erst beim Wechsel zu E-Mail geprüft.
+- In breiten Ticketlayouts dockt der E-Mail-Editor neben der Timeline an. Die Trennlinie lässt sich ziehen oder mit Pfeiltasten verschieben und per Doppelklick oder Eingabetaste zurücksetzen. Bei wenig Platz wechselt man zwischen Verlauf und Entwurf; nicht unterstützte Layouts verwenden den Dialog.
+- **Editor ausblenden** und **Eingaben verwerfen** gelten nur für die geöffnete Seite. Sie speichern keine dauerhaften Entwürfe.
+- Das Versandprotokoll zeigt SMTP-Versand und Verlauf getrennt. Bei erfolgreichem Versand und fehlendem Verlaufseintrag nicht erneut senden.
 
-Die nächste Versionsnummer verwaltet der Release-Prozess. Ein vorhandener Changelog-Abschnitt bedeutet nicht, dass ein Paket 2.6.2 bereits veröffentlicht ist.
+## 2.8.0: Versandrechte und Empfänger
+
+Für den Versand ist ein Profil mit Ticketänderungsrecht in der zentralen Oberfläche erforderlich. Im Self-Service bleibt die native Antwort verfügbar. An, CC und BCC erlauben zusammen höchstens 50 Einträge. Auf kleinen Bildschirmen sind die Ticketaktionen gruppiert.
+
+## 2.7.x: GLPI 12 und neue Tickets
+
+GLPI 12 ist seit 2.7.0 die Hauptplattform. 2.7.1 behebt einen Ladefehler unter GLPI 11. Seit 2.7.2 enthält die Beschreibung bei **Neue E-Mail** einen Punkt, damit das Pflichtfeld ausgefüllt ist. Der Nachrichtentext steht im Verlauf.
+
+## 2.6.2: gesendete Anhänge
+
+Neue Uploads erfolgreicher Sendungen werden auswählbare Ticketdokumente. Bereits vorhandene Dokumente werden nicht dupliziert, ältere Uploads nicht nachgetragen. Die automatische Verknüpfung löst keine native Benachrichtigung aus. Scheitert sie, bleibt der Verweis auf den erstellten Folgeeintrag erhalten. SMTP wird nicht wiederholt.
 
 ## 2.6.1: Statuserhalt und Lebenszyklusprüfung
 
