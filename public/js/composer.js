@@ -390,7 +390,7 @@
 			form.ticketmailerRecipientValidation || {
 				timer: null,
 				requestId: 0,
-				lastMailboxMatches: "",
+				lastMailboxMatches: (form.ticketmailerMailboxMatches || []).join(", "),
 			};
 		var validation = form.ticketmailerRecipientValidation;
 		var suggestionList = document.createElement("ul");
@@ -459,6 +459,8 @@
 								? response.mailbox_matches
 								: [];
 							var matchKey = matches.join(", ");
+							var evidence = form.querySelector('input[name="mailbox_evidence"]');
+							if (evidence) evidence.value = response.mailbox_evidence || "";
 							updateMailboxState(
 								form,
 								matches,

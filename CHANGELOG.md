@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.9.1](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.9.0...v2.9.1) (2026-12-13)
+
+### Fixes
+
+* Keep valid attachments and inline images after validation errors. Missing uploads now block sending instead of being silently omitted.
+* Reject stale mailbox confirmations and repeated submissions of the same reply form. A new form is a separate send action.
+* Report SMTP acceptance even when recording the outcome fails. Check the ticket and delivery log rather than resending.
+
+### Upgrade notes
+
+* Back up the database and plugin files, finish open messages before upgrading, replace the package and run the GLPI plugin upgrade. Reopen any old reply forms to obtain a submission token.
+* No new schema migration, permission or SMTP configuration is required. GLPI 12.0.x remains primary and 11.0.x remains supported.
+
 ## [2.9.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.8.0...v2.9.0) (2026-12-13)
 
 ### Changes

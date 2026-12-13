@@ -8,6 +8,7 @@
 {% set recipients_bcc_raw = recipients_bcc_raw|default(recipients_bcc|default([])|join(', ')) %}
 {% set mailbox_matches = mailbox_matches|default([]) %}
 {% set mailbox_override = mailbox_override|default(false) %}
+{% set mailbox_evidence = mailbox_evidence|default('') %}
 {% set new_conversation = new_conversation|default(false) %}
 {% set form_id = form_id|default('ticketmailer-compose') %}
 {% set close_target = close_target|default('') %}
@@ -88,12 +89,12 @@
     <input type="hidden" name="tickets_id" value="{{ tickets_id }}">
     {% if proactive %}
       <input type="hidden" name="compose_token" value="{{ compose_token }}">
+    {% else %}
+      <input type="hidden" name="reply_token" value="{{ reply_token }}">
     {% endif %}
 
-    {% if proactive %}
-
+    <input type="hidden" name="mailbox_evidence" value="{{ mailbox_evidence }}">
     {% for image in uploaded_images|default([]) %}{% for key, value in image %}<input type="hidden" name="inline_images[{{ loop.parent.loop.index0 }}][{{ key }}]" value="{{ value }}">{% endfor %}{% endfor %}
-    {% endif %}
     <div class="ticketmailer-mail-panel">
         {% if errors %}
             <div class="ticketmailer-errors" tabindex="-1" role="alert">

@@ -31,32 +31,40 @@ class PluginTicketmailerAudit
         bool $new_conversation = false,
     ): int {
         global $DB;
-        $DB->insert(
-            'glpi_plugin_ticketmailer_logs',
-            [
-                'tickets_id'       => $tickets_id,
-                'users_id'         => $users_id,
-                'sent_at'          => date('Y-m-d H:i:s'),
-                'subject'          => $subject,
-                'body_html'        => $body_html === null ? null : PluginTicketmailerTimeline::sanitizeHtml($body_html),
-                'body_text'        => $body_text,
-                'recipients_to'    => self::encode($recipients_to),
-                'recipients_cc'    => self::encode($recipients_cc),
-                'recipients_bcc'   => self::encode($recipients_bcc),
-                'attachments'      => self::encode($attachments),
-                'inline_images'    => self::encode($inline_images),
-                'status'           => 'pending',
-                'error_message'    => null,
-                'remote_msg_id'    => null,
-                'followups_id'     => null,
-                'timeline_status'  => 'pending',
-                'timeline_error'   => null,
-                'mailbox_override' => $mailbox_override ? 1 : 0,
-                'mailbox_matches'  => self::encode($mailbox_matches),
-                'new_conversation' => $new_conversation ? 1 : 0,
-            ],
-        );
-        return (int) $DB->insertid();
+        try {
+            $inserted = $DB->insert(
+                'glpi_plugin_ticketmailer_logs',
+                [
+                    'tickets_id'       => $tickets_id,
+                    'users_id'         => $users_id,
+                    'sent_at'          => date('Y-m-d H:i:s'),
+                    'subject'          => $subject,
+                    'body_html'        => $body_html === null ? null : PluginTicketmailerTimeline::sanitizeHtml($body_html),
+                    'body_text'        => $body_text,
+                    'recipients_to'    => self::encode($recipients_to),
+                    'recipients_cc'    => self::encode($recipients_cc),
+                    'recipients_bcc'   => self::encode($recipients_bcc),
+                    'attachments'      => self::encode($attachments),
+                    'inline_images'    => self::encode($inline_images),
+                    'status'           => 'pending',
+                    'error_message'    => null,
+                    'remote_msg_id'    => null,
+                    'followups_id'     => null,
+                    'timeline_status'  => 'pending',
+                    'timeline_error'   => null,
+                    'mailbox_override' => $mailbox_override ? 1 : 0,
+                    'mailbox_matches'  => self::encode($mailbox_matches),
+                    'new_conversation' => $new_conversation ? 1 : 0,
+                ],
+            );
+            $id = $inserted ? (int) $DB->insertid() : 0;
+        } catch (Throwable $error) {
+            throw new PluginTicketmailerAuditException('failed', $error);
+        }
+        if ($id <= 0) {
+            throw new PluginTicketmailerAuditException('failed');
+        }
+        return $id;
     }
 
     public static function markSmtpResult(
@@ -66,16 +74,23 @@ class PluginTicketmailerAudit
         ?string $remote_msg_id,
     ): void {
         global $DB;
-        $DB->update(
-            'glpi_plugin_ticketmailer_logs',
-            [
-                'status'        => $status,
-                'error_message' => $error_message,
-                'remote_msg_id' => $remote_msg_id,
-                'sent_at'       => date('Y-m-d H:i:s'),
-            ],
-            ['id' => $id],
-        );
+        try {
+            $updated = $DB->update(
+                'glpi_plugin_ticketmailer_logs',
+                [
+                    'status'        => $status,
+                    'error_message' => $error_message,
+                    'remote_msg_id' => $remote_msg_id,
+                    'sent_at'       => date('Y-m-d H:i:s'),
+                ],
+                ['id' => $id],
+            );
+        } catch (Throwable $error) {
+            throw new PluginTicketmailerAuditException($status, $error);
+        }
+        if (!$updated || $DB->affectedRows() !== 1) {
+            throw new PluginTicketmailerAuditException($status);
+        }
     }
 
     public static function markTimelineResult(
@@ -85,15 +100,22 @@ class PluginTicketmailerAudit
         ?string $timeline_error,
     ): void {
         global $DB;
-        $DB->update(
-            'glpi_plugin_ticketmailer_logs',
-            [
-                'timeline_status' => $timeline_status,
-                'followups_id'    => $followups_id,
-                'timeline_error'  => $timeline_error,
-            ],
-            ['id' => $id],
-        );
+        try {
+            $updated = $DB->update(
+                'glpi_plugin_ticketmailer_logs',
+                [
+                    'timeline_status' => $timeline_status,
+                    'followups_id'    => $followups_id,
+                    'timeline_error'  => $timeline_error,
+                ],
+                ['id' => $id],
+            );
+        } catch (Throwable $error) {
+            throw new PluginTicketmailerAuditException('sent', $error);
+        }
+        if (!$updated || $DB->affectedRows() !== 1) {
+            throw new PluginTicketmailerAuditException('sent');
+        }
     }
 
     /**
@@ -194,5 +216,13 @@ class PluginTicketmailerAudit
             $value,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
+    }
+}
+
+final class PluginTicketmailerAuditException extends RuntimeException
+{
+    public function __construct(public readonly string $smtpStatus, ?Throwable $previous = null)
+    {
+        parent::__construct('Could not persist email audit data.', 0, $previous);
     }
 }

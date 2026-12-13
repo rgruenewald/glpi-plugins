@@ -263,6 +263,7 @@ class PluginTicketmailerTimelineAction
 
         return TemplateRenderer::getInstance()->render('@ticketmailer/compose.html.twig', [
             'tickets_id' => $tickets_id,
+            'reply_token' => PluginTicketmailerProactive::replyToken($tickets_id, (int) Session::getLoginUserID()),
             'ticket' => $ticket,
             'recipients_to' => $recipients_to,
             'recipients_cc' => $recipients_cc,

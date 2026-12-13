@@ -50,7 +50,7 @@ Native internal notes are separate: they do not use Ticketmailer SMTP/audit, but
 1. Back up the GLPI database and document directory using your normal GLPI maintenance procedure.
 2. Replace the plugin directory with the new release while preserving the directory name `ticketmailer`.
 3. Run GLPI's plugin update flow from the administration UI or CLI.
-4. Confirm that the plugin reports version `2.9.0` and execute the smoke checks below. <!-- x-release-please-version -->
+4. Confirm that the plugin reports version `2.9.1` and execute the smoke checks below. <!-- x-release-please-version -->
 
 The installer applies the versioned database migrations included in `sql/`. Do not edit plugin tables manually during an upgrade.
 

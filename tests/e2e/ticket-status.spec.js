@@ -117,6 +117,7 @@ test('forged waiting action on solved ticket sends nothing',async ({page})=>{
  const f=await fixture(page,5); const modal=await open(page);
  const token=await modal.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
  const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:{
+  reply_token:await modal.locator('[name=reply_token]').inputValue(),
   _glpi_csrf_token:token,tickets_id:String(f.ticket),expected_status:'5',delivery_mode:'email',
   recipients_to:'status@example.test',subject:'Forbidden status',body_html:'<p>Forbidden status</p>',set_waiting:'1'
  }});

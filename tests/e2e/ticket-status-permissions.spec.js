@@ -51,7 +51,7 @@ test('profile lifecycle hides status actions and rejects forged waiting',async({
  await expect(modal.locator('form.ticketmailer-compose')).toBeVisible();
  await expect(modal.locator('[name=set_waiting]')).toHaveCount(0); await expect(modal.locator('[name=set_solved]')).toHaveCount(0);
  const token=await modal.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
- const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{set_waiting:'1'})});
+ const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await modal.locator('[name=reply_token]').inputValue(),set_waiting:'1'})});
  expect(await response.text()).toContain('GLPI does not allow the selected ticket status change.');
  expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('0');
 });
@@ -74,7 +74,7 @@ for (const allowed of [false,true]) {
    const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
    await expect(form.locator('[name=set_waiting],[name=set_solved]')).toHaveCount(0);
    const token=await form.locator('[name=_glpi_csrf_token]').inputValue();
-   await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{expected_status:'6'})});
+   await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),expected_status:'6'})});
    expect(sql('SELECT timeline_status FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('recorded');
    expect((await mailIDs(request)).length).toBe(before.length+1);
   }
@@ -89,7 +89,7 @@ test('authorized agent who is also the requester does not reopen the solved tick
  await login(page,f.users.writer.login,f.ownTicket); await page.locator('.ticketmailer-action-reply').click();
  const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
  const token=await form.locator('[name=_glpi_csrf_token]').inputValue(); const before=await mailIDs(request);
- await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{expected_status:'5'})});
+ await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),expected_status:'5'})});
  expect(sql('SELECT timeline_status FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('recorded');
  expect(sql('SELECT status FROM glpi_tickets WHERE id='+f.ownTicket)).toBe('5');
  expect((await mailIDs(request)).length).toBe(before.length+1);
@@ -101,7 +101,7 @@ test('missing mandatory location hides solving and rejects forged solution',asyn
  const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
  await expect(form.locator('[name=set_solved]')).toHaveCount(0);
  const token=await form.locator('[name=_glpi_csrf_token]').inputValue(); const before=await mailIDs(request);
- const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{set_solved:'1'})});
+ const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),set_solved:'1'})});
  expect(await response.text()).toContain('GLPI does not allow the selected ticket status change.');
  expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('0');
  expect(sql('SELECT status FROM glpi_tickets WHERE id='+f.ownTicket)).toBe('1');

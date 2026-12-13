@@ -29,6 +29,19 @@ final class ProactiveTest extends TestCase
         self::assertNull(PluginTicketmailerProactive::context($context['token'], 7));
     }
 
+    public function testReplyTokenIsBoundToTicketAndUserAndCannotCreateTickets(): void
+    {
+        $token = PluginTicketmailerProactive::replyToken(42, 7);
+        self::assertSame($token, PluginTicketmailerProactive::replyContext($token, 42, 7)['token']);
+        self::assertNull(PluginTicketmailerProactive::replyContext($token, 41, 7));
+        self::assertNull(PluginTicketmailerProactive::replyContext($token, 42, 8));
+        self::assertNull(PluginTicketmailerProactive::context($token, 7));
+        $_SESSION['ticketmailer_replies'][$token]['expires'] = time() - 1;
+        self::assertNull(PluginTicketmailerProactive::replyContext($token, 42, 7));
+        PluginTicketmailerProactive::cleanup();
+        self::assertArrayNotHasKey($token, $_SESSION['ticketmailer_replies']);
+    }
+
     public function testStateSurvivesReopeningAndDoesNotResend(): void
     {
         $context = PluginTicketmailerProactive::createContext(0, 7);

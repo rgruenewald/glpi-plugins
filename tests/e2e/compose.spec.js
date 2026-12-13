@@ -337,6 +337,23 @@ test('inline image upload produces a matching CID MIME part and rejects non-imag
       input.name = 'inline_images[0][' + key + ']'; input.value = String(value); form.appendChild(input);
     }
   }, image);
+  const form = page.locator('form.ticketmailer-compose');
+  const fields = await form.evaluate(el => Object.fromEntries([...new FormData(el)].filter(([,v]) => typeof v === 'string')));
+  const regular = await post(page, '/plugins/ticketmailer/ajax/upload.php', { tickets_id: String(f.ticket) }, {
+    file: { name: 'not-image.img', mimeType: 'text/plain', buffer: Buffer.from('not an image') },
+  });
+  expect(regular.status()).toBe(200);
+  const invalidInline = await post(page, '/plugins/ticketmailer/front/send.php', {
+    ...fields, body_html: '<p>Invalid image</p>', 'inline_images[0][stored]': (await regular.json()).stored,
+  });
+  expect(await invalidInline.text()).toContain('An uploaded file is unavailable');
+  await form.evaluate(el => el.addEventListener('formdata', e => e.formData.set('subject', ''), { once: true }));
+  await form.locator('button[type=submit]').click();
+  await expect(form.locator('.ticketmailer-errors')).toBeVisible();
+  for (const key of ['stored', 'id', 'path', 'cid', 'mime']) {
+    await expect(form.locator('[name="inline_images[0][' + key + ']"]')).toHaveValue(image[key]);
+  }
+  await form.locator('[name=subject]').fill(subject);
   // Use the native editor's source dialog, rather than inserting into a hidden textarea.
   await page.getByRole('button', { name: 'Source code', exact: true }).click();
   await page.getByRole('dialog').locator('textarea').fill('<p>E2E inline image</p><img src="' + ('cid:' + image.cid) + '">');
@@ -367,6 +384,11 @@ test('mailbox warning is enforced at send and explicit override is audited', asy
     const form = await page.locator('form.ticketmailer-compose').evaluate(form => Object.fromEntries([...new FormData(form)].filter(([,value]) => typeof value === 'string')));
     const blocked = await post(page, '/plugins/ticketmailer/front/send.php', form);
     expect(await blocked.text()).toContain('mailbox_override');
+    expect(form.mailbox_evidence).toMatch(/^\d+:[a-f0-9]{64}$/);
+    const forged = await post(page, '/plugins/ticketmailer/front/send.php', {
+      ...form, body_html: '<p>Invalid proof</p>', mailbox_override: '1', mailbox_evidence: form.mailbox_evidence + 'x',
+    });
+    expect(await forged.text()).toContain('name="mailbox_override"');
     await expect(page.locator('[name=mailbox_override]')).toBeVisible();
     expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=' + f.ticket)).toBe('0');
     await page.locator('[name=mailbox_override]').check();
@@ -458,3 +480,62 @@ test('native ticket UPDATE is required even with followup permission', async ({ 
   await expect(page.locator('.ticketmailer-action-reply')).toHaveCount(0);
   expect((await page.goto(composeUrl)).status()).toBe(403);
 });
+
+for (const proactive of [false, true]) {
+  test('validation recovery and single delivery: ' + (proactive ? 'new' : 'reply'), async ({ page, request }) => {
+    const f = fixture('basic');
+    const subject = 'E2E-recovery-' + Date.now();
+    await login(page);
+    if (proactive) {
+      await page.goto('/plugins/ticketmailer/front/new.php');
+    } else {
+      await page.goto('/front/ticket.form.php?id=' + f.ticket);
+      await page.locator('.ticketmailer-action-reply').click();
+    }
+    const form = page.locator('form.ticketmailer-compose:visible');
+    for (const field of ['to', 'cc', 'bcc']) {
+      const show = form.locator('[data-show-recipient=' + field + ']');
+      if (await show.isVisible()) await show.click();
+      const input = form.getByRole('combobox', { name: field === 'to' ? 'To' : field.toUpperCase(), exact: true }).first();
+      await input.fill(field + '@example.test');
+      await input.press('Enter');
+    }
+    await form.locator('[name=subject]').fill(subject);
+    const editor = form.frameLocator('iframe').first().locator('body');
+    await editor.fill('Keep this message');
+    await form.locator('.ticketmailer-file').setInputFiles({ name: 'recovery.txt', mimeType: 'text/plain', buffer: Buffer.from('Keep this file') });
+    const stored = form.locator('[name="attachments[0][stored]"]');
+    const original = await stored.inputValue();
+    // Force a server-side rejection without relying on client validation.
+    await form.evaluate(el => el.addEventListener('formdata', e => e.formData.set('subject', ''), { once: true }));
+    await form.locator('button[type=submit]').click();
+    await expect(form.locator('.ticketmailer-errors')).toBeVisible();
+    await page.screenshot({path: path.join(process.env.TICKETMAILER_E2E_REPORT_DIR || 'test-results', 'recovery-' + proactive + '.png')});
+    await expect(stored).toHaveValue(original, { timeout: 3000 });
+    await expect(editor).toContainText('Keep this message');
+    await expect(form).toHaveAttribute('data-user-autocomplete-url', /autocomplete_users/);
+    for (const field of ['to', 'cc', 'bcc']) {
+      await expect(form.locator('[name=recipients_' + field + ']')).toHaveValue(new RegExp(field + '@example.test'));
+    }
+    await form.locator('[name=subject]').fill(subject);
+    const replay = await form.evaluate(el => Object.fromEntries([...new FormData(el)].filter(([,v]) => typeof v === 'string')));
+    replay.body_html = '<p>Keep this message</p>';
+    await form.locator('button[type=submit]').click();
+    await expect(page).toHaveURL(/ticket[.]form[.]php[?]id=/);
+    const id = Number(new URL(page.url()).searchParams.get('id'));
+    await page.goto('/plugins/ticketmailer/front/compose.php?tickets_id=' + id);
+    const fresh = await form.locator('[name=_glpi_csrf_token]').inputValue({timeout: 5000});
+    // GLPI 12 uses tokenless CSRF protection. GLPI 11 needs the new form token.
+    if (fresh) expect(fresh).not.toBe(replay._glpi_csrf_token);
+    expect(replay[proactive ? 'compose_token' : 'reply_token']).toMatch(/^[a-f0-9]{48}$/);
+    const duplicate = await page.request.post('/plugins/ticketmailer/front/send.php', {
+      form: { ...replay, _glpi_csrf_token: fresh },
+    });
+    expect(duplicate.status()).toBe(200);
+    expect(duplicate.url()).toContain('ticket.form.php?id=' + id);
+    expect(await duplicate.text()).toContain('This message has already been submitted');
+    const mail = await captured(request, subject);
+    expect(mail.Attachments.map(a => a.FileName)).toContain('recovery.txt');
+    expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=' + id + ' AND timeline_status="recorded" AND followups_id>0')).toBe('1');
+  });
+}

@@ -7,7 +7,8 @@ require_once __DIR__ . '/../inc/bootstrap.php';
 Session::checkLoginUser();
 header('Content-Type: application/json; charset=utf-8');
 
-if (PluginTicketmailerTimelineAction::recipientContextEntity($_POST) === null) {
+$entity = PluginTicketmailerTimelineAction::recipientContextEntity($_POST);
+if ($entity === null) {
     http_response_code(403);
     echo json_encode(['error' => 'forbidden']);
     exit;
@@ -36,6 +37,11 @@ echo json_encode([
     'invalid'         => $parsed['invalid'],
     'mailbox'         => $mailbox_matches !== [],
     'mailbox_matches' => $mailbox_matches,
+    'mailbox_evidence' => PluginTicketmailerMailboxGuard::evidence(
+        $all, $mailbox_matches, !empty($_POST['compose_token'])
+            ? 'new:' . $_POST['compose_token'] . ':' . $entity
+            : 'ticket:' . (int) $_POST['tickets_id'],
+    ),
     'csrf'            => Session::getNewCSRFToken(true),
     'mailbox_note'    => __(
         'Match is best-effort against active collector logins that look like emails. Aliases, forwarding, and non-email logins are not detected.',
