@@ -348,7 +348,7 @@ test('inline image upload produces a matching CID MIME part and rejects non-imag
   });
   expect(await invalidInline.text()).toContain('An uploaded file is unavailable');
   const orphan = await post(page, '/plugins/ticketmailer/front/send.php', {
-    ...fields, body_html: '<p>Missing image</p><img src="cid:img-' + '0'.repeat(32) + '@ticketmailer">',
+    ...fields, body_html: '<p>Missing image</p><img src="cid:img-' + '0'.repeat(32) + '&#64;ticketmailer">',
   });
   expect(await orphan.text()).toContain('An uploaded file is unavailable');
   // Use the native editor's source dialog, rather than inserting into a hidden textarea.

@@ -8,6 +8,27 @@
  */
 class PluginTicketmailerComposer
 {
+    /** HTML parsing decodes character references in src without matching quoted text. */
+    public static function hasAllInlineImages(string $html, array $images): bool
+    {
+        if (stripos($html, '<img') === false) {
+            return true;
+        }
+        $doc = new DOMDocument();
+        if (!$doc->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+            return false;
+        }
+        $available = array_column($images, 'cid');
+        foreach ($doc->getElementsByTagName('img') as $image) {
+            $src = trim($image->getAttribute('src'));
+            if (preg_match('/^cid:(img-[a-f0-9]{32}@ticketmailer)$/iD', $src, $match)
+                && !in_array($match[1], $available, true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * @param list<string> $recipients_to
      * @param list<string> $recipients_cc

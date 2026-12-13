@@ -196,8 +196,7 @@ foreach (['attachments', 'inline_images'] as $field) {
 }
 
 // A rejected upload may leave an image reference in the restored editor.
-if (preg_match_all('/\bsrc\s*=\s*["\x27]?cid:(img-[a-f0-9]{32}@ticketmailer)/i', $body_html, $references)
-    && array_diff($references[1], array_column($uploaded_images, 'cid'))
+if (!PluginTicketmailerComposer::hasAllInlineImages($body_html, $uploaded_images)
     && !in_array($missing_upload, $errors, true)
 ) {
     $errors[] = $missing_upload;
