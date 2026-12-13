@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.9.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.8.0...v2.9.0) (2026-12-13)
+
+### Changes
+
+* Opening a ticket now prefetches only the email form when available. Solution, note requests and their editors wait for a click, so the first solution or internal-note click waits for that request. A private note does not validate email recipients until you switch to email.
+
+### Upgrade notes
+
+* Back up the database and plugin files, replace the package and run the GLPI plugin upgrade. No new schema migration, permission or SMTP configuration is required.
+* GLPI 12.0.x remains primary and 11.0.x remains supported.
+
 ## [2.8.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.7.3...v2.8.0) (2026-11-26)
 
 ### Security
