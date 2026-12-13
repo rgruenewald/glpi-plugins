@@ -12,9 +12,10 @@ Session::checkLoginUser();
 
 $tickets_id = (int) ($_POST['tickets_id'] ?? 0);
 $ticket = new Ticket();
+$user_id = (int) Session::getLoginUserID();
 $proactive_context = null;
 if (!empty($_POST['compose_token'])) {
-    $proactive_context = PluginTicketmailerProactive::context((string) $_POST['compose_token'], (int) Session::getLoginUserID());
+    $proactive_context = PluginTicketmailerProactive::context((string) $_POST['compose_token'], $user_id);
     if ($proactive_context === null || !PluginTicketmailerProactive::canUse((int) $proactive_context['entities_id'])) {
         PluginTicketmailerConfig::displayRightError();
     }
@@ -23,7 +24,7 @@ if (!empty($_POST['compose_token'])) {
     PluginTicketmailerConfig::displayRightError();
 }
 $action = $proactive_context ?? PluginTicketmailerProactive::replyContext(
-    (string) ($_POST['reply_token'] ?? ''), $tickets_id, (int) Session::getLoginUserID(),
+    (string) ($_POST['reply_token'] ?? ''), $tickets_id, $user_id,
 );
 if (!$action) {
     PluginTicketmailerConfig::displayRightError();
@@ -168,13 +169,14 @@ $ticket_files = GLPI_PLUGIN_DOC_DIR . '/ticketmailer/';
 $upload_root = $proactive_context === null
     ? $ticket_files . $tickets_id
     : PluginTicketmailerProactive::directory($proactive_context) . '/uploads';
+$missing_upload = __('An uploaded file is unavailable. Please attach it again.', 'ticketmailer');
 foreach (['attachments', 'inline_images'] as $field) {
     foreach ((array) ($_POST[$field] ?? []) as $file) {
         $stored = is_array($file) ? ($file['stored'] ?? $file['path'] ?? null) : null;
         $path = is_string($stored) && preg_match('/^[a-f0-9]{32}(?:\.[a-zA-Z0-9]*)?$/D', $stored)
             ? PluginTicketmailerHook::safeResolveUnder($upload_root, $stored) : null;
         if ($path === null || !is_file($path) || !is_readable($path) || is_link($upload_root . '/' . $stored)) {
-            $errors[] = __('An uploaded file is unavailable. Please attach it again.', 'ticketmailer');
+            $errors[] = $missing_upload;
             continue;
         }
         $id = substr($stored, 0, 32);
@@ -184,13 +186,21 @@ foreach (['attachments', 'inline_images'] as $field) {
             $uploaded_attachments[] = $descriptor;
         } else {
             if (!str_ends_with($stored, '.img') || !str_starts_with($descriptor['mime'], 'image/')) {
-                $errors[] = __('An uploaded file is unavailable. Please attach it again.', 'ticketmailer');
+                $errors[] = $missing_upload;
                 continue;
             }
             $descriptor['cid'] = 'img-' . $id . '@ticketmailer';
             $uploaded_images[] = $descriptor;
         }
     }
+}
+
+// A rejected upload may leave an image reference in the restored editor.
+if (preg_match_all('/\bsrc\s*=\s*["\x27]?cid:(img-[a-f0-9]{32}@ticketmailer)/i', $body_html, $references)
+    && array_diff($references[1], array_column($uploaded_images, 'cid'))
+    && !in_array($missing_upload, $errors, true)
+) {
+    $errors[] = $missing_upload;
 }
 
 if ($errors !== [] && $proactive_context !== null) {

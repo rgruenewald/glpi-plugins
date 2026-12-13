@@ -347,6 +347,14 @@ test('inline image upload produces a matching CID MIME part and rejects non-imag
     ...fields, body_html: '<p>Invalid image</p>', 'inline_images[0][stored]': (await regular.json()).stored,
   });
   expect(await invalidInline.text()).toContain('An uploaded file is unavailable');
+  const orphan = await post(page, '/plugins/ticketmailer/front/send.php', {
+    ...fields, body_html: '<p>Missing image</p><img src="cid:img-' + '0'.repeat(32) + '@ticketmailer">',
+  });
+  expect(await orphan.text()).toContain('An uploaded file is unavailable');
+  // Use the native editor's source dialog, rather than inserting into a hidden textarea.
+  await page.getByRole('button', { name: 'Source code', exact: true }).click();
+  await page.getByRole('dialog').locator('textarea').fill('<p>E2E inline image</p><img src="' + ('cid:' + image.cid) + '">');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await form.evaluate(el => el.addEventListener('formdata', e => e.formData.set('subject', ''), { once: true }));
   await form.locator('button[type=submit]').click();
   await expect(form.locator('.ticketmailer-errors')).toBeVisible();
@@ -354,10 +362,7 @@ test('inline image upload produces a matching CID MIME part and rejects non-imag
     await expect(form.locator('[name="inline_images[0][' + key + ']"]')).toHaveValue(image[key]);
   }
   await form.locator('[name=subject]').fill(subject);
-  // Use the native editor's source dialog, rather than inserting into a hidden textarea.
-  await page.getByRole('button', { name: 'Source code', exact: true }).click();
-  await page.getByRole('dialog').locator('textarea').fill('<p>E2E inline image</p><img src="' + ('cid:' + image.cid) + '">');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form.frameLocator('iframe').first().locator('img')).toHaveAttribute('src', 'cid:' + image.cid);
   await page.getByRole('button', { name: 'Send email', exact: true }).click();
   await expect(page).toHaveURL(/front\/ticket.form.php\?id=/);
   const mail = await captured(request, subject);
@@ -503,7 +508,13 @@ for (const proactive of [false, true]) {
     await form.locator('[name=subject]').fill(subject);
     const editor = form.frameLocator('iframe').first().locator('body');
     await editor.fill('Keep this message');
+    let resume;
+    const paused = new Promise(resolve => { resume = resolve; });
+    await page.route('**/ajax/upload.php', async route => { await paused; await route.continue(); });
     await form.locator('.ticketmailer-file').setInputFiles({ name: 'recovery.txt', mimeType: 'text/plain', buffer: Buffer.from('Keep this file') });
+    await expect(form.locator('button[type=submit]')).toBeDisabled();
+    expect(await form.evaluate(el => el.dispatchEvent(new Event('submit', { cancelable: true })))).toBe(false);
+    resume();
     const stored = form.locator('[name="attachments[0][stored]"]');
     const original = await stored.inputValue();
     // Force a server-side rejection without relying on client validation.

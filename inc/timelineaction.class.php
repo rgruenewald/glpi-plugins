@@ -18,13 +18,18 @@ class PluginTicketmailerTimelineAction
     {
     }
 
+    private static function currentUserId(): int
+    {
+        return (int) Session::getLoginUserID();
+    }
+
     /** Authorize read-only composer AJAX against exactly one send context. */
     public static function recipientContextEntity(array $input): ?int
     {
         $token = $input['compose_token'] ?? '';
         if ($token !== '') {
             $context = is_string($token)
-                ? PluginTicketmailerProactive::context($token, (int) Session::getLoginUserID())
+                ? PluginTicketmailerProactive::context($token, self::currentUserId())
                 : null;
             if ($context === null || !PluginTicketmailerProactive::canUse((int) $context['entities_id'])) {
                 return null;
@@ -263,7 +268,7 @@ class PluginTicketmailerTimelineAction
 
         return TemplateRenderer::getInstance()->render('@ticketmailer/compose.html.twig', [
             'tickets_id' => $tickets_id,
-            'reply_token' => PluginTicketmailerProactive::replyToken($tickets_id, (int) Session::getLoginUserID()),
+            'reply_token' => PluginTicketmailerProactive::replyToken($tickets_id, self::currentUserId()),
             'ticket' => $ticket,
             'recipients_to' => $recipients_to,
             'recipients_cc' => $recipients_cc,

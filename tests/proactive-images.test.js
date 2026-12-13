@@ -40,7 +40,9 @@ const sandbox = {
     },
 };
 vm.runInNewContext(source, sandbox);
-sandbox.window.ticketmailerProactiveImages(form, sandbox.queueAjax, sandbox.setAjaxCsrf);
+sandbox.window.ticketmailerProactiveImages(form, sandbox.queueAjax, sandbox.setAjaxCsrf, current => {
+    button.disabled = current.ticketmailerUploadingImages;
+});
 const tick = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
     const blob = { blob() { return {}; }, filename() { return "image.png"; } };
