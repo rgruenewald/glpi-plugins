@@ -17,8 +17,8 @@ test('only email prefetches; a private note validates on switching to email', as
   let validations = 0;
   page.on('request', request => {
     const url = new URL(request.url());
-    if (url.pathname.endsWith('/ticketmailer/front/compose.php')) modes.push(url.searchParams.get('initial_mode'));
-    if (url.pathname.endsWith('/ticketmailer/ajax/validate_recipients.php')) validations++;
+    if (url.pathname.endsWith('/plugins/ticketmailer/front/compose.php')) modes.push(url.searchParams.get('initial_mode'));
+    if (url.pathname.endsWith('/plugins/ticketmailer/ajax/validate_recipients.php')) validations++;
   });
   await Promise.all([
     page.waitForEvent('requestfinished', isEmailCompose),
@@ -27,8 +27,9 @@ test('only email prefetches; a private note validates on switching to email', as
   await expect(page.locator('[data-ticketmailer-compose-modal]')).toHaveCount(3);
   // Observe the entire idle deadline (2s) and recipient debounce (200ms).
   await page.waitForTimeout(2500);
-  const editors = await page.locator('[data-ticketmailer-compose-modal] iframe.tox-edit-area__iframe').count();
-  expect({modes, validations, editors}).toEqual({modes: ['email'], validations: 0, editors: 0});
+  const editors = await page.locator('[data-ticketmailer-compose-modal] .tox-tinymce, [data-ticketmailer-compose-modal] iframe.tox-edit-area__iframe').count();
+  const noteForms = await page.locator('[data-ticketmailer-compose-modal] [data-ticketmailer-panel=internal_note] form').count();
+  expect({modes, validations, editors, noteForms}).toEqual({modes: ['email'], validations: 0, editors: 0, noteForms: 0});
   await page.locator('.ticketmailer-action-dropdown .dropdown-toggle').click();
   await page.locator('.ticketmailer-action-internal_note').click();
   const modal = page.locator('.modal.show');
@@ -38,6 +39,8 @@ test('only email prefetches; a private note validates on switching to email', as
   expect(validations).toBe(0);
   await modal.locator('[data-delivery-mode][value=email]').check();
   await expect.poll(() => validations).toBe(1);
+  await page.waitForTimeout(400);
+  expect(validations).toBe(1);
 });
 
 function isEmailCompose(request) {

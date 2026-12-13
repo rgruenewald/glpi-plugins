@@ -1,5 +1,9 @@
 # Background compose preparation
 
+> Scope note (2.9.0 and later): only the normal email entry is prepared during
+> idle time. Solution and internal-note entries fetch and mount their form on the
+> first click, so the internal-note row and its timing below describe the earlier
+> eager preparation and are not a description of current behavior.
 The ticket view now schedules one compose fetch during browser idle time after page load (fallback: 250 ms timer; idle deadline: 2 s). The same mounted modal, native form, dropdowns and TinyMCE instances are reused on click and reopen. A click before preparation finishes shares its pending request. Failed background fetches remain silent; a click retries and falls back to the ACL-protected compose page if loading fails. No persistent cache or draft storage is introduced.
 
 The plugin owns its modal shell instead of calling GLPI's createModalWindow helper, whose show handler loads the body on every show. Native server-side compose rendering, bootstrap Modal and editor scripts remain unchanged. The shell moves to document.body so its hidden timeline container cannot suppress rendering. Its owner marker remains in the ticket tab: on an AJAX tab replacement, old editors/modal are removed during AJAX completion. Full navigation destroys the document. A successful native submit retains the existing navigation and server-side ACL checks. No data is sent while preparing.

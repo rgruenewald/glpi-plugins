@@ -4,7 +4,7 @@
 
 ### Changes
 
-* Opening a ticket now prefetches only the email form when available. Editors, solution and note requests wait for a click. A private note does not validate email recipients until you switch to email.
+* Opening a ticket now prefetches only the email form when available. Solution, note requests and their editors wait for a click, so the first solution or internal-note click waits for that request. A private note does not validate email recipients until you switch to email.
 
 ### Upgrade notes
 
