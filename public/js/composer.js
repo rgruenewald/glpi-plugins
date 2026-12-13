@@ -1090,10 +1090,18 @@
 				updateMailboxState(form, form.ticketmailerMailboxMatches, false);
 			});
 		}
-		form
-			.querySelectorAll("[data-recipient-control]")
-			.forEach(initRecipientControl);
-		updateMailboxState(form, form.ticketmailerMailboxMatches, false);
+		function initRecipients() {
+			form.querySelectorAll("[data-recipient-control]").forEach(initRecipientControl);
+			updateMailboxState(form, form.ticketmailerMailboxMatches, false);
+		}
+		// Private notes don't need recipient validation until the first switch to email.
+		var delivery = form.closest?.("[data-ticketmailer-delivery]");
+		var email = delivery?.querySelector('[data-delivery-mode][value="email"]');
+		if (email && delivery.dataset.initialMode === "internal_note") {
+			email.addEventListener("change", initRecipients, { once: true });
+		} else {
+			initRecipients();
+		}
 		initAttachments(form);
 		bindEmailKnowledge(form);
 		ensureTinyMce(form);

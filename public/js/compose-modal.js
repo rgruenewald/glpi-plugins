@@ -103,15 +103,15 @@
             states.delete(modal);
         });
         if (document.readyState !== 'complete') return;
-        document.querySelectorAll(selector).forEach((modal) => {
+        document.querySelectorAll(selector + '[data-ticketmailer-preload]').forEach((modal) => {
             const state = prepare(modal);
             if (state.scheduled) return;
             state.scheduled = true;
             const load = () => {
                 if (!state.owner.isConnected) return;
-                // Dock entries preload only the response. The first open chooses the host.
-                const preload = modal.hasAttribute('data-ticketmailer-dock-entry') ? state.preload : state.load;
-                preload().catch(() => {});
+                // Preload only the normal email entry. Other modes load on intent so
+                // opening a ticket does not mount editors or trigger validation.
+                state.preload().catch(() => {});
             };
             if (typeof window.requestIdleCallback === 'function') {
                 window.requestIdleCallback(load, { timeout: 2000 });

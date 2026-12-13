@@ -11,6 +11,35 @@ async function login(page) {
   await page.locator('[name=submit]').click();
   await expect(page.locator('#login_name')).toHaveCount(0);
 }
+test('only email prefetches; a private note validates on switching to email', async ({page}) => {
+  await login(page);
+  const modes = [];
+  let validations = 0;
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith('/ticketmailer/front/compose.php')) modes.push(url.searchParams.get('initial_mode'));
+    if (url.pathname.endsWith('/ticketmailer/ajax/validate_recipients.php')) validations++;
+  });
+  await Promise.all([
+    page.waitForEvent('requestfinished', isEmailCompose),
+    page.goto('/front/ticket.form.php?id=' + ticket),
+  ]);
+  await expect(page.locator('[data-ticketmailer-compose-modal]')).toHaveCount(3);
+  // Observe the entire idle deadline (2s) and recipient debounce (200ms).
+  await page.waitForTimeout(2500);
+  const editors = await page.locator('[data-ticketmailer-compose-modal] iframe.tox-edit-area__iframe').count();
+  expect({modes, validations, editors}).toEqual({modes: ['email'], validations: 0, editors: 0});
+  await page.locator('.ticketmailer-action-dropdown .dropdown-toggle').click();
+  await page.locator('.ticketmailer-action-internal_note').click();
+  const modal = page.locator('.modal.show');
+  await expect(modal.locator('[data-delivery-mode][value=internal_note]')).toBeChecked();
+  await page.waitForTimeout(400);
+  expect(modes).toEqual(['email', 'internal_note']);
+  expect(validations).toBe(0);
+  await modal.locator('[data-delivery-mode][value=email]').check();
+  await expect.poll(() => validations).toBe(1);
+});
+
 function isEmailCompose(request) {
   const url = new URL(request.url());
   return url.pathname.endsWith('/plugins/ticketmailer/front/compose.php')
