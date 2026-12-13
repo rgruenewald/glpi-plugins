@@ -48,9 +48,25 @@ final class SendserviceTest extends TestCase
 
     public function testNoSmtpWithoutDurableAudit(): void
     {
-        $result = $this->probe('audit-failure');
-        self::assertSame(0, $result['attempts']);
-        self::assertSame([], $result['authors']);
+        foreach (['audit-failure', 'audit-throws', 'audit-no-id'] as $scenario) {
+            $result = $this->probe($scenario);
+            self::assertSame(0, $result['attempts']);
+            self::assertSame([], $result['authors']);
+            self::assertSame(['audit_error'=>true, 'status'=>'failed'], $result['result']);
+        }
+    }
+
+    public function testAuditUpdateFailurePreservesSmtpAcceptanceWithoutResending(): void
+    {
+        foreach (['smtp'=>[], 'timeline'=>[7]] as $phase=>$authors) {
+            foreach (['failure', 'throws', 'noop'] as $failure) {
+                $result = $this->probe("audit-$phase-$failure");
+                self::assertSame(1, $result['attempts']);
+                self::assertSame($authors, $result['authors']);
+                self::assertSame(['audit_error'=>true, 'status'=>'sent'], $result['result']);
+                self::assertNotContains('open', $result['phases']);
+            }
+        }
     }
 
     public function testSmtpFailureHasNoSuccessfulFollowup(): void

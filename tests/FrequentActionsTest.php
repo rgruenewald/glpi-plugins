@@ -32,6 +32,28 @@ final class FrequentActionsTest extends TestCase
     }
 
     #[Test]
+    public function mailbox_confirmation_requires_fresh_evidence_for_the_current_collision(): void
+    {
+        $all = ['a@example.test', 'b@example.test'];
+        $matches = [$all[0]];
+        $proof = PluginTicketmailerMailboxGuard::evidence($all, $matches, 'ticket:1');
+        $post = ['mailbox_override' => '1', 'mailbox_evidence' => $proof];
+        self::assertTrue(PluginTicketmailerMailboxGuard::confirmed($post, array_reverse($all), $matches, 'ticket:1'));
+        self::assertFalse(PluginTicketmailerMailboxGuard::confirmed($post, $all, $all, 'ticket:1'));
+        self::assertFalse(PluginTicketmailerMailboxGuard::confirmed($post, $matches, $matches, 'ticket:1'));
+        self::assertFalse(PluginTicketmailerMailboxGuard::confirmed($post, $all, $matches, 'ticket:2'));
+        foreach (['0', 'yes', ['1']] as $flag) {
+            self::assertFalse(PluginTicketmailerMailboxGuard::confirmed(['mailbox_override' => $flag] + $post, $all, $matches, 'ticket:1'));
+        }
+        $expired = PluginTicketmailerMailboxGuard::evidence($all, $matches, 'ticket:1', time() - 1801);
+        foreach (['', $proof . 'x', $expired, null] as $invalid) {
+            self::assertFalse(PluginTicketmailerMailboxGuard::confirmed(['mailbox_evidence' => $invalid] + $post, $all, $matches, 'ticket:1'));
+        }
+        unset($_SESSION['ticketmailer_mailbox_key']);
+        self::assertFalse(PluginTicketmailerMailboxGuard::confirmed($post, $all, $matches, 'ticket:1'));
+    }
+
+    #[Test]
     public function mailbox_matches_keep_database_order_and_normalize_both_sides(): void
     {
         $GLOBALS['DB'] = new FrequentActionsDatabase(['glpi_mailcollectors' => [

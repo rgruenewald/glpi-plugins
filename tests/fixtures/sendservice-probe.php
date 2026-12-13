@@ -32,17 +32,28 @@ class Session {
         return $name === 'ticket' && $right === UPDATE && $GLOBALS['argv'][1] !== 'no-ticket-update';
     }
 }
-class PluginTicketmailerAudit {
-    public static array $calls = [];
-    public static array $timelineIds = [];
-    public static function createIntent(...$args): int {
-        self::$calls[] = ['intent', $args[1]];
-        if (($GLOBALS['argv'][1] ?? '') === 'audit-failure') { throw new RuntimeException('audit unavailable'); }
-        return 8;
+require __DIR__ . '/../../inc/audit.class.php';
+$DB = new class {
+    public array $calls = [];
+    public array $timelineIds = [];
+    private int $affected = 1;
+    public function insert(string $table, array $row): bool {
+        $this->calls[] = ['intent', $row['users_id']];
+        if ($GLOBALS['argv'][1] === 'audit-throws') { throw new RuntimeException('audit unavailable'); }
+        return $GLOBALS['argv'][1] !== 'audit-failure';
     }
-    public static function markSmtpResult(...$args): bool { self::$calls[] = ['smtp', $args[1]]; return true; }
-    public static function markTimelineResult(...$args): bool { self::$calls[] = ['timeline', $args[1]]; self::$timelineIds[] = $args[2]; return true; }
-}
+    public function insertid(): int { return $GLOBALS['argv'][1] === 'audit-no-id' ? 0 : 8; }
+    public function affectedRows(): int { return $this->affected; }
+    public function update(string $table, array $row, array $where): bool {
+        $phase = isset($row['status']) ? 'smtp' : 'timeline';
+        $this->calls[] = [$phase, $row['status'] ?? $row['timeline_status']];
+        if ($phase === 'timeline') { $this->timelineIds[] = $row['followups_id']; }
+        $scenario = $GLOBALS['argv'][1];
+        if ($scenario === "audit-$phase-throws") { throw new RuntimeException('audit unavailable'); }
+        $this->affected = $scenario === "audit-$phase-noop" ? 0 : 1;
+        return $scenario !== "audit-$phase-failure";
+    }
+};
 class PluginTicketmailerMailer {
     public static int $attempts = 0;
     public static function send(array $payload): array {
@@ -53,6 +64,7 @@ class PluginTicketmailerMailer {
     }
 }
 class PluginTicketmailerTimeline {
+    public static function sanitizeHtml(string $html): string { return $html; }
     public static array $authors = [];
     public static function canChangeStatus(Ticket $ticket, int $target): bool { return Ticket::$allowed; }
     public static function validateSubmission(Ticket $ticket, int $expected, bool $waiting, bool $solved): void {
@@ -78,8 +90,10 @@ try {
     $result = PluginTicketmailerSendservice::deliver(new Ticket(), [
         'subject'=>'Example', 'to'=>['customer@example.test'], 'cc'=>[], 'bcc'=>$bcc, 'body_html'=>'<p>Example</p>', 'body_text'=>'Example',
     ], [], [], false, [], false, 0, str_contains($argv[1], 'status-') || str_contains($argv[1], 'during-smtp'), false, ['token'=>'synthetic']);
+} catch (PluginTicketmailerAuditException $e) {
+    $result = ['audit_error'=>true, 'status'=>$e->smtpStatus];
 } catch (RuntimeException | InvalidArgumentException $e) { $result = ['error'=>$e->getMessage()]; }
 echo json_encode(['result'=>$result, 'attempts'=>PluginTicketmailerMailer::$attempts,
-    'audit'=>PluginTicketmailerAudit::$calls, 'timeline_ids'=>PluginTicketmailerAudit::$timelineIds, 'authors'=>PluginTicketmailerTimeline::$authors,
+    'audit'=>$DB->calls, 'timeline_ids'=>$DB->timelineIds, 'authors'=>PluginTicketmailerTimeline::$authors,
     'phases'=>PluginTicketmailerProactive::$phases, 'updates'=>Ticket::$updates,
     'ticket_status'=>Ticket::$status, 'messages'=>Session::$messages], JSON_THROW_ON_ERROR);

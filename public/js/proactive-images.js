@@ -1,10 +1,9 @@
 // Only the new-ticket composer uploads embedded images through this handler.
-window.ticketmailerProactiveImages = function (form, queueAjax, setAjaxCsrf) {
+window.ticketmailerProactiveImages = function (form, queueAjax, setAjaxCsrf, updateMailboxState) {
     var pendingImages = 0;
     var updateSendButtons = function () {
-        form.querySelectorAll('button[type="submit"]').forEach(function (button) {
-            button.disabled = pendingImages > 0 || form.dataset.ticketmailerSending === "true";
-        });
+        form.ticketmailerUploadingImages = pendingImages > 0;
+        updateMailboxState(form, form.ticketmailerMailboxMatches || [], false);
     };
     // Enter-key and programmatic submissions obey the same upload barrier.
     form.addEventListener("submit", function (event) {

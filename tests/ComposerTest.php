@@ -71,6 +71,17 @@ require_once __DIR__ . '/../inc/composer.class.php';
 final class ComposerTest extends TestCase
 {
     #[Test]
+    public function inline_validation_uses_decoded_image_sources_only(): void
+    {
+        $cid = 'img-' . str_repeat('0', 32) . '@ticketmailer';
+        $encoded = str_replace('@', '&#64;', $cid);
+        $html = '<img src="cid:' . $encoded . '">';
+        self::assertFalse(PluginTicketmailerComposer::hasAllInlineImages($html, []));
+        self::assertTrue(PluginTicketmailerComposer::hasAllInlineImages($html, [['cid'=>$cid]]));
+        self::assertTrue(PluginTicketmailerComposer::hasAllInlineImages('<p>src="cid:' . $cid . '"</p>', []));
+    }
+
+    #[Test]
     public function preserves_escaped_editor_text_in_the_html_part(): void
     {
         $payload = PluginTicketmailerComposer::build(

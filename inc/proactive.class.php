@@ -94,6 +94,27 @@ class PluginTicketmailerProactive
         return $context;
     }
 
+    /** Separate session namespace: reply tokens cannot create new tickets. */
+    public static function replyToken(int $ticket, int $user): string
+    {
+        if (($_SESSION['ticketmailer_cleanup'] ?? 0) <= time()) {
+            self::cleanup();
+            $_SESSION['ticketmailer_cleanup'] = time() + 3600;
+        }
+        $token = bin2hex(random_bytes(24));
+        $_SESSION['ticketmailer_replies'][$token] = [
+            'token' => $token, 'tickets_id' => $ticket, 'users_id' => $user, 'expires' => time() + self::TTL,
+        ];
+        return $token;
+    }
+
+    public static function replyContext(string $token, int $ticket, int $user): ?array
+    {
+        $context = $_SESSION['ticketmailer_replies'][$token] ?? null;
+        return $context && $context['users_id'] === $user && $context['tickets_id'] === $ticket
+            && $context['expires'] > time() ? $context : null;
+    }
+
     public static function directory(array $context): string
     {
         $dir = GLPI_PLUGIN_DOC_DIR . '/ticketmailer/.outbound/' . $context['token'];
@@ -187,6 +208,9 @@ class PluginTicketmailerProactive
             rmdir($dir);
             flock($handle, LOCK_UN);
             fclose($handle);
+        }
+        foreach ($_SESSION['ticketmailer_replies'] ?? [] as $token=>$context) {
+            if ($context['expires'] <= time()) { unset($_SESSION['ticketmailer_replies'][$token]); }
         }
         foreach ($_SESSION['ticketmailer_proactive'] ?? [] as $token=>$context) {
             if ($context['expires'] < time()) { unset($_SESSION['ticketmailer_proactive'][$token]); }

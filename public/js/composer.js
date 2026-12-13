@@ -362,7 +362,8 @@
 		});
 		form.querySelectorAll('button[type="submit"]').forEach((button) => {
 			button.disabled =
-				normalized.length > 0 && (!override || !override.checked);
+				normalized.length > 0 && (!override || !override.checked) ||
+				Boolean(form.ticketmailerUploading || form.ticketmailerUploadingImages || form.dataset.ticketmailerSending);
 		});
 		form.ticketmailerMailboxMatches = matches;
 	}
@@ -390,7 +391,7 @@
 			form.ticketmailerRecipientValidation || {
 				timer: null,
 				requestId: 0,
-				lastMailboxMatches: "",
+				lastMailboxMatches: (form.ticketmailerMailboxMatches || []).join(", "),
 			};
 		var validation = form.ticketmailerRecipientValidation;
 		var suggestionList = document.createElement("ul");
@@ -459,6 +460,8 @@
 								? response.mailbox_matches
 								: [];
 							var matchKey = matches.join(", ");
+							var evidence = form.querySelector('input[name="mailbox_evidence"]');
+							if (evidence) evidence.value = response.mailbox_evidence || "";
 							updateMailboxState(
 								form,
 								matches,
@@ -718,7 +721,10 @@
 			remove.type = 'button';
 			remove.className = 'btn btn-link text-danger';
 			remove.textContent = form.dataset.removeAttachment;
-			remove.addEventListener('click', () => item.remove());
+			remove.addEventListener('click', () => {
+				item.remove();
+				refreshUploads();
+			});
 			item.append(remove);
 		}
 		Array.from(list.children).forEach(allowRemoval);
@@ -726,10 +732,16 @@
 		var bytesLabel = form.dataset.i18nBytes || "bytes";
 		var uploadFailedLabel = form.dataset.i18nUploadFailed || "Upload failed.";
 
+		function refreshUploads() {
+			form.ticketmailerUploading = busy || queue.length > 0 || Boolean(list.querySelector('.ticketmailer-upload-error'));
+			updateMailboxState(form, form.ticketmailerMailboxMatches || [], false);
+		}
+
 		function showError(message) {
 			var li = document.createElement("li");
 			li.className = "ticketmailer-upload-error";
 			li.textContent = message;
+			allowRemoval(li);
 			list.appendChild(li);
 		}
 
@@ -741,6 +753,7 @@
 		}
 
 		function pump() {
+			refreshUploads();
 			if (busy || queue.length === 0) {
 				return;
 			}
@@ -894,7 +907,7 @@
 	}
 	function initTinyMceSave(form) {
 		form.addEventListener("submit", (event) => {
-			if (form.dataset.ticketmailerSending) {
+			if (form.ticketmailerUploading || form.dataset.ticketmailerSending) {
 				event.preventDefault();
 				return;
 			}
@@ -1044,7 +1057,7 @@
 			return;
 		}
 		form.dataset.ticketmailerInitialized = "true";
-		if (form.dataset.proactive) window.ticketmailerProactiveImages(form, queueAjax, setAjaxCsrf);
+		if (form.dataset.proactive) window.ticketmailerProactiveImages(form, queueAjax, setAjaxCsrf, updateMailboxState);
 		try {
 			form.ticketmailerMailboxMatches = JSON.parse(
 				form.dataset.mailboxMatches || "[]",
