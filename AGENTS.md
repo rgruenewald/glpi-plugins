@@ -23,6 +23,10 @@ Project operating rules for agents. Product facts live in `CONTEXT.md` and the v
 - New worktrees: create **inside** the project folder; path = branch name (`wt switch --create …` or absolute `git worktree add`).
 - Push the worktree branch only (`git push origin <branch>`), never force main casually.
 - Do not override git author/committer env for commits.
+- When a feature branch meets its acceptance criteria and integration is not
+  already authorized, proactively recommend whether to merge it into `main`.
+  Cite checks and blockers; if ready, ask for approval. A recommendation alone
+  never authorizes a merge.
 
 ## After changes
 
