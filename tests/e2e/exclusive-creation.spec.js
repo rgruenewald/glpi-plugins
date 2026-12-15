@@ -96,6 +96,14 @@ async function verifyCreation(page, request, assignment) {
     expect((await refresh).status()).toBe(200);
     await expect(page.locator('[name=sender_entity]')).toBeEnabled();
   }
+  if (assignment === 'manual') {
+    sql(`DELETE FROM glpi_tickettemplatereadonlyfields WHERE tickettemplates_id=${template} AND num=10`);
+    await page.reload();
+    await change('[name="details[urgency]"]', '1');
+    await expect(details.locator('[name="details[priority]"]')).toHaveValue('2');
+    sql(`INSERT INTO glpi_tickettemplatereadonlyfields(tickettemplates_id,num) VALUES (${template},10)`);
+    await page.reload();
+  }
   const child = sql(`SELECT entities_id FROM glpi_tickets WHERE id=${data.childTicket}`);
   await page.selectOption('[name="details[locations_id]"]', String(data.location));
   await change('[name=sender_entity]', child);

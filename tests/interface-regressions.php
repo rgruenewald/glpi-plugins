@@ -63,12 +63,22 @@ class Session
     public static function getCurrentInterface(): string { return self::$interface; }
     public static function addMessageAfterRedirect(string $message, bool $check, int $type): void {}
 }
-class Ticket { public array $input = []; }
+class Ticket { public array $input = []; public array $fields = []; }
 const ERROR = 1;
 $CFG_GLPI = ['root_doc' => '/glpi'];
 $_SESSION = ['glpiactive_entity' => 0, 'glpiactiveprofile' => ['id' => 1]];
 check(!PluginTicketmailerCreation::exclusive(), 'No policy must mean standard');
 Config::$values['plugin:ticketmailer'] = ['creation_0_0' => 'exclusive', 'creation_0_2' => 'standard'];
+require __DIR__ . '/../inc/ticketdetails.class.php';
+$legacy = new Ticket();
+$legacy->fields = ['impact' => 3, 'urgency' => 2];
+$compat = PluginTicketmailerTicketDetails::apply($legacy, ['name' => 'Phone'], [
+    'values' => ['urgency' => 1, 'impact' => 1, 'locations_id' => 77],
+    'readonly' => ['urgency' => true, 'impact' => true, 'locations_id' => true],
+    'predefined' => ['urgency' => 5],
+]);
+check($compat === ['name' => 'Phone', 'urgency' => 5, 'impact' => 3], 'Legacy GLPI readonly add semantics');
+echo "PASS GLPI 11.0.0/1 readonly fallback (double)\n";
 $ticket = new Ticket();
 $input = ['entities_id' => 0, '_auto_import' => 1];
 foreach (['/glpi/front/ticket.form.php?add=1', '/glpi/ajax/kanban.php', '/glpi/index.php/front/ticket.form.php'] as $uri) {

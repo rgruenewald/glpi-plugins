@@ -184,11 +184,12 @@ final class PluginTicketmailerTicketDetails
         if ($template && $template->getID() > 0) {
             $values[Ticket::getTemplateFormFieldName()] = $template->getID();
         }
-        return compact('fields', 'values', 'errors', 'open', 'blocked');
+        return compact('fields', 'values', 'errors', 'open', 'blocked', 'readonly', 'predefined');
     }
 
-    public static function apply(Ticket $ticket, array $input, array $values): array
+    public static function apply(Ticket $ticket, array $input, array $details): array
     {
+        $values = $details['values'];
         $user = $values['_users_id_assign'] ?? 0;
         unset($values['_users_id_assign']);
         if ($user) {
@@ -197,6 +198,20 @@ final class PluginTicketmailerTicketDetails
             // notification suppression. Choose the final status before add.
             $input['status'] = Ticket::ASSIGNED;
         }
-        return $ticket->enforceReadonlyFields($input + $values, true);
+        $input += $values;
+        if (method_exists($ticket, 'enforceReadonlyFields')) {
+            return $ticket->enforceReadonlyFields($input, true);
+        }
+        // GLPI 11.0.0/1: use the effective template resolved on POST. Match
+        // GLPI 11.0.2 add semantics, including fields without a predefined value.
+        $defaults = $details['predefined'] + $ticket->fields;
+        foreach ($details['readonly'] as $key => $_) {
+            if (array_key_exists($key, $defaults)) {
+                $input[$key] = $defaults[$key];
+            } else {
+                unset($input[$key]);
+            }
+        }
+        return $input;
     }
 }

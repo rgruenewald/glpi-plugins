@@ -311,7 +311,7 @@ if ($proactive_context !== null) {
     $ticket_input = PluginTicketmailerProactive::ticketInput(
         $entity, $normalized_human_subject, $parsed_to['valid'], $parsed_cc['valid'],
     );
-    $ticket_input = PluginTicketmailerTicketDetails::apply($ticket, $ticket_input, $details['values']);
+    $ticket_input = PluginTicketmailerTicketDetails::apply($ticket, $ticket_input, $details);
     $create_input = $ticket_input;
     if (!$ticket->can(-1, CREATE, $create_input)) {
         PluginTicketmailerConfig::displayRightError();

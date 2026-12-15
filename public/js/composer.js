@@ -1071,7 +1071,9 @@
 		form.addEventListener('change', event => {
 			const field = event.target;
 			if (fields.contains(field)) field.dataset.edited = '1';
-			if (field !== sender && !['details[type]', 'details[itilcategories_id]'].includes(field.name)) return;
+			const affectsPriority = ['details[urgency]', 'details[impact]'].includes(field.name)
+				&& form.elements.namedItem('details[priority]')?.disabled;
+			if (field !== sender && !affectsPriority && !['details[type]', 'details[itilcategories_id]'].includes(field.name)) return;
 			const data = new FormData();
 			appendRecipientContext(form, data);
 			for (const select of fields.querySelectorAll('select')) {
