@@ -11,7 +11,7 @@ import tarfile
 import release
 
 ROOT = release.ROOT / 'plugins/superpowers'
-PATHS = ('VERSION', 'setup.php', 'hook.php', 'src', 'front', 'public', 'locales', 'README.md')
+PATHS = ('VERSION', 'setup.php', 'hook.php', 'src', 'front', 'bin', 'public', 'locales', 'README.md')
 
 
 def package(out, build):

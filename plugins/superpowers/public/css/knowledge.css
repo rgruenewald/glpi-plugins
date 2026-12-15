@@ -1,0 +1,15 @@
+/* Keep GLPI's author links and update metadata. Do not change the editor. */
+[data-glpi-knowbase-article-content]:has(> [data-glpi-kb-content]):not(:has(
+  [contenteditable="true"], [data-glpi-kb-translation-alert]:not(.d-none),
+  [data-action="save"]:not(.d-none)
+)) {
+  display: flex;
+  flex-direction: column;
+
+  &:has(> [data-glpi-kb-content] h1) h1[data-glpi-kb-subject] { display: none; }
+  & > div:has(> [data-testid="last-update"]) {
+    order: 1;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+}

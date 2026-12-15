@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: superpowers\n"
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings saved."
+msgstr "Settings saved."
+
+msgid "Check the search groups and select at least one agent profile for notifications."
+msgstr "Check the search groups and select at least one agent profile for notifications."
+
+msgid "Navigation: ticket logo link and agent shortcuts"
+msgstr "Navigation: ticket logo link and agent shortcuts"
+
+msgid "Ticket overview: search groups, filters and refresh"
+msgstr "Ticket overview: search groups, filters and refresh"
+
+msgid "Ticket details: agent actions"
+msgstr "Ticket details: agent actions"
+
+msgid "Agent notifications via the GLPI queue"
+msgstr "Agent notifications via the GLPI queue"
+
+msgid "Knowledge base: avoid duplicate headings and move update information below the article"
+msgstr "Knowledge base: avoid duplicate headings and move update information below the article"
+
+msgid "Open tickets instead of the central dashboard for agents (requires navigation)"
+msgstr "Open tickets instead of the central dashboard for agents (requires navigation)"
+
+msgid "Modules"
+msgstr "Modules"
+
+msgid "Paused while the previous plugin is active."
+msgstr "Paused while the previous plugin is active."
+
+msgid "Agent profiles"
+msgstr "Agent profiles"
+
+msgid "Saved ticket searches (JSON)"
+msgstr "Saved ticket searches (JSON)"
+
+msgid "Use local search IDs, each in one group only. Example:"
+msgstr "Use local search IDs, each in one group only. Example:"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Ticket notification preferences saved."
+msgstr "Ticket notification preferences saved."
+
+msgid "New ticket"
+msgstr "New ticket"
+
+msgid "Ticket assigned to you"
+msgstr "Ticket assigned to you"
+
+msgid "New reply to a ticket"
+msgstr "New reply to a ticket"
+
+msgid "All entities (%d)"
+msgstr "All entities (%d)"
+
+msgid "Child entities"
+msgstr "Child entities"
+
+msgid "Ticket notifications"
+msgstr "Ticket notifications"
+
+msgid "New tickets and replies to unassigned tickets"
+msgstr "New tickets and replies to unassigned tickets"
+
+msgid "Replies to my tickets"
+msgstr "Replies to my tickets"
+
+msgid "Assignments to me"
+msgstr "Assignments to me"
+
+msgid "Restore inheritance"
+msgstr "Restore inheritance"
+
+msgid "Changes apply to child entities unless overridden. All notifications are on by default."
+msgstr "Changes apply to child entities unless overridden. All notifications are on by default."
+
+msgid "Entity"
+msgstr "Entity"
+
+msgid "Inherited or default"
+msgstr "Inherited or default"
+
+msgid "Save preferences"
+msgstr "Save preferences"
