@@ -89,5 +89,5 @@ if [ "$shards" -gt 1 ]; then e2e_args+=(--fully-parallel --workers=1 --shard="$s
 if [ "${RELEASE_E2E_ALL:-0}" = 1 ]; then
   timed "$prefix-e2e" npx playwright test "${e2e_args[@]}"
 else
-  timed "$prefix-e2e" npx playwright test tests/e2e/compose.spec.js "${e2e_args[@]}"
+  timed "$prefix-e2e" npx playwright test tests/e2e/compose.spec.js tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
 fi

@@ -52,6 +52,7 @@ class ToolchainTest(unittest.TestCase):
         self.assertIn('exec -T --user www-data glpi php bin/console --version', integration)
         self.assertIn('files/_log/php-errors.log', integration)
         self.assertIn('grep -Fxq "GLPI CLI ${RELEASE_GLPI_VERSION:-12.0.3}"', integration)
+        self.assertIn('tests/e2e/compose.spec.js tests/e2e/exclusive-creation.spec.js', integration)
 
     def test_dev_and_release_service_images_match(self):
         images = []

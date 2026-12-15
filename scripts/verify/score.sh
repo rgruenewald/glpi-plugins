@@ -33,11 +33,12 @@ for file in \
   setup.php hook.php \
   inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
   inc/audit.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/history.class.php inc/mailer.class.php \
-  inc/proactive.class.php inc/sendservice.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
-  ajax/validate_recipients.php ajax/upload.php ajax/upload_image.php \
-  templates/compose.html.twig templates/timeline_action.html.twig templates/log_entry.html.twig \
+  inc/proactive.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
+  ajax/validate_recipients.php ajax/upload.php ajax/upload_image.php ajax/ticket_details.php \
+  templates/compose.html.twig templates/ticket_details.html.twig templates/timeline_action.html.twig templates/log_entry.html.twig \
   public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
-  locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po; do
+  locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po \
+  tests/e2e/exclusive-creation.spec.js; do
   require_file "$file"
 done
 
@@ -142,13 +143,25 @@ for locale in locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticket
   require_re "mailbox|BCC|reply" "$locale" "locale contains v2 recipient/policy text: $locale"
 done
 
-# 8. Parse changed PHP without requiring vendor or a running GLPI instance.
+# 8. Exclusive manual ticket creation and server-side ticket details.
+require_re "creation_\{" inc/creation.class.php "creation policy is keyed by entity and profile"
+require_re "redefine_menus" setup.php "creation policy replaces native creation menu links"
+require_re "pre_item_add" setup.php "native creation guard runs before add"
+require_re "post_prepareadd" setup.php "native guard runs after ticket preparation"
+require_re "ticket\.form\.php" inc/creation.class.php "native ticket form is intercepted"
+require_re "kanban\.php" inc/creation.class.php "native kanban add is guarded"
+require_re "enforceReadonlyFields" inc/ticketdetails.class.php "ticket details apply template readonly fields"
+require_re "Ticket::ASSIGNED" inc/ticketdetails.class.php "assigned creation chooses final status before add"
+require_re "compose_token" ajax/ticket_details.php "ticket detail refresh requires compose authorization"
+require_re "exclusive-creation\.spec\.js" scripts/release/integration.sh "default release E2E runs exclusive creation coverage"
+
+# 9. Parse changed PHP without requiring vendor or a running GLPI instance.
 if have php; then
   parse_failed=0
   for file in inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
               inc/audit.class.php inc/mailer.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/timelineforward.class.php \
-              inc/proactive.class.php inc/sendservice.class.php front/new.php front/compose.php front/config.form.php front/send.php \
-              front/download.php ajax/validate_recipients.php; do
+              inc/proactive.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php \
+              front/download.php ajax/validate_recipients.php ajax/ticket_details.php; do
     if [ -f "$file" ] && ! php -l "$file" >/dev/null 2>&1; then
       fail "php syntax: $file"
       parse_failed=1
