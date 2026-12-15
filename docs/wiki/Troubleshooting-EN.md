@@ -15,6 +15,8 @@ Check both columns in the **Email delivery log**. A browser error or missing fol
 
 SMTP success means the transport accepted the message, not guaranteed inbox delivery or a read receipt. After a crash, an interrupted request or an ambiguous transport result, reconcile with the mail system before a manual retry. Ticketmailer does not automatically retry partial failures.
 
+With **New email**, the ticket may already exist even if delivery never started. Check the ticket ID or search by subject and creation time first. Do not create another ticket while the outcome is uncertain. A missing log entry alone does not resolve the outcome.
+
 ## Reply action missing or access denied
 
 1. Confirm the plugin is enabled and compatible with GLPI 12.0.x / PHP ≥ 8.3 plus GLPI host requirements.

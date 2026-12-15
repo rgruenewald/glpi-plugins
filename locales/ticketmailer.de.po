@@ -31,14 +31,6 @@ msgstr[1] "Ticket-E-Mail-Clients"
 msgid "Compose email"
 msgstr "E-Mail verfassen"
 
-#: templates/forward.html.twig
-msgid "Test version"
-msgstr "Testversion"
-
-#: front/forward.php templates/forward.html.twig
-msgid "Forward ticket"
-msgstr "Ticket weiterleiten"
-
 #: front/log.php templates/log_entry.html.twig
 msgid "Ticket Email Client log"
 msgstr "Ticket-E-Mail-Client-Protokoll"
@@ -67,19 +59,19 @@ msgstr "Gesendet"
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "To"
 msgstr "An"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "CC"
 msgstr "CC"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "BCC"
 msgstr "BCC"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Message"
 msgstr "Nachricht"
 
@@ -143,10 +135,6 @@ msgstr "Feld \"%s\" enthält eine ungültige Adresse."
 msgid "Separate addresses with comma, semicolon, or Enter."
 msgstr "Adressen mit Komma, Semikolon oder Eingabe trennen."
 
-#: templates/forward.html.twig
-msgid "Forwarding the full ticket history. Add recipients and send."
-msgstr "Leitet den gesamten Ticketverlauf weiter. Empfänger hinzufügen und senden."
-
 #: templates/log_entry.html.twig
 msgid "%count hidden recipient(s)"
 msgstr "%count versteckte(r) Empfänger"
@@ -174,11 +162,11 @@ msgstr "Wissensdatenbank"
 msgid "Could not copy the knowledge base article to the clipboard."
 msgstr "Der Wissensdatenbankartikel konnte nicht in die Zwischenablage kopiert werden."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Could not copy the template to the clipboard."
 msgstr "Die Vorlage konnte nicht in die Zwischenablage kopiert werden."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Text copied"
 msgstr "Text kopiert"
 #: front/send.php
@@ -225,7 +213,7 @@ msgstr "Abgleich ist Best-Effort gegen aktive Collector-Logins, die wie E-Mails 
 msgid "Drop or paste images into the message to embed them inline."
 msgstr "Bilder per Drag&Drop oder Einfügen in die Nachricht einbetten."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Drag & drop your file here, or choose files."
 msgstr "Datei hierher ziehen und ablegen oder Dateien auswählen."
 
@@ -249,17 +237,9 @@ msgstr "Die ausgewählte Quelle der Folgeaktivität ist nicht verfügbar."
 msgid "Reply"
 msgstr "Antworten"
 
-#: inc/timelineaction.class.php
-msgid "Forward"
-msgstr "Weiterleiten"
-
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Clear"
 msgstr "Leeren"
-
-#: templates/forward.html.twig
-msgid "Template"
-msgstr "Vorlage"
 
 #: inc/timelineaction.class.php
 msgid "Answer templates"
@@ -269,7 +249,7 @@ msgstr "Antwortvorlagen"
 msgid "Solution templates"
 msgstr "Lösungsvorlagen"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Source"
 msgstr "Quelle"
 

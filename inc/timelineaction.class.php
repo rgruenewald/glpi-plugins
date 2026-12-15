@@ -258,10 +258,8 @@ class PluginTicketmailerTimelineAction
         $recipients_to = self::actorEmails($ticket, CommonITILActor::REQUESTER);
         $recipients_cc = self::actorEmails($ticket, CommonITILActor::OBSERVER);
         $tickets_id = (int) $ticket->getField('id');
-        $web = PluginTicketmailerConfig::getWebDir();
         $editor_id = 'ticketmailer-body-html-' . self::REPLY . '-' . $tickets_id . '-' . ($inline ? 'inline' : 'modal') . '-' . bin2hex(random_bytes(4));
         $content = PluginTicketmailerConfig::contentForTicket($ticket);
-        $preferences = PluginTicketmailerConfig::forEntity((int) $ticket->getField('entities_id'));
         $initial_mode = (string) ($_POST['initial_mode'] ?? $_GET['initial_mode'] ?? 'email');
         if (!in_array($initial_mode, ['email', 'solution', 'internal_note'], true)) {
             $initial_mode = 'email';
@@ -270,54 +268,18 @@ class PluginTicketmailerTimelineAction
         if ($initial_mode === 'solution' && ($solution === [] || !empty($solution['hide_in_menu']))) {
             $initial_mode = 'email';
         }
-        $native_followup_form = self::nativeFollowupForm($ticket);
-
-        return TemplateRenderer::getInstance()->render('@ticketmailer/compose.html.twig', [
-            'tickets_id' => $tickets_id,
+        return PluginTicketmailerComposeform::reply($ticket, [
             'reply_token' => PluginTicketmailerActionstate::replyToken($tickets_id, self::currentUserId()),
-            'ticket' => $ticket,
             'recipients_to' => $recipients_to,
             'recipients_cc' => $recipients_cc,
-            'recipients_bcc' => [],
-            'recipients_to_raw' => implode(', ', $recipients_to),
-            'recipients_cc_raw' => implode(', ', $recipients_cc),
-            'recipients_bcc_raw' => '',
             'subject' => $content['subject'],
-            'body_editor' => $this->editor(self::entitySignature($ticket, $content), $editor_id, 14),
+            'body_html' => self::entitySignature($ticket, $content),
             'editor_id' => $editor_id,
-            'followup_template_dropdown' => $preferences['show_answer_templates'] ? self::followupTemplateDropdown() : '',
-            'solution_template_dropdown' => $preferences['show_solution_templates'] ? self::solutionTemplateDropdown() : '',
-            'note_solution_template_dropdown' => $preferences['show_solution_templates'] ? self::solutionTemplateDropdown() : '',
-            'followup_source_dropdown' => $preferences['show_followup_source'] ? self::followupSourceDropdown() : '',
-            'followup_template_url' => self::followupTemplateUrl(),
-            'solution_template_url' => self::solutionTemplateUrl(),
-            'csrf_token' => Session::getNewCSRFToken(),
-            'ajax_csrf' => Session::getNewCSRFToken(true),
-            'send_url' => $web . '/front/send.php',
-            'upload_url' => $web . '/ajax/upload.php',
-            'image_url' => $web . '/ajax/upload_image.php',
-            'validate_url' => $web . '/ajax/validate_recipients.php',
-            'user_autocomplete_url' => $web . '/ajax/autocomplete_users.php',
-            'expected_status' => (int) $ticket->getField('status'),
-            'can_set_waiting' => PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::WAITING),
-            'can_set_solved' => PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::SOLVED),
-            'set_waiting' => $initial_mode !== 'solution' && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::WAITING) && PluginTicketmailerConfig::setWaitingAfterSend($ticket),
+            'set_waiting' => $initial_mode !== 'solution' && PluginTicketmailerConfig::setWaitingAfterSend($ticket),
             'set_solved' => $initial_mode === 'solution',
-            'unified_replies' => PluginTicketmailerConfig::unifiedReplies(),
-            'can_assign_status' => PluginTicketmailerConfig::unifiedReplies() && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED),
             'initial_mode' => $initial_mode === 'internal_note' ? 'internal_note' : 'email',
-            'show_answer_templates' => $preferences['show_answer_templates'],
-            'show_followup_source' => $preferences['show_followup_source'],
-            'attachment_max' => PluginTicketmailerConfig::uploadMaxSizeLabel(),
-            'mailbox_override' => false,
-            'mailbox_matches' => [],
-            'errors' => [],
-            'history_attachments' => PluginTicketmailerHistory::availableAttachments($ticket),
-            'include_history' => false,
-            'selected_history_attachments' => [],
             'inline' => $inline,
             'form_id' => $editor_id . '-form',
-            'native_followup_form' => $native_followup_form,
             'close_target' => $inline ? self::collapseTarget() : '',
         ]);
     }
@@ -382,20 +344,6 @@ class PluginTicketmailerTimelineAction
         }
     }
 
-    private function editor(string $value, string $editor_id, int $rows): string
-    {
-        return Html::textarea([
-            'name' => 'body_html',
-            'value' => $value,
-            'editor_id' => $editor_id,
-            'enable_richtext' => true,
-            'enable_images' => true,
-            'enable_fileupload' => false,
-            'rows' => $rows,
-            'display' => false,
-        ]);
-    }
-
     public static function followupTemplateDropdown(): string
     {
         return (string) Dropdown::show('ITILFollowupTemplate', [
@@ -416,12 +364,12 @@ class PluginTicketmailerTimelineAction
         ]);
     }
 
-    public static function followupSourceDropdown(): string
+    public static function followupSourceDropdown(?int $selected = null): string
     {
         ob_start();
         RequestType::dropdown([
             'name'      => 'requesttypes_id',
-            'value'     => RequestType::getDefault('followup'),
+            'value'     => $selected ?? RequestType::getDefault('followup'),
             'condition' => ['is_active' => 1, 'is_itilfollowup' => 1],
         ]);
         return (string) ob_get_clean();

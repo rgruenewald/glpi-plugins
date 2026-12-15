@@ -71,6 +71,8 @@ Für eingebettete Bilder nutzen Sie die Bildfunktionen des Editors, fügen ein k
 
 Prüfen Sie unter **Öffentlichen Verlauf anzeigen**, welche Inhalte die Empfänger sehen würden. Erst **Öffentlichen Ticketverlauf als Text einfügen** ergänzt die Nachricht. Die Option ist zunächst aus. Dateien wählen Sie separat aus.
 
+Bei früheren Ticketmailer-E-Mails wird nur der Nachrichtentext zitiert, nicht die automatisch eingefügte Empfängerliste mit BCC oder die Downloadlinks. Lässt sich der Text eines verknüpften Eintrags nicht mehr erkennen, fehlt dieser Eintrag im Zitat. Adressen im Nachrichtentext bleiben sichtbar.
+
 Private Ticketbeiträge und deren Dokumente bleiben ausgeschlossen. Prüfen Sie auch den öffentlichen Verlauf: Er kann Informationen enthalten, die Sie diesen Empfängern nicht weitergeben möchten.
 
 ## 3. Interne Notizen und Moduswechsel
@@ -88,6 +90,8 @@ Beim Wechsel zwischen E-Mail und interner Notiz bleiben die Eingaben und Anhäng
 *Die echte Bildschirmaufnahme zeigt, wie die Empfängerfelder im Notizmodus verschwinden und der E-Mail-Text beim Zurückwechseln wieder erscheint. Anfang und Ende sind gekürzt. Die Aufnahme läuft in Originalgeschwindigkeit und zeigt keinen Versand.*
 
 ## 4. Ticketstatus wählen
+
+Wenn die einheitliche Antwortfunktion aktiv ist, wählen Sie den Status direkt unter **Antworten**. Ohne Empfänger können Sie einen Beitrag ausdrücklich ohne E-Mail speichern. Er ist öffentlich. Für vertrauliche Informationen wählen Sie **Interne Notiz**.
 
 Prüfen Sie **Status danach**, bevor Sie die E-Mail senden oder die Notiz hinzufügen:
 

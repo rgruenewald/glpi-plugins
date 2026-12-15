@@ -57,7 +57,7 @@ function plugin_init_ticketmailer(): void
     } elseif (in_array($page, ['ticket.form.php', 'compose.php', 'new.php', 'send.php', 'log_entry.php'], true)) {
         $PLUGIN_HOOKS['add_css']['ticketmailer'] = 'public/css/ticketmailer.css';
         if ($page !== 'log_entry.php') {
-            $scripts = ['public/js/compose-attachments.js', 'public/js/composer.js', 'public/js/compose-workspace.js'];
+            $scripts = ['public/js/compose-attachments.js', 'public/js/compose-recipients.js', 'public/js/composer.js', 'public/js/compose-workspace.js'];
             if (in_array($page, ['new.php', 'send.php'], true)) {
                 array_unshift($scripts, 'public/js/proactive-images.js');
             }

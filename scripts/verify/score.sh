@@ -33,10 +33,10 @@ for file in \
   setup.php hook.php \
   inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
   inc/audit.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/history.class.php inc/mailer.class.php \
-  inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
+  inc/composeform.class.php inc/composer.class.php inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
   ajax/validate_recipients.php ajax/upload.php ajax/upload_image.php ajax/ticket_details.php \
   templates/compose.html.twig templates/ticket_details.html.twig templates/timeline_action.html.twig templates/log_entry.html.twig \
-  public/js/compose-attachments.js public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
+  public/js/compose-attachments.js public/js/compose-recipients.js public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
   locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po \
   tests/e2e/exclusive-creation.spec.js; do
   require_file "$file"
@@ -159,8 +159,8 @@ require_re "exclusive-creation\.spec\.js" scripts/release/integration.sh "defaul
 if have php; then
   parse_failed=0
   for file in inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
-              inc/audit.class.php inc/mailer.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/timelineforward.class.php \
-              inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php \
+              inc/audit.class.php inc/mailer.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/history.class.php \
+              inc/composeform.class.php inc/composer.class.php inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php \
               front/download.php ajax/validate_recipients.php ajax/ticket_details.php; do
     if [ -f "$file" ] && ! php -l "$file" >/dev/null 2>&1; then
       fail "php syntax: $file"

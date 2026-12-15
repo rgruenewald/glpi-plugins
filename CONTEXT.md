@@ -36,7 +36,7 @@ Ticket-context reply client with a proactive **New email** action: **Email** (de
 6. Email recipients: server rejects malformed non-empty tokens (no silent drop). To, CC and BCC allow 50 entries combined. BCC-only replies are allowed; New email requires at least one To recipient. SMTP headers omit BCC from To/CC.
 7. **BCC is ticket-visible** by design (timeline + audit detail). Not a privacy feature. UI warns before Email send.
 8. Mailbox match → warn + require override; aliases/forwarding/non-email logins **not** detected.
-9. GLPI 11.0.8 proves native Answer suppression through `timeline_answer_actions`; the disabled-by-default global setting replaces the `answer` descriptor with `hide_in_menu=true` — never hide via DOM/CSS.
+9. GLPI 12 native Answer suppression uses `timeline_answer_actions`; the disabled-by-default global setting replaces the `answer` descriptor with `hide_in_menu=true` — never hide via DOM/CSS.
 10. No plugin SMTP config UI; read GLPI core `smtp_*` only. No new editor library (GLPI-bundled rich text).
 11. i18n: English + German catalogs must stay complete for UI strings.
 
@@ -45,9 +45,9 @@ Ticket-context reply client with a proactive **New email** action: **Email** (de
 ```
 setup.php / hook.php     plugin meta, hooks, install/uninstall
 inc/*.class.php          PluginTicketmailer* domain logic
-front/*.php              compose, send, forward, log, download
+front/*.php              compose, new, send, log, download
 ajax/*.php               validate, upload, forward_preview
-templates/*.html.twig    compose / forward / log_entry UI
+templates/*.html.twig    compose / log_entry UI
 sql/                     install + versioned updates
 locales/                 ticketmailer.{pot,en.po,de.po}
 docker/ + compose        GLPI 12 + MariaDB; external SMTP via GLPI core config
@@ -74,7 +74,7 @@ IMAP/inbound parse · drafts · queue/retry daemon · SMTP server/UI · core GLP
 | Skill | When |
 | --- | --- |
 | `.agents/skills/glpi-plugin-runtime/SKILL.md` | hooks, install, class map, docker mount |
-| `.agents/skills/ticketmailer-compose-send/SKILL.md` | compose/send/timeline/mailbox/ACL |
+| `.agents/skills/ticketmailer-compose-send/SKILL.md` | compose/send/timeline/mailbox/ACL/history |
 | `.agents/skills/ticketmailer-verify/SKILL.md` | score.sh, PHPUnit, smoke |
 
 ## Verify (quick)
@@ -86,6 +86,9 @@ ROOT=. bash scripts/verify/score.sh
 ```
 
 ## Submission boundaries
+
+- `Composeform` builds the same dialog on open and after validation errors. `Composer` validates fields and uploads. `public/js/compose-recipients.js` owns recipient controls and collector warnings.
+- `History` quotes public message bodies without generated recipient headers or file links. An unrecognizable linked outbound entry is omitted, never replaced with an audit copy.
 
 - `Submission` resolves one action (reply, create or public save) and at most one target status. Revalidate at the point of mutation.
 - `Actionstate` owns reply tokens, filesystem locks, persisted phases and expiry. `Proactive` owns sender selection and ticket creation.

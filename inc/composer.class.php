@@ -8,6 +8,128 @@
  */
 class PluginTicketmailerComposer
 {
+    /** Keep raw fields for correction even when one token or the selected action is invalid. */
+    public static function readMessage(array $post, int $tickets_id, ?PluginTicketmailerSubmission $submission): array
+    {
+        $creating = $tickets_id === 0;
+        $save_only = $submission?->action === PluginTicketmailerSubmission::SAVE;
+        $human_subject = trim((string) ($post['subject'] ?? ''));
+        $errors = [];
+        $subject_has_unsafe_header_characters = preg_match('/[\x00\r\n]/', $human_subject) === 1;
+        $normalized_human_subject = PluginTicketmailerConfig::assembleSubject($human_subject, $tickets_id, true);
+        $body_html = (string) ($post['body_html'] ?? '');
+        $include_history = !$creating && !empty($post['include_history']);
+        $selected_history_attachments = array_values(array_filter(
+            (array) ($post['history_attachments'] ?? []),
+            static fn (mixed $attachment): bool => is_scalar($attachment),
+        ));
+
+        $recipients_to_raw  = (string) ($post['recipients_to']  ?? '');
+        $recipients_cc_raw  = (string) ($post['recipients_cc']  ?? '');
+        $recipients_bcc_raw = (string) ($post['recipients_bcc'] ?? '');
+
+        $parsed_to  = PluginTicketmailerRecipients::parseRaw($recipients_to_raw);
+        $parsed_cc  = PluginTicketmailerRecipients::parseRaw($recipients_cc_raw);
+        $parsed_bcc = PluginTicketmailerRecipients::parseRaw($recipients_bcc_raw);
+
+        $recipients_to  = $parsed_to['valid'];
+        $recipients_cc  = $parsed_cc['valid'];
+        $recipients_bcc = $parsed_bcc['valid'];
+
+        if ($save_only && ($recipients_to_raw !== '' || $recipients_cc_raw !== '' || $recipients_bcc_raw !== ''
+            || !isset($post['recipients_to'], $post['recipients_cc'], $post['recipients_bcc'])
+            || $include_history || $selected_history_attachments || !empty($post['inline_images'])
+            || preg_match('/<(?:img|picture|svg|image)\b/i', $body_html))) {
+            $errors[] = __('Check recipients. History and embedded images require email delivery.', 'ticketmailer');
+        }
+        if (PluginTicketmailerRecipients::exceedsLimit($recipients_to, $recipients_cc, $recipients_bcc)) {
+            $errors[] = PluginTicketmailerRecipients::limitMessage();
+        }
+        $requesttypes_id = $submission?->requestType ?? 0;
+        if ($requesttypes_id !== 0) {
+            $requesttype = new RequestType();
+            if (!$requesttype->getFromDB($requesttypes_id)
+                || empty($requesttype->fields['is_active'])
+                || empty($requesttype->fields['is_itilfollowup'])
+            ) {
+                $requesttypes_id = null;
+                $errors[] = __('Selected follow-up source is unavailable.', 'ticketmailer');
+            }
+        }
+        if ($normalized_human_subject === '') {
+            $errors[] = __('Subject is required.', 'ticketmailer');
+        } elseif ($subject_has_unsafe_header_characters) {
+            $errors[] = __('Subject contains invalid characters.', 'ticketmailer');
+        }
+        if (trim(strip_tags($body_html)) === '') {
+            $errors[] = __('Body is required.', 'ticketmailer');
+        }
+        if ($creating && $recipients_to === []) {
+            $errors[] = __('At least one To recipient is required.', 'ticketmailer');
+        } elseif (!$save_only && !PluginTicketmailerRecipients::hasAny($recipients_to, $recipients_cc, $recipients_bcc)) {
+            $errors[] = __('At least one recipient is required (To, CC, or BCC).', 'ticketmailer');
+        }
+        foreach ([
+            'to'  => $parsed_to['invalid'],
+            'cc'  => $parsed_cc['invalid'],
+            'bcc' => $parsed_bcc['invalid'],
+        ] as $field => $invalid) {
+            if ($invalid !== []) {
+                $errors[] = sprintf(
+                    __('Field "%1$s" contains an invalid address: %2$s', 'ticketmailer'),
+                    strtoupper($field),
+                    implode(', ', $invalid),
+                );
+            }
+        }
+        return compact(
+            'human_subject', 'normalized_human_subject', 'body_html', 'include_history', 'selected_history_attachments',
+            'recipients_to_raw', 'recipients_cc_raw', 'recipients_bcc_raw', 'recipients_to', 'recipients_cc', 'recipients_bcc',
+            'requesttypes_id', 'errors',
+        );
+    }
+
+    /** Resolve descriptors only under the authenticated ticket or temporary upload root. */
+    public static function readUploads(array $post, string $upload_root, string $body_html): array
+    {
+        $uploaded_attachments = [];
+        $uploaded_images = [];
+        $errors = [];
+        $missing_upload = __('An uploaded file is unavailable. Please attach it again.', 'ticketmailer');
+        foreach (['attachments', 'inline_images'] as $field) {
+            foreach ((array) ($post[$field] ?? []) as $file) {
+                $stored = is_array($file) ? ($file['stored'] ?? $file['path'] ?? null) : null;
+                $path = is_string($stored) && preg_match('/^[a-f0-9]{32}(?:\.[a-zA-Z0-9]*)?$/D', $stored)
+                    ? PluginTicketmailerHook::safeResolveUnder($upload_root, $stored) : null;
+                if ($path === null || !is_file($path) || !is_readable($path) || is_link($upload_root . '/' . $stored)) {
+                    $errors[] = $missing_upload;
+                    continue;
+                }
+                $id = substr($stored, 0, 32);
+                $descriptor = ['id' => $id, 'stored' => $stored, 'path' => $stored, 'mime' => PluginTicketmailerHook::trustedMime($path)];
+                if ($field === 'attachments') {
+                    $descriptor['filename'] = is_string($file['filename'] ?? null) ? $file['filename'] : $stored;
+                    $uploaded_attachments[] = $descriptor;
+                } else {
+                    if (!str_ends_with($stored, '.img') || !str_starts_with($descriptor['mime'], 'image/')) {
+                        $errors[] = $missing_upload;
+                        continue;
+                    }
+                    $descriptor['cid'] = 'img-' . $id . '@ticketmailer';
+                    $uploaded_images[] = $descriptor;
+                }
+            }
+        }
+
+        // A rejected upload may leave an image reference in the restored editor.
+        if (!self::hasAllInlineImages($body_html, $uploaded_images)
+            && !in_array($missing_upload, $errors, true)
+        ) {
+            $errors[] = $missing_upload;
+        }
+        return [$uploaded_attachments, $uploaded_images, $errors];
+    }
+
     /** HTML parsing decodes character references in src without matching quoted text. */
     public static function hasAllInlineImages(string $html, array $images): bool
     {
