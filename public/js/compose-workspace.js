@@ -108,11 +108,21 @@
                 menu.open = false;
                 menu.querySelector('summary').focus();
             });
-            delivery.addEventListener('pointerdown', event => {
-                if (event.target.closest('.ticketmailer-compose-tools > details')) return;
+            const closeMenu = () => {
                 const menu = tools.querySelector(':scope > details[open]');
                 if (menu) menu.open = false;
+            };
+            delivery.addEventListener('pointerdown', event => {
+                if (!event.target.closest('.ticketmailer-compose-tools > details')) closeMenu();
             });
+            // Focus inside TinyMCE's iframe does not bubble to the outer form.
+            const editor = form.querySelector('.ticketmailer-editor');
+            editor?.addEventListener('focusin', closeMenu);
+            const bindFrame = frame => frame.contentWindow?.addEventListener('focus', closeMenu);
+            editor?.querySelectorAll('iframe.tox-edit-area__iframe').forEach(bindFrame);
+            editor?.addEventListener('load', event => {
+                if (event.target.matches('iframe.tox-edit-area__iframe')) bindFrame(event.target);
+            }, true);
         }
         attachments(form);
         const template = form.querySelector('[data-status-template]');

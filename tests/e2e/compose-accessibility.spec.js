@@ -21,6 +21,20 @@ for (const entry of ['dock', 'fallback modal']) {
   const composer = page.locator(entry === 'dock' ? '#ticketmailer-dock' : '[data-ticketmailer-compose-modal][id$=_email]');
   await composer.locator('[data-delivery-mode][value=' + mode + ']').check();
   const body = composer.locator('[data-ticketmailer-panel=' + mode + ']').frameLocator('iframe').first().locator('body');
+  if (mode === 'email') {
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    const options = composer.locator('.ticketmailer-options');
+    const trigger = options.locator('summary');
+    await trigger.click();
+    await body.click({ position: { x: 25, y: 15 } });
+    await expect(options).not.toHaveAttribute('open', '');
+    await trigger.click();
+    for (let i = 0; i < 10 && await options.evaluate(el => el.open); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(options).not.toHaveAttribute('open', '');
+    await expect(composer).toBeVisible();
+  }
   await body.fill('Synthetic retained text');
   await body.press('Escape');
   await expect(composer).toBeHidden();
