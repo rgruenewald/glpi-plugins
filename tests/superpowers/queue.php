@@ -127,7 +127,7 @@ if (!$ticket->update(['id' => $id, '_users_id_assign' => array_values(array_slic
 }
 verifyQueue('assign_user', ['third']);
 foreach (['legacy', 'batch'] as $path) {
-    foreach (['silent', 'enabled', 'opted-out'] as $case) {
+    foreach (['silent', 'enabled', 'opted-out', 'content', 'restricted', 'restricted-enabled'] as $case) {
         $target = $agents[$case === 'opted-out' ? 'second' : 'third'];
         $probe = new Ticket();
         $probeId = $probe->add(['name' => 'Assignment', 'content' => 'Test', 'entities_id' => $entity]);
@@ -138,11 +138,30 @@ foreach (['legacy', 'batch'] as $path) {
         if ($case === 'silent') {
             $update['_disablenotif'] = true;
         }
+        if ($case === 'content') {
+            $update += ['content' => 'Changed content', '_content' => []];
+        }
+        $session = $_SESSION;
+        if (str_starts_with($case, 'restricted')) {
+            unset($_SESSION['glpicronuserrunning'], $update['_auto_update']);
+            $_SESSION['glpiactiveprofile'] = ['interface' => 'central', 'ticket' => Ticket::ASSIGN | Ticket::READALL];
+            $_SESSION['glpiactive_entity'] = $entity;
+            $_SESSION['glpiactiveentities'] = [$entity => $entity];
+            $_SESSION['glpiactiveentities_string'] = (string) $entity;
+            if (!Session::haveRight('ticket', Ticket::ASSIGN) || Session::haveRight('ticket', UPDATE)) {
+                throw new RuntimeException('Expected ASSIGN without UPDATE');
+            }
+            if ($case === 'restricted') {
+                $update['_disablenotif'] = true;
+            }
+        }
+        echo "$path $case: ";
         if (!$probe->update(['id' => $probeId] + $update)
             || !countElementsInTable('glpi_tickets_users', ['tickets_id' => $probeId,
                 'type' => CommonITILActor::ASSIGN, 'users_id' => $target])) {
             throw new RuntimeException("Assignment failed: $path $case");
         }
-        verifyQueue('assign_user', $case === 'enabled' ? ['third'] : []);
+        $_SESSION = $session;
+        verifyQueue('assign_user', str_ends_with($case, 'enabled') ? ['third'] : []);
     }
 }

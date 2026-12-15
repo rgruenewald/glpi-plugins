@@ -59,6 +59,7 @@ function checkLegacyRules(bool $active): array
         $rule = reset($rules);
         if (count($rules) !== 1 || count($templates) !== 1 || $rule['event'] !== $event
             || (bool) $rule['is_active'] !== $active
+            || (int) $rule['allow_response'] !== 1 || (int) $rule['attach_documents'] !== -2
             || (int) $rule['entities_id'] !== 0 || (int) $rule['is_recursive'] !== 1) {
             throw new RuntimeException("Check legacy rule and template for $event");
         }

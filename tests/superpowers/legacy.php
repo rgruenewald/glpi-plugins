@@ -29,9 +29,15 @@ switch ($argv[1]) {
         }
         $DB->insert(Preferences::LEGACY, $key + ['notify_new' => 0]);
         break;
-    case 'alter':
+    case 'scope':
+    case 'response':
+    case 'attachments':
     case 'restore':
-        $DB->update('glpi_notifications', ['is_recursive' => (int) ($argv[1] === 'restore')],
+        $DB->update('glpi_notifications', [
+            'is_recursive' => (int) ($argv[1] !== 'scope'),
+            'allow_response' => (int) ($argv[1] !== 'response'),
+            'attach_documents' => $argv[1] === 'attachments' ? 0 : -2,
+        ],
             ['id' => array_values(Settings::mailConflicts())]);
         break;
     case 'inherit':

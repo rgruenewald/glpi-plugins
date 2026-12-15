@@ -64,10 +64,14 @@ if [[ -n ${SP_LEGACY_DIR:-} ]]; then
     install agentnotifications
     fixture seed
     transition check
-    fixture alter
-    if transition switch >"$work/rejected" 2>&1; then exit 1; fi
-    grep -q 'Check legacy rule' "$work/rejected"
-    fixture restore
+    for change in scope response attachments; do
+        fixture "$change"
+        if transition switch >"$work/rejected" 2>&1; then exit 1; fi
+        grep -q 'Check legacy rule' "$work/rejected"
+        fixture restore
+        transition check | grep -q 'agentnotifications: active'
+        echo "Rejected modified legacy rule: $change"
+    done
     transition switch
     transition switch
     fixture inherit

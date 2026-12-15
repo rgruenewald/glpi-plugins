@@ -26,6 +26,7 @@ final class Notifications
     // GLPI suppresses each individual actor notification during updateActors().
     // Only accept those inserts for users requested by a notifying ticket update.
     private static array $pending = [];
+    private static ?\WeakMap $silentUpdates = null;
     private static ?\WeakMap $notifying = null;
 
     public static function register(): void
@@ -57,7 +58,14 @@ final class Notifications
     {
         // GLPI adds this actor inside prepareInputForUpdate, before prepare().
         // Pass the suppression on the nested input itself, not via global state.
-        if (isset($ticket->input['_disablenotif']) && is_array($ticket->input['_itil_assign'] ?? null)) {
+        // Ticket::prepareInputForUpdate sets this flag for content uploads;
+        // CommonITILObject may then drop it for ASSIGN-only profiles.
+        $input = $ticket->input;
+        $silent = isset($input['_disablenotif'])
+            || (isset($input['content']) && (isset($input['_filename']) || isset($input['_content'])));
+        self::$silentUpdates ??= new \WeakMap();
+        self::$silentUpdates[$ticket] = $silent;
+        if ($silent && is_array($input['_itil_assign'] ?? null)) {
             $ticket->input['_itil_assign']['_superpowers_silent'] = true;
         }
         if (isset($ticket->input['_itil_assign'])) {
@@ -68,12 +76,16 @@ final class Notifications
     public static function prepare(Ticket $ticket): void
     {
         $input = $ticket->input;
+        $silent = self::$silentUpdates[$ticket] ?? false;
+        if (self::$silentUpdates !== null) {
+            unset(self::$silentUpdates[$ticket]);
+        }
         if (!isset($input['_users_id_assign']) && !isset($input['_additional_assigns'])) {
             return; // Nested status or time tracking update between actor inserts.
         }
         $id = (int) $ticket->getID();
         unset(self::$pending[$id]);
-        if (isset($input['_disablenotif'])) {
+        if ($silent || isset($input['_disablenotif'])) {
             return;
         }
         foreach (array_merge((array) ($input['_users_id_assign'] ?? []), (array) ($input['_additional_assigns'] ?? [])) as $actor) {
