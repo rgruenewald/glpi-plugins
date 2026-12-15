@@ -17,7 +17,7 @@ SMTP-Erfolg bedeutet Annahme durch den Transport, keine garantierte Posteingangs
 
 ## Antwortaktion fehlt oder Zugriff verweigert
 
-1. Plugin-Aktivierung und Kompatibilität mit GLPI 12.0.x oder 11.0.x / PHP ab 8.2 und die PHP-Anforderungen von GLPI prüfen.
+1. Plugin-Aktivierung und Kompatibilität mit GLPI 12.0.x / PHP ab 8.3 und die PHP-Anforderungen von GLPI prüfen.
 2. Zentrale Oberfläche, Ticketänderungsrecht im aktiven Profil, Einheitszugriff, Lese- und Änderungsrechte am Ticket sowie das Recht für Folgeeinträge prüfen.
 3. Antwortrichtlinie und globale Schaltflächensichtbarkeit prüfen. Eine hervorgehobene oder umgeleitete native Antwort kann den separaten Einstieg ersetzen.
 4. Nach Rechte- oder Konfigurationsänderungen neu laden. Sichtbarkeit umgeht keine Berechtigungen.

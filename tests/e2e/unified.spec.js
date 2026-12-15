@@ -42,6 +42,14 @@ for (const mode of ['save', 'solve', 'send', 'invalid', 'waiting', 'image', 'den
             const status = form.locator('.ticketmailer-status select');
             await expect(form.locator('[name=reply_action]')).toHaveValue('save');
             if (!denied) await expect(status).toHaveValue('');
+            if (mode === 'save') {
+                // Uncommitted text must prevent saving. Removing it restores the public action.
+                await to.fill('recipient@example.test');
+                await expect(form.locator('[name=reply_action]')).toHaveValue('send');
+                await to.fill('');
+                await expect(form.locator('[name=reply_action]')).toHaveValue('save');
+                await expect(status).toHaveValue('');
+            }
             if (mode === 'waiting') await status.selectOption('waiting');
             else if (!denied && mode !== 'save') await status.selectOption('solved');
             if (mode === 'invalid') {
@@ -64,6 +72,9 @@ for (const mode of ['save', 'solve', 'send', 'invalid', 'waiting', 'image', 'den
                 await expect(form.locator('input[name$="[stored]"]')).toHaveCount(1);
             }
             if (mode === 'image') {
+                await form.locator('.ticketmailer-options summary').click();
+                await form.locator('[name=new_conversation]').check();
+                await form.locator('.ticketmailer-options summary').click();
                 await page.route('**/front/send.php', route => {
                     const body = route.request().postDataBuffer().toString().replace(marker, marker + '<img src="data:image/png;base64,AAAA">');
                     return route.continue({postData:body});
@@ -85,6 +96,10 @@ for (const mode of ['save', 'solve', 'send', 'invalid', 'waiting', 'image', 'den
                 return;
             }
             if (mode === 'save') expect(sql("SELECT COUNT(*) FROM glpi_documents_items WHERE itemtype='Ticket' AND items_id=" + ticket)).toBe('1');
+            if (mode === 'image') {
+                await expect(form.locator('[name=new_conversation]')).toBeChecked();
+                await expect(form.locator('[data-ticketmailer-subject-marker]')).toBeHidden();
+            }
             if (mode === 'invalid' || mode === 'image') {
                 await expect(page.locator('.ticketmailer-errors')).toContainText(mode === 'invalid' ? 'bad-address' : 'embedded images');
                 expect(await ticketMail(request, ticket)).toEqual(before);

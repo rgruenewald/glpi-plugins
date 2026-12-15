@@ -78,7 +78,7 @@ class PushHookTest(unittest.TestCase):
         self.assertTrue(ci_path.is_file())
         self.assertTrue(os.access(ci_path, os.X_OK))
         ci = ci_path.read_text()
-        for ver in ('"8.2"', '"8.3"', '"8.4"', '"8.5"'):
+        for ver in ('"8.3"', '"8.4"', '"8.5"'):
             self.assertIn(ver, ci)
         self.assertIn('composer_cmd audit', ci)
         self.assertIn('npm audit --audit-level=moderate', ci)

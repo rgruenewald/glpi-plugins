@@ -121,11 +121,11 @@ def run_matrix(jobs, targets, environment, command=None, shards=1):
 
 def main():
     env = dict(os.environ)
-    jobs = int(env.get('TICKETMAILER_INTEGRATION_JOBS', '4'))
+    jobs = int(env.get('TICKETMAILER_INTEGRATION_JOBS', '2'))
     shards = int(env.get('TICKETMAILER_INTEGRATION_SHARDS', '2'))
     validate_config(jobs, shards)
     verify_inventory(shards, env)
-    targets = [(env['GLPI_' + name], env['GLPI_' + name + '_SHA256']) for name in ('PRIMARY', 'SUPPORTED')]
+    targets = [(env['GLPI_PRIMARY'], env['GLPI_PRIMARY_SHA256'])]
     return run_matrix(jobs, targets, env, shards=shards)
 
 if __name__ == '__main__':

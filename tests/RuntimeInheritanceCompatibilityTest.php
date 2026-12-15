@@ -2,24 +2,17 @@
 
 declare(strict_types=1);
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class RuntimeInheritanceCompatibilityTest extends TestCase
 {
-    public static function parentDefinitions(): array
-    {
-        return ['GLPI 11 untyped' => [''], 'GLPI 12 typed' => ['string']];
-    }
-
     #[Test]
-    #[DataProvider('parentDefinitions')]
-    public function descriptors_load_without_changing_parent_rights(string $type): void
+    public function descriptors_load_without_changing_parent_rights(): void
     {
         $source = <<<'PHP'
 <?php
-class CommonGLPI { public static %s $rightname = ''; }
+class CommonGLPI { public static string $rightname = ''; }
 class CommonDBTM extends CommonGLPI {}
 class Session { public static function haveAccessToEntity(int $id): bool { return true; } }
 class Ticket extends CommonGLPI {
@@ -39,7 +32,7 @@ echo json_encode([
 PHP;
         $path = tempnam(sys_get_temp_dir(), 'ticketmailer-inheritance-');
         try {
-            file_put_contents($path, sprintf($source, $type,
+            file_put_contents($path, sprintf($source,
                 var_export(__DIR__ . '/../inc/plugin.class.php', true),
                 var_export(__DIR__ . '/../inc/logtab.class.php', true)));
             $process = proc_open([PHP_BINARY, $path], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $pipes);

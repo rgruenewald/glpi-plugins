@@ -539,7 +539,6 @@ for (const proactive of [false, true]) {
     const id = Number(new URL(page.url()).searchParams.get('id'));
     await page.goto('/plugins/ticketmailer/front/compose.php?tickets_id=' + id);
     const fresh = await form.locator('[name=_glpi_csrf_token]').inputValue({timeout: 5000});
-    // GLPI 12 uses tokenless CSRF protection. GLPI 11 needs the new form token.
     if (fresh) expect(fresh).not.toBe(replay._glpi_csrf_token);
     expect(replay[proactive ? 'compose_token' : 'reply_token']).toMatch(/^[a-f0-9]{48}$/);
     const duplicate = await page.request.post('/plugins/ticketmailer/front/send.php', {

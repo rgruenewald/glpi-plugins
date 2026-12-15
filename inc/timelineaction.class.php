@@ -2,7 +2,7 @@
 /**
  * Ticket-timeline action for composing email inline.
  *
- * GLPI 11 renders TIMELINE_ANSWER_ACTIONS in the same collapsible answer
+ * GLPI 12 renders TIMELINE_ANSWER_ACTIONS in the same collapsible answer
  * region as its native form. TIMELINE_ACTIONS supplies an always-visible
  * button beside the native Answer control.
  */
@@ -274,7 +274,7 @@ class PluginTicketmailerTimelineAction
 
         return TemplateRenderer::getInstance()->render('@ticketmailer/compose.html.twig', [
             'tickets_id' => $tickets_id,
-            'reply_token' => PluginTicketmailerProactive::replyToken($tickets_id, self::currentUserId()),
+            'reply_token' => PluginTicketmailerActionstate::replyToken($tickets_id, self::currentUserId()),
             'ticket' => $ticket,
             'recipients_to' => $recipients_to,
             'recipients_cc' => $recipients_cc,

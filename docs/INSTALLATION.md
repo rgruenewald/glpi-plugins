@@ -2,7 +2,9 @@
 
 [Deutsch](INSTALLATION-DE.md) · [English user guide](wiki/User-Guide-EN.md)
 
-**Compatibility:** GLPI 12.0.x is primary; GLPI 11.0.x remains supported. GLPI 10 is not supported. PHP 8.2 is the plugin language minimum; also meet the PHP requirements of your GLPI release. The packaged integration targets are **12.0.3 and 11.0.14**; completed run evidence records actual verification.
+**Compatibility:** Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0. Packaged integration targets GLPI 12.0.3.
+
+Back up the database, configuration, plugin files and documents. On GLPI 11, deactivate Ticketmailer, upgrade GLPI and PHP first, then update the plugin in place. Do not uninstall it. Verify the settings, delivery history and attachment access after activation.
 
 Install from a GitHub release or the source repository. Marketplace publication has not been verified; the included catalog metadata is preparation, not proof of listing or acceptance.
 
@@ -18,8 +20,8 @@ Native internal notes are separate: they do not use Ticketmailer SMTP/audit, but
 
 ## Requirements
 
-- GLPI 12.0.x (primary) or GLPI 11.0.x (compatibility).
-- PHP 8.2 or later.
+- GLPI 12.0.x.
+- PHP 8.3 or later.
 - A working GLPI core SMTP configuration.
 - Email replies require the central interface, ticket UPDATE on the active profile, entity access, read and update access to the ticket, and permission to add a followup.
 - Ticket readers can view the send log and stored attachments.
@@ -50,7 +52,7 @@ Native internal notes are separate: they do not use Ticketmailer SMTP/audit, but
 1. Back up the GLPI database and document directory using your normal GLPI maintenance procedure.
 2. Replace the plugin directory with the new release while preserving the directory name `ticketmailer`.
 3. Run GLPI's plugin update flow from the administration UI or CLI.
-4. Confirm that the plugin reports version `2.11.0` and execute the smoke checks below. <!-- x-release-please-version -->
+4. Confirm that the plugin reports version `3.0.0` and execute the smoke checks below. <!-- x-release-please-version -->
 
 The installer applies the versioned database migrations included in `sql/`. Do not edit plugin tables manually during an upgrade.
 
@@ -71,7 +73,7 @@ Open the plugin configuration. Save global changes with **Save global settings**
   - Users only see data they are allowed to view.
 - **Set ticket status to waiting after sending** — enabled by default.
 - **Show newest ticket entries first** — enabled by default.
-- **Hide GLPI native Answer action** — disabled by default. When enabled, the plugin uses GLPI 11's supported `timeline_answer_actions` hook to remove the duplicate action-bar entry. The native followup form remains mounted, so **Internal note** keeps GLPI's private followup lifecycle.
+- **Hide GLPI native Answer action** — disabled by default. When enabled, the plugin uses GLPI 12's supported `timeline_answer_actions` hook to remove the duplicate action-bar entry. The native followup form remains mounted, so **Internal note** keeps GLPI's private followup lifecycle.
 
 ### New email
 

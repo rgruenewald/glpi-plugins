@@ -33,7 +33,7 @@ def main():
         report = {
             'status': 'running', 'mode': value,
             'started_monotonic_ns': time.monotonic_ns(),
-            'integration_jobs': int(os.environ.get('TICKETMAILER_INTEGRATION_JOBS', '4')),
+            'integration_jobs': int(os.environ.get('TICKETMAILER_INTEGRATION_JOBS', '2')),
             'gate_jobs': int(os.environ.get('TICKETMAILER_GATE_JOBS', '3')),
             'integration_shards': int(os.environ.get('TICKETMAILER_INTEGRATION_SHARDS', '2')),
             'revision': command('git', 'rev-parse', 'HEAD'),

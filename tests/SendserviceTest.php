@@ -24,7 +24,31 @@ final class SendserviceTest extends TestCase
         self::assertSame([7], $result['authors']);
         self::assertSame([['intent',7], ['smtp','sent'], ['timeline','recorded']], $result['audit']);
         self::assertSame(['sending','sent'], $result['phases']);
-        self::assertTrue($result['result']['timeline_recorded']);
+        self::assertTrue($result['result']['timelineRecorded']);
+    }
+
+    public function testNonMailAndConflictingActionsCannotReachAuditOrTransport(): void
+    {
+        foreach (['save', 'conflict', 'assigned-conflict'] as $scenario) {
+            $r = $this->probe($scenario);
+            self::assertArrayHasKey('error', $r['result']);
+            self::assertSame(0, $r['attempts']);
+            self::assertSame([], $r['phases']);
+            self::assertSame([], $r['audit']);
+        }
+    }
+
+    public function testCreationAndStatusResultsAreDistinct(): void
+    {
+        $created = $this->probe('create');
+        self::assertTrue($created['result']['ticketCreated']);
+        self::assertNull($created['result']['statusUpdated']);
+        self::assertSame(['Ticket #42 created. Email sent.'], $created['messages']);
+        $assigned = $this->probe('assigned');
+        self::assertFalse($assigned['result']['ticketCreated']);
+        self::assertTrue($assigned['result']['statusUpdated']);
+        self::assertSame(2, $assigned['ticket_status']);
+        self::assertFalse($this->probe('status-update-failure')['result']['statusUpdated']);
     }
 
     public function testDeniedFollowupStopsBeforeAuditAndSmtp(): void
@@ -74,7 +98,7 @@ final class SendserviceTest extends TestCase
         $result = $this->probe('smtp-failure');
         self::assertSame(1, $result['attempts']);
         self::assertSame([], $result['authors']);
-        self::assertFalse($result['result']['timeline_recorded']);
+        self::assertFalse($result['result']['timelineRecorded']);
         self::assertSame(['sending','failed'], $result['phases']);
     }
 
@@ -84,7 +108,7 @@ final class SendserviceTest extends TestCase
             $r = $this->probe($scenario);
             self::assertSame(1, $r['attempts']);
             self::assertSame('sent', $r['result']['status']);
-            self::assertTrue($r['result']['timeline_recorded']);
+            self::assertTrue($r['result']['timelineRecorded']);
             self::assertSame([7], $r['authors']);
             self::assertSame([['intent',7], ['smtp','sent'], ['timeline','recorded']], $r['audit']);
             self::assertCount(1, $r['updates']);
@@ -99,7 +123,7 @@ final class SendserviceTest extends TestCase
         foreach (['status-changed-during-smtp'=>5, 'rights-changed-during-smtp'=>1] as $scenario=>$status) {
             $r = $this->probe($scenario);
             self::assertSame(1, $r['attempts']);
-            self::assertTrue($r['result']['timeline_recorded']);
+            self::assertTrue($r['result']['timelineRecorded']);
             self::assertSame('sent', $r['result']['status']);
             self::assertSame([], $r['updates']);
             self::assertSame($status, $r['ticket_status']);
@@ -118,9 +142,10 @@ final class SendserviceTest extends TestCase
         $r = $this->probe('document-failure');
         self::assertSame(1, $r['attempts']);
         self::assertSame('sent', $r['result']['status']);
-        self::assertFalse($r['result']['timeline_recorded']);
+        self::assertFalse($r['result']['timelineRecorded']);
         self::assertSame(['timeline', 'failed'], $r['audit'][2]);
         self::assertSame([9], $r['timeline_ids']);
+        self::assertSame(9, $r['result']['followupId']);
     }
 
     public function testTimelineFailureNeverRetriesSmtp(): void
@@ -128,7 +153,7 @@ final class SendserviceTest extends TestCase
         $result = $this->probe('timeline-failure');
         self::assertSame(1, $result['attempts']);
         self::assertSame('sent', $result['result']['status']);
-        self::assertFalse($result['result']['timeline_recorded']);
+        self::assertFalse($result['result']['timelineRecorded']);
         self::assertSame(['timeline','failed'], $result['audit'][2]);
     }
 }

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticketmailer 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-02 15:00:00+0000\n"
+"POT-Creation-Date: 2026-07-02 15:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Ronny Gruenewald\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -619,10 +619,6 @@ msgstr ""
 msgid "Unable to send email."
 msgstr ""
 
-#: front/compose.php front/send.php inc/timelineaction.class.php
-msgid "Email reply"
-msgstr ""
-
 #: templates/compose_modal.html.twig
 msgid "Timeline"
 msgstr ""
@@ -867,4 +863,8 @@ msgid "In progress"
 msgstr ""
 
 msgid "Visible on the ticket. No email will be sent."
+msgstr ""
+
+#, php-format
+msgid "This plugin requires GLPI %1$s through %2$s (you have %3$s)."
 msgstr ""

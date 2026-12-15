@@ -2,7 +2,7 @@
 
 Ticketmailer adds email replies, new outgoing conversations, and internal notes to GLPI tickets. / Ticketmailer ergänzt GLPI-Tickets um E-Mail-Antworten, neue ausgehende Konversationen und interne Notizen.
 
-**Compatibility / Kompatibilität:** GLPI 12.0.x primary / Hauptplattform; GLPI 11.0.x supported / unterstützt. GLPI 10 unsupported / nicht unterstützt. PHP ≥ 8.2 plus host GLPI requirements / Anforderungen. Integration targets / Prüfziele: GLPI 12.0.3 and / und 11.0.14; actual run evidence records verification / Prüfnachweise dokumentieren tatsächliche Läufe.
+**Ticketmailer 3.x:** GLPI 12.0.x · PHP ≥ 8.3 · **GLPI 11.0.x:** Ticketmailer 2.11.0
 
 **Documentation scope / Dokumentationsstand:** current source including unreleased changes / aktueller Quellstand einschließlich unveröffentlichter Änderungen. Check [Releases](https://github.com/rgruenewald/glpi-ticket-email-client/releases) for available packages. / Verfügbare Pakete finden Sie unter Releases.
 

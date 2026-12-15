@@ -2,12 +2,41 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PluginIdentityTest extends TestCase
 {
     private const REPO_ROOT = __DIR__ . '/..';
+
+    public static function hostVersions(): array
+    {
+        return [['11.0.14', false], ['12.0.0', true], ['12.0.3', true], ['12.1.0', false]];
+    }
+
+    #[Test]
+    #[DataProvider('hostVersions')]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function only_glpi_12_0_is_accepted(string $version, bool $supported): void
+    {
+        define('GLPI_VERSION', $version);
+        if (!function_exists('__')) {
+            function __(string $message, string $domain): string { return $message; }
+        }
+        require_once self::REPO_ROOT . '/setup.php';
+        $requirements = plugin_version_ticketmailer()['requirements'];
+        self::assertSame(['min' => '12.0.0', 'max' => '12.0.99'], $requirements['glpi']);
+        self::assertSame('8.3.0', $requirements['php']['min']);
+        ob_start();
+        $accepted = plugin_ticketmailer_check_prerequisites();
+        $message = ob_get_clean();
+        self::assertSame($supported, $accepted);
+        self::assertSame(!$supported, str_contains($message, $version));
+    }
 
     #[Test]
     public function assets_follow_the_host_page_even_behind_the_front_controller(): void
@@ -23,9 +52,9 @@ final class PluginIdentityTest extends TestCase
                 '/front/config.form.php' => [],
                 '/plugins/other/front/new.php' => [],
                 '/glpi/plugins/ticketmailer/front/config.form.php' => ['settings'],
-                '/marketplace/ticketmailer/front/new.php' => ['proactive-images', 'composer', 'compose-workspace'],
-                '/plugins/ticketmailer/front/compose.php' => ['composer', 'compose-workspace'],
-                '/front/ticket.form.php?id=42' => ['composer', 'compose-workspace', 'ticket-timeline', 'compose-modal', 'compose-dock'],
+                '/marketplace/ticketmailer/front/new.php' => ['proactive-images', 'compose-attachments', 'composer', 'compose-workspace'],
+                '/plugins/ticketmailer/front/compose.php' => ['compose-attachments', 'composer', 'compose-workspace'],
+                '/front/ticket.form.php?id=42' => ['compose-attachments', 'composer', 'compose-workspace', 'ticket-timeline', 'compose-modal', 'compose-dock'],
             ] as $uri => $scripts) {
                 $_SERVER['REQUEST_URI'] = $uri;
                 $GLOBALS['PLUGIN_HOOKS'] = [];

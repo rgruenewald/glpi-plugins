@@ -3,7 +3,7 @@
 ## Before opening a change
 
 - Discuss behavior changes in an issue before implementing them.
-- Keep the plugin compatible with PHP 8.2+, GLPI 12.0.x (primary) and GLPI 11.0.x (compatibility). GLPI 10 is not supported.
+- Target GLPI 12.0.x only and PHP 8.3+ within the GLPI host range.
 - Do not add SMTP settings, notification-engine delivery, inbound mail handling, drafts, queues, editor libraries, or GLPI core patches.
 - Preserve the send invariant: validate → create audit intent → exactly one SMTP attempt → create one `_disablenotif` timeline followup after SMTP success.
 - Preserve ticket authorization and CSRF checks on every controller and AJAX endpoint.
@@ -37,7 +37,7 @@ a remote ref needs no tests. No success cache or automatic skipping is used.
 Prerequisites: Docker (rootless context by default), mise with the versions in
 `.mise.toml` installed/trusted, PHP for standalone local checks, Playwright Chromium system libraries and the pinned
 local CodeQL bundle (`python3 scripts/security/install-codeql.py`). CI always uses the pinned Composer container and builds extension-complete PHP
-8.2–8.5 test images; it does not substitute host PHP or Composer. `scripts/composer`
+8.3–8.5 test images; it does not substitute host PHP or Composer. `scripts/composer`
 provides the same Composer entrypoint for standalone commands. Set
 `TICKETMAILER_DOCKER_CONTEXT` to select another Docker context. Allow several
 minutes plus image downloads on the first run. The isolated test stack uses
@@ -45,7 +45,7 @@ dynamically selected loopback ports (stable across service restarts) and removes
 Never use production data or an external SMTP server.
 
 Git hooks and local CI are developer guardrails: `make ci` or `./scripts/ci all`
-executes the full gate matrix locally (PHP 8.2–8.5 lint and PHPUnit, security audits,
+executes the full gate matrix locally (PHP 8.3–8.5 lint and PHPUnit, security audits,
 contracts, UI performance, and disposable packaged integration). Local CI runs
 completely independent of external CI services. Both all and quick include
 fail-closed local CodeQL JS/TS and Python analysis; quick omits packaged

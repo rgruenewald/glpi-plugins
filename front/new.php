@@ -6,7 +6,6 @@ $entity = (int) ($_SESSION['glpiactive_entity'] ?? 0);
 if (!PluginTicketmailerProactive::canUse($entity)) {
     PluginTicketmailerConfig::displayRightError();
 }
-PluginTicketmailerProactive::cleanup();
 $context = PluginTicketmailerProactive::createContext($entity, (int) Session::getLoginUserID());
 $web = PluginTicketmailerConfig::getWebDir();
 $editor_id = 'ticketmailer-new-body';

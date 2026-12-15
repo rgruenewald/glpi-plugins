@@ -70,7 +70,7 @@ final class AcceptanceTest extends TestCase
     }
 
     #[Test]
-    public function a1_static_assets_are_glpi_11_public_resources(): void
+    public function a1_static_assets_are_glpi_public_resources(): void
     {
         $this->assertFileExists(self::REPO_ROOT . '/public/css/ticketmailer.css');
         $this->assertFileExists(self::REPO_ROOT . '/public/js/composer.js');
@@ -494,7 +494,7 @@ final class AcceptanceTest extends TestCase
     {
         $send = (string) file_get_contents(self::REPO_ROOT . '/front/send.php') . (string) file_get_contents(self::REPO_ROOT . '/inc/sendservice.class.php');
         $this->assertMatchesRegularExpression(
-            '/timeline_recorded.*log_entry\.php/s',
+            '/timelineRecorded.*log_entry\.php/s',
             $send,
         );
     }
@@ -502,20 +502,15 @@ final class AcceptanceTest extends TestCase
     public function dual_status_flags_are_rejected_and_cleared_before_audit_intent(): void
     {
         $send = (string) file_get_contents(self::REPO_ROOT . '/front/send.php') . (string) file_get_contents(self::REPO_ROOT . '/inc/sendservice.class.php');
-        $validation = strpos($send, '$set_waiting && $set_solved');
+        $validation = strpos($send, 'PluginTicketmailerSubmission::fromPost');
         $audit = strpos($send, 'PluginTicketmailerAudit::createIntent');
-
         $this->assertNotFalse($validation);
         $this->assertNotFalse($audit);
         $this->assertLessThan($audit, $validation);
-        $this->assertMatchesRegularExpression(
-            '/\$set_waiting\s*=\s*false;[\s\S]*\$set_solved\s*=\s*false;/',
-            $send,
-        );
-        $this->assertStringContainsString(
-            "__('Choose either waiting or solved, not both.', 'ticketmailer')",
-            $send,
-        );
+        $this->assertStringContainsString('$submission?->target === Ticket::WAITING', $send);
+        $this->assertStringContainsString('$submission?->target === Ticket::SOLVED', $send);
+        $this->assertStringContainsString("__('Choose either waiting or solved, not both.', 'ticketmailer')",
+            (string) file_get_contents(self::REPO_ROOT . '/inc/submission.class.php'));
     }
 
     #[Test]
@@ -572,7 +567,7 @@ final class AcceptanceTest extends TestCase
         $this->assertStringContainsString('is_itilfollowup', $send);
         $this->assertStringContainsString('Ticket::WAITING', $send);
         $this->assertStringContainsString('initRecipientControl', $js);
-        $this->assertStringContainsString('dataTransfer.files', $js);
+        $this->assertStringContainsString('dataTransfer.files', (string) file_get_contents(self::REPO_ROOT . '/public/js/compose-attachments.js'));
         $this->assertStringNotContainsString('ticketmailer-signature-sep', $action);
         $this->assertStringContainsString('Notification::getMailingSignature', $action);
         $this->assertStringContainsString('native_template_selected', $action);

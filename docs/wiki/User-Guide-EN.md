@@ -4,7 +4,7 @@
 
 [Documentation home](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Benutzerhandbuch-DE) · [Installation and administration](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Installation-EN)
 
-Write an email from a ticket, start a new conversation, or add an internal note without leaving GLPI. This guide covers the **2.9.0** source tree. Supported runtime: GLPI 12.0.x (primary) and GLPI 11.0.x (compatibility); GLPI 10 is not supported. PHP 8.2 is the plugin language floor, in addition to the GLPI host requirements. Packaged integration targets 12.0.3 and 11.0.14; actual runs establish verification. See [version notes](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Version-Notes-EN) for differences between versions.
+Write an email from a ticket, start a new conversation, or add an internal note without leaving GLPI. Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later. See [version notes](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Version-Notes-EN) for differences between versions.
 
 The screenshots below are examples from the 2.4.0 test instance with synthetic tickets and example.test recipients. Available actions and fields depend on your permissions and the administrator's configuration. Button names may differ with the GLPI language; the email reply action may also be labelled **Answer**.
 
