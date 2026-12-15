@@ -8,6 +8,9 @@
         // Read the controls directly so Select2 changes and reverted edits count correctly.
         const forms = Array.from(settings.querySelectorAll('form'));
         function changed(form) {
+            if ((form.id || '').startsWith('creation-')) {
+                return Array.from(form.querySelectorAll('option')).some(option => option.selected !== option.defaultSelected);
+            }
             const template = form.elements.namedItem('notificationtemplates_id');
             if (template) return (template.value || '0') !== form.dataset.template;
             return Array.from(form.querySelectorAll('input[type="checkbox"]'))

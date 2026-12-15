@@ -491,6 +491,8 @@ msgstr ""
 
 #: front/send.php
 msgid "At least one To recipient is required."
+msgstr ""
+
 msgid "Show Answer button"
 msgstr ""
 
@@ -802,4 +804,46 @@ msgid "Save for %s"
 msgstr ""
 
 msgid "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
+msgstr ""
+
+msgid "Ticket details"
+msgstr ""
+
+msgid "Could not refresh ticket details. Check your selection."
+msgstr ""
+
+msgid "Ticket creation"
+msgstr ""
+
+msgid "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
+msgstr ""
+
+msgid "Entity default"
+msgstr ""
+
+msgid "GLPI standard"
+msgstr ""
+
+msgid "Ticketmailer only"
+msgstr ""
+
+msgid "Linked creation is not supported. Create a ticket separately in Ticketmailer."
+msgstr ""
+
+msgid "Use Ticketmailer to create tickets."
+msgstr ""
+
+msgid "Invalid ticket details."
+msgstr ""
+
+msgid "Required field"
+msgstr ""
+
+msgid "This ticket template requires fields that Ticketmailer cannot apply."
+msgstr ""
+
+msgid "Technician"
+msgstr ""
+
+msgid "Ticket creation settings saved."
 msgstr ""

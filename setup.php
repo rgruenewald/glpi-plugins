@@ -41,6 +41,7 @@ function plugin_init_ticketmailer(): void
     global $PLUGIN_HOOKS;
 
     $PLUGIN_HOOKS['csrf_compliant']['ticketmailer'] = true;
+    $PLUGIN_HOOKS['redefine_menus']['ticketmailer'] = 'PluginTicketmailerCreation::menu';
     $PLUGIN_HOOKS['menu_toadd']['ticketmailer'] = ['helpdesk' => 'PluginTicketmailerProactive'];
     // GLPI loads timeline tabs asynchronously into the ticket page. Register
     // against the hosting page, not the presence of a form in the initial DOM.
@@ -75,9 +76,12 @@ function plugin_init_ticketmailer(): void
     $PLUGIN_HOOKS['timeline_actions']['ticketmailer']
         = 'PluginTicketmailerTimelineAction::displayActions';
     $PLUGIN_HOOKS['pre_item_add']['ticketmailer'] = [
+        Ticket::class => 'PluginTicketmailerCreation::guard',
         ITILFollowup::class => 'plugin_ticketmailer_force_internal_note_private',
     ];
+    // Business rules can change the target entity during prepareInputForAdd.
     $PLUGIN_HOOKS['post_prepareadd']['ticketmailer'] = [
+        Ticket::class => 'PluginTicketmailerCreation::guard',
         ITILFollowup::class => 'plugin_ticketmailer_prepare_internal_note',
     ];
     $PLUGIN_HOOKS['item_add']['ticketmailer'] = [

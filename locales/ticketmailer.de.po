@@ -804,3 +804,45 @@ msgstr "Für %s speichern"
 
 msgid "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
 msgstr "Breite von Verlauf und Entwurf mit den Pfeiltasten oder durch Ziehen ändern. Doppelklick oder Eingabetaste zum Zurücksetzen."
+
+msgid "Ticket details"
+msgstr "Ticketdetails"
+
+msgid "Could not refresh ticket details. Check your selection."
+msgstr "Ticketdetails konnten nicht aktualisiert werden. Prüfen Sie Ihre Auswahl."
+
+msgid "Ticket creation"
+msgstr "Ticketerstellung"
+
+msgid "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
+msgstr "Der exklusive Modus erfordert Rechte zum Erstellen, Lesen und Aktualisieren von Tickets. Verknüpfte Ticketerstellung ist nicht verfügbar."
+
+msgid "Entity default"
+msgstr "Standard der Entität"
+
+msgid "GLPI standard"
+msgstr "GLPI-Standard"
+
+msgid "Ticketmailer only"
+msgstr "Nur Ticketmailer"
+
+msgid "Linked creation is not supported. Create a ticket separately in Ticketmailer."
+msgstr "Die verknüpfte Ticketerstellung wird nicht unterstützt. Erstellen Sie ein Ticket separat in Ticketmailer."
+
+msgid "Use Ticketmailer to create tickets."
+msgstr "Verwenden Sie Ticketmailer, um Tickets zu erstellen."
+
+msgid "Invalid ticket details."
+msgstr "Ungültige Ticketdetails."
+
+msgid "Required field"
+msgstr "Pflichtfeld"
+
+msgid "This ticket template requires fields that Ticketmailer cannot apply."
+msgstr "Diese Ticketvorlage erfordert Felder, die Ticketmailer nicht anwenden kann."
+
+msgid "Technician"
+msgstr "Techniker"
+
+msgid "Ticket creation settings saved."
+msgstr "Einstellungen zur Ticketerstellung gespeichert."

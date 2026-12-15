@@ -165,7 +165,7 @@ parameters:
 		-
 			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 3
+			count: 4
 			path: front/config.form.php
 
 		-
@@ -201,7 +201,7 @@ parameters:
 		-
 			message: '#^Call to static method getNewCSRFToken\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 3
 			path: front/config.form.php
 
 		-
@@ -225,7 +225,7 @@ parameters:
 		-
 			message: '#^Call to static method hidden\(\) on an unknown class Html\.$#'
 			identifier: class.notFound
-			count: 7
+			count: 9
 			path: front/config.form.php
 
 		-
@@ -249,7 +249,7 @@ parameters:
 		-
 			message: '#^Constant INFO not found\.$#'
 			identifier: constant.notFound
-			count: 2
+			count: 3
 			path: front/config.form.php
 
 		-
@@ -261,7 +261,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 36
+			count: 43
 			path: front/config.form.php
 
 		-
@@ -573,7 +573,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 21
+			count: 22
 			path: front/send.php
 
 		-
@@ -1541,3 +1541,220 @@ parameters:
 			identifier: function.notFound
 			count: 1
 			path: setup.php
+
+
+		-
+			message: '#^Call to static method checkLoginUser\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ajax/ticket_details.php
+
+		-
+			message: '#^Call to static method getNewCSRFToken\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ajax/ticket_details.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class Glpi\\Application\\View\\TemplateRenderer\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ajax/ticket_details.php
+
+		-
+			message: '#^Call to static method getConfigurationValues\(\) on an unknown class Config\.$#'
+			identifier: class.notFound
+			count: 1
+			path: front/config.form.php
+
+		-
+			message: '#^Call to static method getConfigurationValues\(\) on an unknown class Config\.$#'
+			identifier: class.notFound
+			count: 1
+			path: hook.php
+
+		-
+			message: '#^Call to static method getConfigurationValues\(\) on an unknown class Config\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method getCurrentInterface\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method checkLoginUser\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method setConfigurationValues\(\) on an unknown class Config\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method getTable\(\) on an unknown class Profile\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method generateMenuSession\(\) on an unknown class Html\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Call to static method getSearchURL\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Caught class Glpi\\Exception\\SessionExpiredException not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Constant ERROR not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: inc/creation.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerCreation\:\:guard\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/creation.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTicketDetails\:\:apply\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Instantiated class Ticket not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Class Ticket not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: setup.php
+
+		-
+			message: '#^Call to static method getImpactName\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getUrgencyName\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getDefaultValues\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getTypes\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getPriorityName\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method computePriority\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getTemplateFormFieldName\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getUsedConfig\(\) on an unknown class Entity\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method getSqlSearchResult\(\) on an unknown class User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Call to static method haveRight\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Access to constant INCIDENT_TYPE on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 3
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Access to constant ASSIGN on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Access to constant CHANGEPRIORITY on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Function __ not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/creation.class.php
+
+		-
+			message: '#^Function __ not found\.$#'
+			identifier: function.notFound
+			count: 18
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Function getEntitiesRestrictCriteria not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Function formatUserName not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/ticketdetails.class.php

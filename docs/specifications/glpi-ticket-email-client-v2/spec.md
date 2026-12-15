@@ -180,6 +180,8 @@ All new user-facing labels, error text, policy labels, and incomplete-send state
 
 ## A14: Proactive new email (GLPI 12 and 11)
 
+Related feature under verification: [Exclusive manual ticket creation](exclusive-ticket-creation.md).
+
 - Assistance exposes New email to central-interface users with ticket CREATE and UPDATE rights in the active entity.
 - Opening/cancelling creates no ticket. Sending requires To, subject, body, valid recipients, authorized entity and valid temporary uploads.
 - Ticket title is the human subject; description is a single period (`.`) so description-required ticket templates permit later edits. No provenance message or duplicated email body is added. Existing tickets are not modified.

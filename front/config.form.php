@@ -17,7 +17,11 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES,
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $redirect = $config_url . '?entities_id=' . $entities_id;
-    if (isset($_POST['save_template_assignment'])) {
+    if (isset($_POST['creation']) && is_array($_POST['creation'])) {
+        PluginTicketmailerCreation::save($entities_id, $_POST['creation']);
+        Session::addMessageAfterRedirect(__('Ticket creation settings saved.', 'ticketmailer'), false, INFO);
+        $redirect .= '#creation-' . $entities_id;
+    } elseif (isset($_POST['save_template_assignment'])) {
         $assignment_entities_id = filter_var($_POST['assignment_entities_id'] ?? null, FILTER_VALIDATE_INT);
         if (!is_int($assignment_entities_id) || $assignment_entities_id < 0 || !Session::haveAccessToEntity($assignment_entities_id)) {
             PluginTicketmailerConfig::displayRightError();
@@ -150,5 +154,28 @@ foreach ($entities as $matrix_entities_id => $entity) {
 if ($entities === []) {
     echo '<div class="card-body">' . __('No accessible entities.', 'ticketmailer') . '</div>';
 }
-echo '</div></div></div>';
+echo '</div></div>';
+$profiles = PluginTicketmailerCreation::profiles();
+$policies = Config::getConfigurationValues('plugin:ticketmailer');
+echo '<section class="col-12"><h2>' . __('Ticket creation', 'ticketmailer') . '</h2><p>'
+    . __('Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable.', 'ticketmailer') . '</p>';
+foreach ($entities as $id => $entity) {
+    echo '<form class="card mb-3" id="creation-' . $id . '" method="post" action="' . $escape($config_url) . '">'
+        . Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()])
+        . Html::hidden('entities_id', ['value' => $id])
+        . '<h3 class="card-header">' . $escape($entity['completename']) . '</h3><div class="card-body row g-3">';
+    foreach ($profiles as $profile => $name) {
+        $mode = $policies[PluginTicketmailerCreation::key($id, $profile)] ?? ($profile ? 'inherit' : 'standard');
+        $choices = $profile ? ['inherit' => __('Entity default', 'ticketmailer')] : [];
+        $choices['standard'] = __('GLPI standard', 'ticketmailer');
+        $choices['exclusive'] = __('Ticketmailer only', 'ticketmailer');
+        echo '<label class="col-md-4">' . $escape($name) . '<select class="form-select" name="creation[' . $profile . ']">';
+        foreach ($choices as $value => $label) {
+            echo '<option value="' . $value . '"' . ($value === $mode ? ' selected' : '') . '>' . $escape($label) . '</option>';
+        }
+        echo '</select></label>';
+    }
+    echo '</div><div class="card-footer"><button class="btn btn-primary" type="submit">' . __('Save') . '</button></div></form>';
+}
+echo '</section></div>';
 Html::footer();
