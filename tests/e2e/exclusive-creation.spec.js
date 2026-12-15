@@ -4,12 +4,13 @@ const { compose, sql } = require('./status-helpers');
 const fixture = scenario => JSON.parse(compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '/usr/local/bin/e2e-fixture.php', scenario));
 const mailURL = process.env.TICKETMAILER_MAIL_URL || 'http://127.0.0.1:8025';
 
-async function login(page, user, ticket) {
+async function login(page, user, ticket, password = 'E2E-local-only-123!') {
   await page.goto('/');
+  if (await page.isChecked('[name=login_remember]')) await page.uncheck('[name=login_remember]');
   await page.locator('#login_name').fill(user);
-  await page.locator('#login_password').fill('E2E-local-only-123!');
+  await page.locator('#login_password').fill(password);
   await page.locator('[name=submit]').click();
-  await page.goto('/front/ticket.form.php?id=' + ticket);
+  if (ticket) await page.goto('/front/ticket.form.php?id=' + ticket);
 }
 
 function policy(entity, profile, mode) {
@@ -21,8 +22,13 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
   const entity = data.entity;
   const { login: writer, profile } = data.users.writer;
   const template = Number(sql(`SELECT tickettemplates_id FROM glpi_profiles WHERE id=${profile}`));
-  sql(`UPDATE glpi_profilerights SET rights=rights|4 WHERE profiles_id=${profile} AND name='ticket'`);
-  sql(`INSERT INTO glpi_tickettemplatepredefinedfields(tickettemplates_id,num,value) VALUES (${template},9,'3'),(${template},10,'5')`);
+  sql(`UPDATE glpi_profilerights SET rights=rights|4|8192 WHERE profiles_id=${profile} AND name='ticket'`);
+  const assignee = sql("SELECT id FROM glpi_users WHERE name='tech'");
+  expect(Number(assignee)).toBeGreaterThan(0);
+  sql(`INSERT INTO glpi_useremails(users_id,email,is_default) SELECT ${assignee},'tech@e2e.test',1 WHERE NOT EXISTS (SELECT 1 FROM glpi_useremails WHERE users_id=${assignee})`);
+  const updateNotification = sql("SELECT id FROM glpi_notifications WHERE itemtype='Ticket' AND event='update' ORDER BY id LIMIT 1");
+  expect(updateNotification).not.toBe('');
+  sql(`INSERT INTO glpi_tickettemplatepredefinedfields(tickettemplates_id,num,value) VALUES (${template},3,'6'),(${template},9,'3'),(${template},10,'5')`);
   sql(`INSERT INTO glpi_tickettemplatereadonlyfields(tickettemplates_id,num) VALUES (${template},10)`);
   sql(`INSERT INTO glpi_tickettemplatehiddenfields(tickettemplates_id,num) VALUES (${template},11)`);
   policy(entity, 0, 'exclusive');
@@ -69,6 +75,7 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
   await expect(details.locator('[name="details[requesttypes_id]"]')).toHaveValue('3');
   await expect(details.locator('[name="details[urgency]"]')).toHaveValue('5');
   await expect(details.locator('[name="details[urgency]"]')).toBeDisabled();
+  await expect(details.locator('[name="details[priority]"]')).toHaveValue('4');
   await expect(details.locator('[name="details[impact]"]')).toHaveCount(0);
   await expect(details.locator('[name="details[locations_id]"]')).toHaveValue('0');
 
@@ -103,23 +110,48 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
   await change('[name="details[itilcategories_id]"]', otherCategory);
   await expect(details.locator('[name="details[locations_id]"]')).toHaveValue(String(data.location));
   await page.locator('form.ticketmailer-compose').evaluate(form => {
-    form.addEventListener('formdata', e => e.formData.set('details[_users_id_assign]', '2'), { once: true });
+    form.addEventListener('formdata', e => e.formData.set('details[_users_id_assign]', '999999'), { once: true });
   });
   await page.getByRole('button', { name: 'Create ticket and send', exact: true }).click();
   await expect(page.locator('.ticketmailer-errors')).toContainText('Invalid ticket details');
   expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + subject + "'")).toBe('0');
   await expect(details.locator('[name="details[locations_id]"]')).toHaveValue(String(data.location));
-  await page.getByRole('button', { name: 'Create ticket and send', exact: true }).click();
-  await expect(page).toHaveURL(/ticket[.]form[.]php[?]id=/);
-  const id = Number(new URL(page.url()).searchParams.get('id'));
-  expect(sql(`SELECT CONCAT(urgency,'/',impact,'/',priority,'/',requesttypes_id,'/',locations_id) FROM glpi_tickets WHERE id=${id}`)).toBe('5/3/4/3/' + data.location);
-  expect(sql(`SELECT CONCAT(status,'/',timeline_status) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=${id} ORDER BY id DESC LIMIT 1`)).toBe('sent/recorded');
-  const mails = await (await request.get(mailURL + '/api/v1/search?query=' + encodeURIComponent('subject:"' + subject + '"'))).json();
-  expect(mails.messages).toHaveLength(1);
-  expect(mails.messages[0].Subject).toContain('[GLPI #' + id + ']');
-  expect(sql(`SELECT itilcategories_id FROM glpi_tickets WHERE id=${id}`)).toBe(otherCategory);
-  expect(sql(`SELECT COUNT(*) FROM glpi_itilfollowups WHERE itemtype='Ticket' AND items_id=${id} AND is_private=0`)).toBe('1');
-  expect(sql(`SELECT COUNT(*) FROM glpi_queuednotifications WHERE itemtype='Ticket' AND items_id=${id}`)).toBe('0');
+  await details.locator('[name="details[_users_id_assign]"]').selectOption(assignee);
+  const active = sql(`SELECT is_active FROM glpi_notifications WHERE id=${updateNotification}`);
+  const flags = "context='core' AND name IN ('use_notifications','notifications_mailing')";
+  const original = sql(`SELECT name,value FROM glpi_configs WHERE ${flags}`).split('\n');
+  expect(original).toHaveLength(2);
+  try {
+    sql(`UPDATE glpi_configs SET value=1 WHERE ${flags}; UPDATE glpi_notifications SET is_active=1 WHERE id=${updateNotification}`);
+    await page.getByRole('button', { name: 'Create ticket and send', exact: true }).click();
+    await expect(page).toHaveURL(/ticket[.]form[.]php[?]id=/);
+    const id = Number(new URL(page.url()).searchParams.get('id'));
+    expect(sql(`SELECT CONCAT(urgency,'/',impact,'/',priority,'/',requesttypes_id,'/',locations_id) FROM glpi_tickets WHERE id=${id}`)).toBe('5/3/4/3/' + data.location);
+    expect(sql(`SELECT CONCAT(status,'/',(SELECT COUNT(*) FROM glpi_tickets_users WHERE tickets_id=${id} AND type=2 AND users_id=${assignee})) FROM glpi_tickets WHERE id=${id}`)).toBe('2/1');
+    expect(sql(`SELECT CONCAT(status,'/',timeline_status) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=${id} ORDER BY id DESC LIMIT 1`)).toBe('sent/recorded');
+    const mails = await (await request.get(mailURL + '/api/v1/search?query=' + encodeURIComponent('subject:"' + subject + '"'))).json();
+    expect(mails.messages).toHaveLength(1);
+    expect(mails.messages[0].Subject).toContain('[GLPI #' + id + ']');
+    expect(sql(`SELECT itilcategories_id FROM glpi_tickets WHERE id=${id}`)).toBe(otherCategory);
+    expect(sql(`SELECT COUNT(*) FROM glpi_itilfollowups WHERE itemtype='Ticket' AND items_id=${id} AND is_private=0`)).toBe('1');
+    expect(sql(`SELECT COUNT(*) FROM glpi_queuednotifications WHERE itemtype='Ticket' AND items_id=${id}`)).toBe('0');
+    // Positive control: an ordinary update of this ticket must queue mail.
+    compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '-r', String.raw`
+      require '/var/www/html/vendor/autoload.php';
+      (new Glpi\Kernel\Kernel())->boot();
+      $_SESSION['glpicronuserrunning'] = 'e2e-fixtures';
+      $_SESSION['glpiID'] = 2;
+      if (!(new Ticket())->update(['id'=>${id}, 'name'=>'Native update control ${id}'])) exit(1);
+    `);
+    expect(Number(sql(`SELECT COUNT(*) FROM glpi_queuednotifications WHERE itemtype='Ticket' AND items_id=${id}`))).toBeGreaterThan(0);
+    sql(`DELETE FROM glpi_queuednotifications WHERE itemtype='Ticket' AND items_id=${id}`);
+  } finally {
+    sql(`UPDATE glpi_notifications SET is_active=${active} WHERE id=${updateNotification}`);
+    for (const row of original) {
+      const [name, value] = row.split('\t');
+      sql(`UPDATE glpi_configs SET value='${value}' WHERE context='core' AND name='${name}'`);
+    }
+  }
 
   policy(entity, profile, 'standard');
   await page.goto('/front/ticket.php');
@@ -132,4 +164,116 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
     add: '1', _glpi_csrf_token: nativeToken, entities_id: entity, name: blockedSubject, content: '.',
   } });
   expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + blockedSubject + "'")).toBe('1');
+});
+
+test('configuration form saves entity policy and profile override restores native creation', async ({ page }) => {
+  const superProfile = sql("SELECT id FROM glpi_profiles WHERE name='Super-Admin'");
+  const configURL = '/plugins/ticketmailer/front/config.form.php?entities_id=0';
+  try {
+    await login(page, 'glpi', null, 'glpi');
+    await page.goto(configURL);
+    const form = page.locator('#creation-0');
+    await expect(form).toBeVisible();
+    await form.locator('[name="creation[0]"]').selectOption('exclusive');
+    await form.locator('button[type=submit]').click();
+    await expect.poll(() => sql("SELECT value FROM glpi_configs WHERE context='plugin:ticketmailer' AND name='creation_0_0'")).toBe('exclusive');
+    await expect(page).toHaveURL(/#creation-0$/);
+    await page.goto('/front/ticket.form.php');
+    await expect(page).toHaveURL(/plugins\/ticketmailer\/front\/new.php/);
+    await page.goto(configURL);
+    await form.locator('[name="creation[' + superProfile + ']"]').selectOption('standard');
+    await form.locator('button[type=submit]').click();
+    await expect.poll(() => sql("SELECT value FROM glpi_configs WHERE context='plugin:ticketmailer' AND name='creation_0_" + superProfile + "'")).toBe('standard');
+    await page.goto('/front/ticket.php');
+    await expect(page.locator('a[href$="/front/ticket.form.php"]')).not.toHaveCount(0);
+    await page.goto('/front/ticket.form.php');
+    await expect(page).toHaveURL(/front\/ticket.form.php$/);
+  } finally {
+    sql("DELETE FROM glpi_configs WHERE context='plugin:ticketmailer' AND name IN ('creation_0_0','creation_0_" + superProfile + "')");
+  }
+});
+
+test('expired session cannot create a ticket through the native form', async ({ page }) => {
+  const data = fixture('acl');
+  const entity = data.entity;
+  const { login: writer, profile } = data.users.writer;
+  sql(`UPDATE glpi_profilerights SET rights=rights|4 WHERE profiles_id=${profile} AND name='ticket'`);
+  policy(entity, 0, 'exclusive');
+  await login(page, writer);
+  await page.goto('/plugins/ticketmailer/front/new.php');
+  const token = await page.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
+  const cookies = await page.context().cookies();
+  const sid = cookies.find(cookie => cookie.name.startsWith('glpi_') && !cookie.name.endsWith('_rememberme')).value;
+  expect(sid).toMatch(/^[a-f0-9]+$/);
+  if (sql("SHOW TABLES LIKE 'glpi_users_sessions'")) {
+    sql(`DELETE FROM glpi_users_sessions WHERE session_file='sess_${sid}'`);
+  }
+  compose('exec', 'glpi', 'rm', '-f', '/var/www/html/files/_sessions/sess_' + sid);
+  const subject = 'Expired native ' + Date.now();
+  const expired = await page.goto('/front/ticket.form.php');
+  expect(expired.status()).toBe(200);
+  await expect(page).toHaveTitle(/Access Denied/i);
+  const post = await page.request.post('/front/ticket.form.php', { maxRedirects: 0, headers: { Referer: page.url() }, form: {
+    add: '1', _glpi_csrf_token: token, entities_id: entity, name: subject, content: '.',
+  } });
+  expect(post.status()).toBe(302);
+  expect(post.headers().location).toContain('error=3');
+  const ajax = await page.request.get('/ajax/fuzzysearch.php', { maxRedirects: 0 });
+  expect(ajax.status()).toBe(302);
+  expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + subject + "'")).toBe('0');
+  await page.goto('/');
+  await expect(page.locator('#login_name')).toHaveCount(1);
+});
+
+test('native add cannot forge an exclusive target entity from a standard entity', async ({ page }) => {
+  const data = fixture('acl');
+  const entity = data.entity;
+  const { login: writer, profile } = data.users.writer;
+  sql(`UPDATE glpi_profilerights SET rights=rights|4 WHERE profiles_id=${profile} AND name='ticket'`);
+  const child = sql(`SELECT entities_id FROM glpi_tickets WHERE id=${data.childTicket}`);
+  policy(child, 0, 'exclusive');
+  await login(page, writer);
+  await page.goto('/plugins/ticketmailer/front/new.php');
+  const token = await page.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
+  const subject = 'Forged target ' + Date.now();
+  const response = await page.request.post('/front/ticket.form.php', { maxRedirects: 0, headers: { Referer: page.url() }, form: {
+    add: '1', _glpi_csrf_token: token, entities_id: String(child), name: subject, content: '.', type: '1',
+  } });
+  expect(response.status()).toBe(302);
+  expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + subject + "'")).toBe('0');
+  await page.goto(response.headers().location || '/front/ticket.form.php');
+  await expect(page.locator('body')).toContainText('Use Ticketmailer to create tickets');
+});
+
+test('SMTP outage during exclusive creation leaves one failed audit and no followup', async ({ page, request }) => {
+  const data = fixture('acl');
+  const entity = data.entity;
+  const { login: writer, profile } = data.users.writer;
+  sql(`UPDATE glpi_profilerights SET rights=rights|4 WHERE profiles_id=${profile} AND name='ticket'`);
+  policy(entity, 0, 'exclusive');
+  await login(page, writer);
+  await page.goto('/plugins/ticketmailer/front/new.php');
+  const subject = 'Outage exclusive ' + Date.now();
+  await page.getByRole('combobox', { name: 'To', exact: true }).fill('patient@example.test');
+  await page.fill('[name=subject]', subject);
+  await page.frameLocator('iframe[id^=ticketmailer-new-body]').locator('body').fill('Outage acknowledgement');
+  compose('stop', 'mailpit');
+  try {
+    await page.getByRole('button', { name: 'Create ticket and send', exact: true }).click();
+    await expect(page).toHaveURL(/front\/log_entry.php\?id=/);
+    const id = Number(sql("SELECT id FROM glpi_tickets WHERE name='" + subject + "'"));
+    expect(id).toBeGreaterThan(0);
+    expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + subject + "'")).toBe('1');
+    expect(sql(`SELECT CONCAT(status,'/',timeline_status,'/',COALESCE(followups_id,0)) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=${id} ORDER BY id DESC LIMIT 1`)).toBe('failed/pending/0');
+    expect(Number(sql(`SELECT CHAR_LENGTH(error_message) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=${id} ORDER BY id DESC LIMIT 1`))).toBeGreaterThan(0);
+    expect(sql(`SELECT COUNT(*) FROM glpi_itilfollowups WHERE itemtype='Ticket' AND items_id=${id}`)).toBe('0');
+    await expect(page.locator('.ticketmailer-error')).toContainText('Unable to send email.');
+  } finally {
+    compose('start', 'mailpit');
+  }
+  await expect.poll(async () => {
+    try { return (await request.get(mailURL + '/api/v1/info')).ok(); } catch { return false; }
+  }).toBe(true);
+  const mails = await (await request.get(mailURL + '/api/v1/search?query=' + encodeURIComponent('subject:"' + subject + '"'))).json();
+  expect(mails.messages).toHaveLength(0);
 });

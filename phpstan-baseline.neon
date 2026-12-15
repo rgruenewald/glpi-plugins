@@ -1724,6 +1724,12 @@ parameters:
 			path: inc/ticketdetails.class.php
 
 		-
+			message: '#^Access to constant ASSIGNED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
 			message: '#^Access to constant ASSIGN on an unknown class Ticket\.$#'
 			identifier: class.notFound
 			count: 1

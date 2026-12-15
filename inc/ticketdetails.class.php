@@ -74,7 +74,8 @@ final class PluginTicketmailerTicketDetails
             $priorities[$i] = Ticket::getPriorityName($i);
         }
         $options['priority'] = [__('Priority'), $priorities];
-        if (!Session::haveRight('ticket', Ticket::CHANGEPRIORITY)) {
+        $can_change_priority = Session::haveRight('ticket', Ticket::CHANGEPRIORITY);
+        if (!$can_change_priority) {
             $locked['priority'] = true;
         }
         $options['locations_id'] = [__('Location'), self::choices('glpi_locations', 'completename',
@@ -94,6 +95,10 @@ final class PluginTicketmailerTicketDetails
             || array_intersect_key($readonly + $hidden, $fixed));
         foreach ($options as $key => [$label, $choices]) {
             $default = $predefined[$key] ?? $defaults[$key] ?? 0;
+            // GLPI recalculates priority without the priority-change right.
+            if ($key === 'priority' && !$can_change_priority) {
+                $default = 0;
+            }
             if (is_array($default) && count($default) === 1) {
                 $default = reset($default);
             }
@@ -135,8 +140,11 @@ final class PluginTicketmailerTicketDetails
                 $blocked = true;
             }
         }
-        if (!$values['priority']) {
+        if (!$can_change_priority || !$values['priority']) {
             $values['priority'] = Ticket::computePriority($values['urgency'], $values['impact']);
+            if (!$can_change_priority && isset($fields['priority'])) {
+                $fields['priority']['value'] = $values['priority'];
+            }
         }
         if ($submit && array_diff_key($posted, $options)) {
             $errors[] = __('Invalid ticket details.', 'ticketmailer');
@@ -160,6 +168,9 @@ final class PluginTicketmailerTicketDetails
         unset($values['_users_id_assign']);
         if ($user) {
             $input['_actors']['assign'][] = ['itemtype' => 'User', 'items_id' => $user, 'use_notification' => 1];
+            // GLPI otherwise assigns this status in a nested update without
+            // notification suppression. Choose the final status before add.
+            $input['status'] = Ticket::ASSIGNED;
         }
         return $ticket->enforceReadonlyFields($input + $values, true);
     }
