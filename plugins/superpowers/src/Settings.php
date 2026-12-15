@@ -35,7 +35,31 @@ final class Settings
     {
         return array_key_exists($module, self::LEGACY) && self::get($module) === '1'
             && Plugin::isPluginActive('superpowers')
-            && (self::LEGACY[$module] === null || !Plugin::isPluginActive(self::LEGACY[$module]));
+            && (self::LEGACY[$module] === null || !Plugin::isPluginActive(self::LEGACY[$module]))
+            && ($module !== 'notifications' || !self::mailConflicts());
+    }
+
+    // Profiles, groups and dynamic actors can overlap in any entity. Do not
+    // guess recipient sets or change another plugin's rules. Fail closed.
+    public static function mailConflicts(array $verifiedLegacyIds = []): array
+    {
+        global $DB;
+        $ids = [];
+        foreach ($DB->request([
+            'SELECT' => ['glpi_notifications.id'],
+            'FROM' => 'glpi_notifications',
+            'INNER JOIN' => ['glpi_notifications_notificationtemplates' => [
+                'ON' => ['glpi_notifications_notificationtemplates' => 'notifications_id', 'glpi_notifications' => 'id'],
+            ]],
+            'WHERE' => [
+                'glpi_notifications.itemtype' => 'Ticket', 'glpi_notifications.is_active' => 1,
+                'glpi_notifications.event' => ['new', 'add_followup', 'assign_user'],
+                'glpi_notifications_notificationtemplates.mode' => 'mailing',
+            ],
+        ]) as $row) {
+            $ids[] = (int) $row['id'];
+        }
+        return array_unique(array_diff($ids, $verifiedLegacyIds));
     }
 
     public static function profiles(): array
@@ -63,6 +87,11 @@ final class Settings
         }
         if ($values['notifications'] === '1' && !$profiles) {
             throw new InvalidArgumentException();
+        }
+        // While the old plugin is active this is only a staged configuration.
+        // The offline switch checks every rule before changing the plugin state.
+        if ($values['notifications'] === '1' && !Plugin::isPluginActive('agentnotifications') && self::mailConflicts()) {
+            throw new \DomainException('Conflicting GLPI mailing rules');
         }
         $values['agent_profiles'] = implode(',', array_unique($profiles));
         $values['searches'] = self::searches($input['searches'] ?? '{}');

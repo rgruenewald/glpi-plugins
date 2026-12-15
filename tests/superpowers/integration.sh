@@ -56,4 +56,24 @@ ui off
 plugin activate superpowers
 queue on
 php -r 'require "vendor/autoload.php"; (new Glpi\Kernel\Kernel())->boot(); if (!Plugin::isPluginActive("ticketmailer") || !Plugin::isPluginActive("superpowers")) exit(1);'
+if [[ -n ${SP_LEGACY_DIR:-} ]]; then
+    fixture() { php /opt/superpowers-tests/legacy.php "$1"; }
+    transition() { php plugins/superpowers/bin/legacy.php agentnotifications "$1" --offline; }
+    fixture prepare
+    cp -R -- "$SP_LEGACY_DIR" "$SP_PACKAGES/agentnotifications"
+    install agentnotifications
+    fixture seed
+    transition check
+    fixture alter
+    if transition switch >"$work/rejected" 2>&1; then exit 1; fi
+    grep -q 'Check legacy rule' "$work/rejected"
+    fixture restore
+    transition switch
+    transition switch
+    fixture inherit
+    transition rollback
+    transition rollback
+    transition switch
+    fixture verify
+fi
 echo 'Packaged Superpowers integration OK'

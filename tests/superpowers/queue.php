@@ -12,7 +12,27 @@ global $DB, $CFG_GLPI;
 $_SESSION['glpicronuserrunning'] = 'superpowers-test';
 $profile = array_search('Technician', Settings::profiles(), true);
 if ($argv[1] === 'enable') {
-    Settings::save(['notifications' => '1', 'agent_profiles' => [(string) $profile]]);
+    $input = ['notifications' => '1', 'agent_profiles' => [(string) $profile]];
+    $rules = Settings::mailConflicts();
+    if (!$rules) {
+        throw new RuntimeException('Expected standard mailing rules');
+    }
+    try {
+        Settings::save($input);
+        throw new RuntimeException('Overlapping rules accepted');
+    } catch (DomainException $expected) {
+        if (Settings::mailConflicts() !== $rules || Settings::get('notifications') === '1') {
+            throw new RuntimeException('Rejected configuration changed state');
+        }
+    }
+    // Simulate explicit operator resolution only in the disposable test DB.
+    $DB->update('glpi_notifications', ['is_active' => 0], ['id' => array_values($rules)]);
+    Settings::save($input);
+    $DB->update('glpi_notifications', ['is_active' => 1], ['id' => array_values($rules)]);
+    if (Settings::enabled('notifications')) {
+        throw new RuntimeException('New conflicts must pause delivery');
+    }
+    $DB->update('glpi_notifications', ['is_active' => 0], ['id' => array_values($rules)]);
     exit(0);
 }
 $active = $argv[1] === 'on';
@@ -40,16 +60,16 @@ function verifyQueue(string $event, array $expected): void
     global $DB, $run;
     $actual = [];
     foreach ($DB->request(['FROM' => 'glpi_queuednotifications']) as $row) {
-        if (str_starts_with($row['recipient'], $run . '-') && str_starts_with($row['event'], 'superpowers_')) {
+        if (str_starts_with($row['recipient'], $run . '-')) {
             if ($row['event'] === 'superpowers_new' && str_contains($row['recipient'], '-second@')
                 && !str_contains($row['name'], 'Neues Ticket')) {
                 throw new RuntimeException('German notification missing');
             }
-            $actual[] = substr($row['event'], 12) . ':' . explode('@', substr($row['recipient'], strlen($run) + 1))[0];
+            $actual[] = $row['event'] . ':' . explode('@', substr($row['recipient'], strlen($run) + 1))[0];
             $DB->delete('glpi_queuednotifications', ['id' => $row['id']]);
         }
     }
-    $expected = array_map(fn($name) => $event . ':' . $name, $expected);
+    $expected = array_map(fn($name) => 'superpowers_' . $event . ':' . $name, $expected);
     sort($expected);
     sort($actual);
     if ($expected !== $actual) {
@@ -106,3 +126,23 @@ if (!$ticket->update(['id' => $id, '_users_id_assign' => array_values(array_slic
     throw new RuntimeException('Cannot extend assignment');
 }
 verifyQueue('assign_user', ['third']);
+foreach (['legacy', 'batch'] as $path) {
+    foreach (['silent', 'enabled', 'opted-out'] as $case) {
+        $target = $agents[$case === 'opted-out' ? 'second' : 'third'];
+        $probe = new Ticket();
+        $probeId = $probe->add(['name' => 'Assignment', 'content' => 'Test', 'entities_id' => $entity]);
+        verifyQueue('new', ['third']);
+        $update = $path === 'legacy'
+            ? ['_itil_assign' => ['_type' => 'user', 'users_id' => $target], '_auto_update' => true]
+            : ['_users_id_assign' => [$target]];
+        if ($case === 'silent') {
+            $update['_disablenotif'] = true;
+        }
+        if (!$probe->update(['id' => $probeId] + $update)
+            || !countElementsInTable('glpi_tickets_users', ['tickets_id' => $probeId,
+                'type' => CommonITILActor::ASSIGN, 'users_id' => $target])) {
+            throw new RuntimeException("Assignment failed: $path $case");
+        }
+        verifyQueue('assign_user', $case === 'enabled' ? ['third'] : []);
+    }
+}

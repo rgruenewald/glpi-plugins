@@ -90,3 +90,9 @@ msgstr "Geerbt oder Standardwert"
 
 msgid "Save preferences"
 msgstr "Einstellungen speichern"
+
+msgid "Settings not saved. Resolve overlapping ticket email rules first."
+msgstr "Einstellungen nicht gespeichert. Kläre zuerst die Überschneidungen bei den E-Mail-Regeln für Tickets."
+
+msgid "Agent notifications blocked by GLPI email rules (IDs):"
+msgstr "GLPI-E-Mail-Regeln blockieren die Agentenbenachrichtigungen (IDs):"

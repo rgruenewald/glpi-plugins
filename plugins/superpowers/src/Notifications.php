@@ -26,6 +26,7 @@ final class Notifications
     // GLPI suppresses each individual actor notification during updateActors().
     // Only accept those inserts for users requested by a notifying ticket update.
     private static array $pending = [];
+    private static ?\WeakMap $notifying = null;
 
     public static function register(): void
     {
@@ -33,7 +34,9 @@ final class Notifications
         Plugin::registerClass(PreferenceTab::class, ['addtabon' => [Preference::class]]);
         $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['superpowers'][User::class] = [Preferences::class, 'purgeUser'];
         $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['superpowers'][Entity::class] = [Preferences::class, 'purgeEntity'];
+        $PLUGIN_HOOKS[Hooks::PRE_ITEM_UPDATE]['superpowers'][Ticket::class] = [self::class, 'beforeUpdate'];
         $PLUGIN_HOOKS[Hooks::POST_PREPAREUPDATE]['superpowers'][Ticket::class] = [self::class, 'prepare'];
+        $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['superpowers'][Ticket_User::class] = [self::class, 'beforeActor'];
         foreach ([Ticket::class, Ticket_User::class, ITILFollowup::class] as $type) {
             $PLUGIN_HOOKS[Hooks::ITEM_ADD]['superpowers'][$type] = [self::class, 'added'];
         }
@@ -50,11 +53,23 @@ final class Notifications
         $DB->dropTable(Preferences::TABLE, true);
     }
 
+    public static function beforeUpdate(Ticket $ticket): void
+    {
+        // GLPI adds this actor inside prepareInputForUpdate, before prepare().
+        // Pass the suppression on the nested input itself, not via global state.
+        if (isset($ticket->input['_disablenotif']) && is_array($ticket->input['_itil_assign'] ?? null)) {
+            $ticket->input['_itil_assign']['_superpowers_silent'] = true;
+        }
+        if (isset($ticket->input['_itil_assign'])) {
+            unset(self::$pending[(int) $ticket->getID()]);
+        }
+    }
+
     public static function prepare(Ticket $ticket): void
     {
         $input = $ticket->input;
-        if (isset($input['_from_assignment'])) {
-            return; // Nested status change between two actor inserts.
+        if (!isset($input['_users_id_assign']) && !isset($input['_additional_assigns'])) {
+            return; // Nested status or time tracking update between actor inserts.
         }
         $id = (int) $ticket->getID();
         unset(self::$pending[$id]);
@@ -66,6 +81,22 @@ final class Notifications
             if ($user > 0) {
                 self::$pending[$id][$user] = true;
             }
+        }
+    }
+
+    public static function beforeActor(Ticket_User $item): void
+    {
+        // Bind to this insert before GLPI updates ticket timing/status. Those
+        // nested updates run before ITEM_ADD and must not consume this choice.
+        self::$notifying ??= new \WeakMap();
+        unset(self::$notifying[$item]);
+        $input = $item->input;
+        $id = (int) ($input['tickets_id'] ?? 0);
+        $user = (int) ($input['users_id'] ?? 0);
+        if ((int) ($input['type'] ?? 0) === CommonITILActor::ASSIGN && !empty($input['_from_object'])
+            && isset($input['items_id'], self::$pending[$id][$user])) {
+            self::$notifying[$item] = true;
+            unset(self::$pending[$id][$user]);
         }
     }
 
@@ -84,9 +115,10 @@ final class Notifications
             if ((int) $fields['type'] !== CommonITILActor::ASSIGN || $user <= 0) {
                 return;
             }
-            $nested = !empty($item->input['_from_object']) && isset(self::$pending[$id][$user]);
-            unset(self::$pending[$id][$user]);
-            if ((!$nested && isset($item->input['_disablenotif'])) || $actor === $user
+            $nested = isset(self::$notifying[$item]);
+            unset(self::$notifying[$item]);
+            if (isset($item->input['_superpowers_silent'])
+                || (!$nested && isset($item->input['_disablenotif'])) || $actor === $user
                 || !$fields['use_notification']) {
                 return;
             }

@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         Settings::save($_POST);
         Session::addMessageAfterRedirect(__('Settings saved.', 'superpowers'), false, INFO);
+    } catch (DomainException $e) {
+        Session::addMessageAfterRedirect(__('Settings not saved. Resolve overlapping ticket email rules first.', 'superpowers'), false, ERROR);
     } catch (InvalidArgumentException $e) {
         Session::addMessageAfterRedirect(__('Check the search groups and select at least one agent profile for notifications.', 'superpowers'), false, ERROR);
     }
@@ -27,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 Html::header('GLPI Superpowers', $url, 'config', 'plugins');
+$conflicts = Plugin::isPluginActive('agentnotifications') ? [] : Settings::mailConflicts();
 $labels = [
     'navigation' => __('Navigation: ticket logo link and agent shortcuts', 'superpowers'),
     'overview' => __('Ticket overview: search groups, filters and refresh', 'superpowers'),
@@ -40,6 +43,10 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES 
 <form method="post" action="<?= $escape($url) ?>" class="card mx-auto" id="superpowers-settings">
     <h2 class="card-header">GLPI Superpowers</h2>
     <div class="card-body">
+        <?php if ($conflicts): ?>
+            <p class="alert alert-warning"><?= $escape(__('Agent notifications blocked by GLPI email rules (IDs):', 'superpowers')) ?>
+                <?= implode(', ', $conflicts) ?></p>
+        <?php endif; ?>
         <fieldset class="mb-4">
             <legend><?= $escape(__('Modules', 'superpowers')) ?></legend>
             <?php foreach ($labels as $key => $label): ?>

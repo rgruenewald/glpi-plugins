@@ -90,3 +90,9 @@ msgstr ""
 
 msgid "Save preferences"
 msgstr ""
+
+msgid "Settings not saved. Resolve overlapping ticket email rules first."
+msgstr ""
+
+msgid "Agent notifications blocked by GLPI email rules (IDs):"
+msgstr ""

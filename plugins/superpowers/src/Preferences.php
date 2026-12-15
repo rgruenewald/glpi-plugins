@@ -14,6 +14,9 @@ final class Preferences
 {
     public const TABLE = 'glpi_plugin_superpowers_preferences';
     public const LEGACY = 'glpi_plugin_agentnotifications_preferences';
+    // imported column: 0 local override, 1 untouched legacy copy, 2 explicit
+    // inheritance. Keep the key for 2 so a later import cannot resurrect it.
+    private const INHERIT = 2;
     public const DEFAULTS = ['notify_new' => 1, 'notify_assigned' => 1, 'notify_assignment' => 1];
 
     public static function install(): void
@@ -111,6 +114,9 @@ final class Preferences
         global $DB;
         $rows = [];
         foreach ($DB->request(['FROM' => self::TABLE, 'WHERE' => ['users_id' => $user]]) as $row) {
+            if ((int) ($row['imported'] ?? 0) === self::INHERIT) {
+                continue;
+            }
             $rows[(int) $row['entities_id']] = array_map('intval', array_intersect_key($row, self::DEFAULTS));
         }
         return $rows;
@@ -153,7 +159,9 @@ final class Preferences
                 }
                 $key = ['users_id' => $user, 'entities_id' => $id];
                 if (($values['inherit'] ?? '') === '1') {
-                    $DB->delete(self::TABLE, $key);
+                    if (isset($rows[$id])) {
+                        $DB->updateOrInsert(self::TABLE, self::DEFAULTS + ['imported' => self::INHERIT], $key);
+                    }
                     continue;
                 }
                 $fields = [];

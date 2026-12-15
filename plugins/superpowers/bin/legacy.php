@@ -33,12 +33,20 @@ function stateOf(string $name): bool
 
 // The old lifecycle hooks toggle all matching names. Refuse ambiguous, renamed,
 // missing or partially disabled rules before GLPI invokes either hook.
-function checkLegacyRules(bool $active): void
+function checkLegacyRules(bool $active): array
 {
     global $DB;
     if (!$DB->tableExists(Preferences::LEGACY)) {
         throw new RuntimeException('Missing legacy preferences');
     }
+    $profiles = (new Profile())->find(['name' => 'Agent']); // Legacy lookup, not a configured deployment ID.
+    if (count($profiles) !== 1) {
+        throw new RuntimeException('Cannot identify legacy agent profile');
+    }
+    $agent = [Notification::PROFILE_TYPE, (int) reset($profiles)['id'], 0];
+    $assignee = [Notification::USER_TYPE, Notification::ASSIGN_TECH, 0];
+    $expected = ['new' => [$agent], 'add_followup' => [$assignee, $agent], 'assign_user' => [$assignee]];
+    $ids = [];
     $setup = new ReflectionClass(NotificationSetup::class);
     foreach (['NEW_NAME' => 'new', 'FOLLOWUP_NAME' => 'add_followup', 'ASSIGN_NAME' => 'assign_user'] as $key => $event) {
         $label = $setup->getConstant($key);
@@ -51,12 +59,26 @@ function checkLegacyRules(bool $active): void
         $rule = reset($rules);
         if (count($rules) !== 1 || count($templates) !== 1 || $rule['event'] !== $event
             || (bool) $rule['is_active'] !== $active
-            || !countElementsInTable('glpi_notifications_notificationtemplates', [
-                'notifications_id' => $rule['id'], 'notificationtemplates_id' => reset($templates)['id'],
-            ])) {
+            || (int) $rule['entities_id'] !== 0 || (int) $rule['is_recursive'] !== 1) {
             throw new RuntimeException("Check legacy rule and template for $event");
         }
+        $filter = ['notifications_id' => $rule['id']];
+        $links = (new Notification_NotificationTemplate())->find($filter);
+        $link = reset($links);
+        $targets = [];
+        foreach ($DB->request(['FROM' => NotificationTarget::getTable(), 'WHERE' => $filter]) as $target) {
+            $targets[] = [(int) $target['type'], (int) $target['items_id'], (int) $target['is_exclusion']];
+        }
+        sort($targets);
+        sort($expected[$event]);
+        if (count($links) !== 1 || $link['mode'] !== Notification_NotificationTemplate::MODE_MAIL
+            || (int) $link['notificationtemplates_id'] !== (int) reset($templates)['id']
+            || $targets !== $expected[$event]) {
+            throw new RuntimeException("Unexpected legacy targets or delivery for $event");
+        }
+        $ids[] = (int) $rule['id'];
     }
+    return $ids;
 }
 
 if (!stateOf('superpowers')) {
@@ -65,7 +87,10 @@ if (!stateOf('superpowers')) {
 $active = stateOf($name);
 Plugin::load($name, true);
 if ($name === 'agentnotifications') {
-    checkLegacyRules($active);
+    $ids = checkLegacyRules($active);
+    if ($action !== 'rollback' && ($conflicts = Settings::mailConflicts($ids))) {
+        throw new RuntimeException('Conflicting GLPI mailing rules: ' . implode(', ', $conflicts));
+    }
 }
 printf("%s: %s\n", $name, $active ? 'active' : 'inactive');
 if ($action === 'check') {

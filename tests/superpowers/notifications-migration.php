@@ -41,4 +41,9 @@ if (Preferences::rollbackLegacy() !== 1 || Preferences::rollbackLegacy() !== 0
     || $DB->querySingle("SELECT COUNT(*) FROM $old") !== 3 || Preferences::importLegacy() !== 1) {
     throw new RuntimeException('Rollback must preserve edits and the legacy source');
 }
+$DB->exec("UPDATE $new SET imported=2 WHERE entities_id=2");
+if (Preferences::rollbackLegacy() !== 0 || Preferences::importLegacy() !== 0
+    || $DB->querySingle("SELECT imported FROM $new WHERE entities_id=2") !== 2) {
+    throw new RuntimeException('Explicit inheritance must survive rollback and reimport');
+}
 echo "Notification migration passed.\n";

@@ -135,6 +135,8 @@ namespace {
     foreach ([11, 12, 13, 13] as $id) {
         $assignment = new Ticket_User(['type' => 2, 'tickets_id' => 21, 'users_id' => $id, 'use_notification' => 1],
             ['_from_object' => true, '_disablenotif' => true]);
+        $assignment->input += $assignment->fields + ['items_id' => $id];
+        Notifications::beforeActor($assignment);
         Notifications::added($assignment);
     }
     expectQueue('assign_user', [12, 13]);

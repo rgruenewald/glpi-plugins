@@ -23,7 +23,10 @@ The standalone PHP tests need PHP 8.3+ and SQLite3. The archive and SHA256SUMS
 are in .cache/superpowers/package (or specify --out). The disposable stack uses
 the shared GLPI 12 and Mailpit pins, rootless Docker, and loopback ports 18763
 and 18764 (SP_HTTP_PORT and SP_MAIL_PORT). It tests only synthetic data and
-removes its own stack. This does not replace Ticketmailer's release gates.
+removes its own stack. Set SP_LEGACY_DIR to a trusted local agentnotifications
+source directory to include the original plugin lifecycle, modified-rule rejection
+and repeated migration/rollback test. Do not commit the legacy source.
+This does not replace Ticketmailer's release gates.
 
 ## Contract
 

@@ -33,8 +33,12 @@ after changing the configuration.
   control each case by entity, inheriting the closest override. Self changes,
   staff replies, private notes and suppressed followups are excluded. Queue
   events start with `superpowers_` and contain a link, not the ticket body.
-  Existing GLPI rules are not edited or filtered. Review other rules for
-  overlapping recipients before enabling. Already queued messages stay queued.
+  Existing GLPI rules are not edited or filtered. Any active Ticket mailing
+  rule for new, add_followup or assign_user blocks this module (including
+  default rules, even if recipients might differ). Check the listed rule IDs
+  with the administrator. Preserve required deliveries: if a rule is needed,
+  leave this module off. Subsequent conflicts pause the module. Already queued
+  messages stay queued.
 
 ## Offline transition from ticketboard and agentnotifications
 
@@ -52,7 +56,9 @@ each **active** legacy plugin separately (replace NAME with `ticketboard` or
     php plugins/superpowers/bin/legacy.php NAME check
 
 The flag confirms that **you** have taken the system offline. The script does
-not stop traffic. It verifies the old rule/template pairs, imports missing
+not stop traffic. It verifies the old rule/template pairs, scope, mail mode
+and targets. Only these verified rules are exempt from the conflict check
+when switching. Resolve other conflicts before switching. The script imports missing
 preferences without overwriting local changes and invokes GLPI deactivation,
 not uninstall. The old plugin itself toggles its three rules. Repeating the
 switch is safe. Stay offline on errors, inspect both plugin states and rules,
@@ -63,6 +69,7 @@ and restore the backup if a consistent state cannot be verified. For rollback:
 
 This resumes the old plugin with its original settings. Unchanged imported
 copies are removed; subsequent Superpowers edits stay in Superpowers and are
-not written into the legacy table. Compare edits before switching again.
+not written into the legacy table. An explicit return to inheritance is retained
+across later imports. Compare edits before switching again.
 Verify with a fresh process, synthetic tickets and an isolated queue before
 resuming traffic. Do not replay old events or uninstall to migrate.
