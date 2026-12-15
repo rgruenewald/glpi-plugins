@@ -71,11 +71,7 @@
 	min-width: 0;
 }
 
-.ticketmailer-mail-field--knowledge {
-	display: flex;
-}
-
-.ticketmailer-mail-row--followup-meta .ticketmailer-mail-field .btn-group,
+.ticketmailer-compose-tools .ticketmailer-mail-field .btn-group,
 [data-ticketmailer-panel="internal_note"] .ticketmailer-note-meta .btn-group {
 	display: flex;
 	flex-wrap: nowrap;
@@ -84,15 +80,15 @@
 	min-width: 0;
 }
 
-.ticketmailer-mail-row--followup-meta .btn-group .select2-container,
+.ticketmailer-compose-tools .btn-group .select2-container,
 [data-ticketmailer-panel="internal_note"] .ticketmailer-note-meta .btn-group .select2-container {
 	flex: 1 1 auto;
 	min-width: 0;
 	width: auto !important;
 }
 
-.ticketmailer-mail-row--followup-meta .btn-group > a.btn,
-.ticketmailer-mail-row--followup-meta .btn-group > .btn,
+.ticketmailer-compose-tools .btn-group > a.btn,
+.ticketmailer-compose-tools .btn-group > .btn,
 [data-ticketmailer-panel="internal_note"] .ticketmailer-note-meta .btn-group > .btn {
 	flex: 0 0 auto;
 }
@@ -696,10 +692,6 @@ ul.legacy-timeline-actions li .ticketmailer-timeline-action i {
 		order: 3;
 	}
 
-	.ticketmailer-mail-field--knowledge {
-		justify-self: end;
-	}
-
 	.ticketmailer-compose .ticketmailer-mail-row:not(.ticketmailer-mail-row--followup-meta) {
 		flex-wrap: wrap;
 		gap: .35rem;
@@ -842,15 +834,11 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     /* Override GLPI's Bootstrap width and display utilities. */
     width: 100%;
     display: grid !important;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 1rem;
     min-width: 0;
     transition: none;
-
-    .ticketmailer-dock-two-panes & {
-        column-gap: .75rem;
-    }
 }
 
 .ticketmailer-docking #navigationheader a:has(> .ti-list-search) {
@@ -866,7 +854,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     margin-block-end: 0;
 }
 
-/* In the single-pane workspace GLPI must not size or scroll the ticket column. */
+/* In stacked and single-pane workspaces GLPI must not size or scroll the ticket column. */
 .ticketmailer-docking:not(.ticketmailer-dock-two-panes) #itil-object-container > .itil-object:has(> .ticketmailer-dock-open) {
     height: auto;
     margin-bottom: 0;
@@ -895,7 +883,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     padding-inline-end: .25rem;
 }
 
-@container ticketmailer-workspace (width >= 56rem) {
+@container ticketmailer-workspace (width >= 37.5rem) {
     .itil-left-side.ticketmailer-dock-open > .itil-timeline {
         padding: .5rem;
         border: 1px solid var(--tblr-border-color, #d9dbde);
@@ -978,7 +966,6 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
 }
 
 @container ticketmailer-draft (max-width: 29rem) {
-    .ticketmailer-mail-row--followup-meta,
     [data-ticketmailer-panel="internal_note"] .ticketmailer-note-options > .row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -989,11 +976,18 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     }
 }
 
-@container ticketmailer-workspace (width < 56rem) {
-    .itil-left-side.ticketmailer-dock-open > :is(.itil-timeline, .ticketmailer-dock, .ticketmailer-dock-switch) {
-        grid-column: 1 / -1;
+@container ticketmailer-workspace (width < 68.75rem) {
+    .itil-left-side.ticketmailer-dock-open > .ticketmailer-dock,
+    .ticketmailer-dock-body {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
     }
+}
 
+@container ticketmailer-workspace (width < 37.5rem) {
+    .ticketmailer-dock .ticketmailer-dock-header { display: none; }
     .ticketmailer-dock-switch {
         position: sticky;
         top: var(--ticketmailer-dock-sticky-top, 0px);
@@ -1003,8 +997,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
         background: var(--tblr-bg-surface, #fff);
     }
 
-    .itil-left-side.ticketmailer-dock-open > :is(.itil-timeline, .ticketmailer-dock),
-    .ticketmailer-dock-body {
+    .itil-left-side.ticketmailer-dock-open > .itil-timeline {
         height: auto;
         max-height: none;
         overflow: visible;
@@ -1022,7 +1015,6 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     }
 }
 
-/* Keep the existing single-pane layout below the workspace breakpoint. */
 .ticketmailer-dock-two-panes #itil-object-container > .itil-object > .ticketmailer-dock-open {
     grid-template-columns: minmax(20rem, var(--ticketmailer-split, 40fr)) 1.5rem minmax(30rem, var(--ticketmailer-draft, 60fr));
     column-gap: 0;
@@ -1038,7 +1030,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     user-select: none;
 }
 
-@container ticketmailer-workspace (width >= 56rem) {
+@container ticketmailer-workspace (width >= 68.75rem) {
     .ticketmailer-dock-splitter {
         display: flex;
     }
@@ -1059,43 +1051,119 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
 [data-ticketmailer-delivery] .ticketmailer-status-source {
     display: none !important;
 }
+.ticketmailer-delivery-mode {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: .2rem .35rem .45rem auto;
+    padding: .15rem;
+    gap: .1rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: .5rem;
+    background: var(--tblr-body-bg);
+}
 .ticketmailer-delivery-mode label {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: .4rem;
-    padding: .5rem .75rem;
+    padding: .35rem .65rem;
+    border-radius: .4rem;
+    color: var(--tblr-secondary);
     cursor: pointer;
-    border-block-end: 3px solid transparent;
+}
+.ticketmailer-delivery-mode label input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
 }
 .ticketmailer-delivery-mode label:has(:checked) {
-    background: var(--tblr-body-bg);
-    border-color: var(--tblr-primary);
+    background: #e9f1fb;
+    color: #15569e;
     font-weight: 600;
 }
 .ticketmailer-delivery-mode label:has([value=internal_note]:checked) {
-    border-color: var(--tblr-warning);
+    background: #fff3cd;
+    color: #664d03;
 }
-.ticketmailer-delivery-mode label:focus-within,
+.ticketmailer-delivery-mode label:focus-within {
+    outline: 2px solid var(--tblr-primary, #206bc4);
+    outline-offset: 1px;
+}
+.ticketmailer-compose-tools {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35rem;
+    padding: .1rem .35rem .35rem;
+}
+.ticketmailer-compose-tools > details {
+    min-width: 0;
+}
+.ticketmailer-compose summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius, .375rem);
+    background: var(--tblr-bg-surface);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    list-style: none;
+    cursor: pointer;
+}
+.ticketmailer-compose summary::-webkit-details-marker { display: none; }
+.ticketmailer-compose summary::after {
+    content: "";
+    inline-size: .4rem;
+    block-size: .4rem;
+    margin-block-start: -.15rem;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    opacity: .65;
+}
+.ticketmailer-compose details[open] > summary {
+    border-color: var(--tblr-primary);
+    background: #e9f1fb;
+    color: #15569e;
+}
+.ticketmailer-compose details[open] > summary::after { transform: rotate(225deg); }
 .ticketmailer-compose summary:focus-visible {
     outline: 2px solid currentColor;
 }
-.ticketmailer-compose summary {
-    padding-block: .45rem;
-    cursor: pointer;
-    font-weight: 500;
+.ticketmailer-compose-tools > details[open] > :not(summary) {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + .3rem);
+    z-index: 5;
+    width: 100%;
+    padding: .55rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius, .375rem);
+    background: var(--tblr-bg-surface);
+    box-shadow: 0 .5rem 1rem rgba(15, 23, 42, .16);
 }
-.ticketmailer-compose :is(.ticketmailer-options, .ticketmailer-tools) {
-    padding-inline: .75rem;
-    display: inline-block;
-    vertical-align: top;
-    max-inline-size: 100%;
+.ticketmailer-compose-tools > .ticketmailer-options[open] > div {
+    max-width: 32rem;
+    padding: .875rem;
 }
-.ticketmailer-compose :is(.ticketmailer-options, .ticketmailer-tools)[open] {
-    display: block;
-    padding-block-end: .25rem;
+.ticketmailer-compose-tools > details[open] > .ticketmailer-mail-row--followup-meta {
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    padding: .4rem .75rem;
 }
-.ticketmailer-compose .ticketmailer-tools[open] { padding-inline: 0; }
-.ticketmailer-tools[open] > summary { padding-inline: .75rem; }
+.ticketmailer-attach .ticketmailer-history { flex-basis: 100%; }
+.ticketmailer-attach:not(:has([name=include_history]:checked)) .ticketmailer-history { display: none; }
+.ticketmailer-attach .ticketmailer-help { margin: 0; }
+.ticketmailer-attach [data-history-preview] { margin-top: .35rem; }
 .ticketmailer-options[open] [data-routing-warning] { display: none; }
 .ticketmailer-options [data-routing-warning] { color: var(--tblr-danger); }
 .ticketmailer-compose .ticketmailer-attach {
@@ -1107,7 +1175,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     text-align: start;
 }
 .ticketmailer-attach :is([open], ul:not(:empty)) { flex-basis: 100%; }
-.ticketmailer-attach ul:empty { display: none; }
+.ticketmailer-attach [data-uploads]:not(:has(li)) { display: none; }
 .ticketmailer-attachments, .ticketmailer-recipient-chip { overflow-wrap: anywhere; }
 [data-history-preview] [role=status] {
     max-block-size: 14rem;
@@ -1146,7 +1214,6 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     .ticketmailer-dock-body { scroll-padding-block-end: 8rem; }
 }
 @container ticketmailer-draft (width < 44rem) {
-    .ticketmailer-dock .ticketmailer-mail-row--followup-meta,
     .ticketmailer-dock [data-ticketmailer-panel] .ticketmailer-note-options > .row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1156,8 +1223,29 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     }
     .ticketmailer-dock .ticketmailer-actions { gap: .3rem; }
 }
+/* Stacked work areas scroll as one page; keep actions in normal flow. */
+@container ticketmailer-workspace (width >= 37.5rem) and (width < 68.75rem) {
+    .ticketmailer-dock .ticketmailer-actions,
+    .ticketmailer-dock .ticketmailer-note-actions {
+        position: static;
+    }
+
+    .itil-left-side.ticketmailer-dock-open > .itil-timeline {
+        height: auto;
+        max-height: min(38dvh, 24rem);
+        overscroll-behavior: auto;
+    }
+
+    .itil-left-side.ticketmailer-dock-open > .itil-timeline > .timeline-item,
+    .itil-left-side.ticketmailer-dock-open > .itil-timeline > .timeline-item > .row {
+        width: 100%;
+        max-width: none;
+    }
+}
+
 @media (max-width: 640px) {
-    .ticketmailer-dock .ticketmailer-dock-header { display: none; }
+    .ticketmailer-compose-tools [data-ticketmailer-email-knowledge] span { display: none; }
+    .ticketmailer-compose-tools [data-ticketmailer-email-knowledge] i { margin: 0; }
     .ticketmailer-compose input[name=subject] { flex-basis: 12rem; }
     .ticketmailer-compose input.ticketmailer-recipient-input { flex-basis: 7rem; min-width: 6rem; }
     .ticketmailer-compose .ticketmailer-recipient-control { padding-block: 0; }

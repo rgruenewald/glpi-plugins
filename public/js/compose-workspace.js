@@ -97,6 +97,23 @@
                 row.querySelector('input[type=text]').focus();
             });
         }
+        const tools = form.querySelector('.ticketmailer-compose-tools');
+        if (tools) {
+            tools.addEventListener('keydown', event => {
+                if (event.key !== 'Escape' || event.defaultPrevented) return;
+                const menu = tools.querySelector(':scope > details[open]');
+                if (!menu) return;
+                event.preventDefault();
+                event.stopPropagation();
+                menu.open = false;
+                menu.querySelector('summary').focus();
+            });
+            delivery.addEventListener('pointerdown', event => {
+                if (event.target.closest('.ticketmailer-compose-tools > details')) return;
+                const menu = tools.querySelector(':scope > details[open]');
+                if (menu) menu.open = false;
+            });
+        }
         attachments(form);
         const template = form.querySelector('[data-status-template]');
         const dock = delivery.closest('.ticketmailer-dock');

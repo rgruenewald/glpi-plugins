@@ -663,8 +663,12 @@ msgstr "Create ticket and send"
 msgid "GLPI creates a ticket first, then sends the email."
 msgstr "GLPI creates a ticket first, then sends the email."
 
-msgid "Templates and knowledge base"
-msgstr "Templates and knowledge base"
+msgid "Templates"
+msgstr "Templates"
+
+#: templates/compose.html.twig
+msgid "Include history"
+msgstr "Include history"
 
 msgid "Sending options"
 msgstr "Sending options"
