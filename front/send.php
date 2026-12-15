@@ -98,8 +98,8 @@ if ($proactive_context === null && $selected_history_attachments !== []) {
     }
 }
 
-if ($proactive_context !== null) {
-    $sender = Config::getEmailSender((int) $proactive_context['entities_id']);
+if (!$save_only) {
+    $sender = Config::getEmailSender((int) ($proactive_context['entities_id'] ?? $ticket->getField('entities_id')));
     if (!filter_var($sender['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
         $errors[] = __('No valid sender is configured for the ticket entity.', 'ticketmailer');
     }

@@ -246,8 +246,15 @@ class PluginTicketmailerHistory
         }
         // Work from the innermost message out. Never fall back to a damaged envelope.
         $xpath = new DOMXPath($document);
-        $marker = "contains(concat(' ', normalize-space(@class), ' '), ' ticketmailer-followup ')"
-            . " or contains(concat(' ', normalize-space(@class), ' '), ' ticketemailclient-followup ')";
+        $hasMarker = static fn (string $suffix): string =>
+            "contains(concat(' ', normalize-space(@class), ' '), ' ticketmailer-followup{$suffix} ')"
+            . " or contains(concat(' ', normalize-space(@class), ' '), ' ticketemailclient-followup{$suffix} ')";
+        $marker = $hasMarker('');
+        $bodyMarker = $hasMarker('-body');
+        // A stripped inner wrapper can leave recipient headers beside an orphaned body.
+        if ($xpath->query("//*[$bodyMarker][not(parent::div[$marker])]")->length > 0) {
+            return '';
+        }
         $envelopes = $xpath->query("//div[$marker]");
         $root = null;
         if ($outbound) {
@@ -258,7 +265,8 @@ class PluginTicketmailerHistory
             $root = $roots->item(0);
         }
         foreach (array_reverse(iterator_to_array($envelopes)) as $envelope) {
-            $body = $xpath->query("./div[@class='ticketmailer-followup-body' or @class='ticketemailclient-followup-body']", $envelope)->item(0);
+            $bodies = $xpath->query("./div[$bodyMarker]", $envelope);
+            $body = $bodies->length === 1 ? $bodies->item(0) : null;
             if ($body) {
                 $body->removeAttribute('class');
                 if ($envelope === $root) {
