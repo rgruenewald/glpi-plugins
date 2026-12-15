@@ -143,11 +143,15 @@ test('desktop dock opens beside the timeline with independent scrolling', async 
   expect(geometry.dockOverflow).toBe('auto');
   expect(geometry.historyOverflow).toBe('auto');
 
-  // Expand a real, long history so the compact draft also needs to scroll.
+  await expect(dock.locator('[name=include_history]')).not.toBeChecked();
+  await dock.locator('[name=include_history]').check();
   await dock.locator('[data-history-preview] summary').click();
   await expect(dock.locator('[data-history-preview] [role=status]')).toContainText('E2E_DOCK_HISTORY_');
   await expect(dock.locator('[data-history-preview] [role=status]')).not.toContainText('E2E_PRIVATE_CONTEXT');
-  await expect(dock.locator('[name=include_history]')).not.toBeChecked();
+  await dock.locator('[name=include_history]').uncheck();
+  await expect(dock.locator('[data-history-preview]')).toBeHidden();
+  // A shorter desktop viewport makes the compact draft scroll independently.
+  await page.setViewportSize({ width: 1440, height: 650 });
   await dock.locator('.ticketmailer-dock-body').evaluate(el => { el.scrollTop = 0; });
   const scroll = await page.evaluate(() => {
     const history = document.querySelector('#itil-object-container .itil-left-side > .itil-timeline');
@@ -204,7 +208,7 @@ test('desktop dock fills the available viewport height and restores the ticket l
   await expect(listLink).toBeVisible();
 });
 
-for (const widths of [[920, 960], [960, 992, 920, 960]]) {
+for (const widths of [[560, 920, 1280], [1280, 992, 640, 1280]]) {
   test('dock close and ticket list icon follow pane changes at ' + widths.join(' → '), async ({ page }) => {
     await page.setViewportSize({ width: widths[0], height: 900 });
     await login(page);
@@ -227,7 +231,8 @@ for (const widths of [[920, 960], [960, 992, 920, 960]]) {
 
     for (const [index, width] of widths.entries()) {
       if (index > 0) await page.setViewportSize({ width, height: 900 });
-      if (width === 920) {
+      if (width === 560) {
+        await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'single');
         await expect(switcher).toBeVisible();
         await expect(history).toBeHidden();
         await expect(listLink).toBeHidden();
@@ -239,7 +244,20 @@ for (const widths of [[920, 960], [960, 992, 920, 960]]) {
         await expect(close).toHaveCount(1);
         await close.click({ trial: true });
         await switcher.locator('[data-panel=draft]').click();
+      } else if (width < 1280) {
+        await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'stacked');
+        await expect(switcher).toBeHidden();
+        await expect(history).toBeVisible();
+        await expect(dock).toBeVisible();
+        const [top, bottom] = await Promise.all([history.boundingBox(), dock.boundingBox()]);
+        expect(top.y + top.height).toBeLessThanOrEqual(bottom.y + 1);
+        expect(Math.abs(top.x - bottom.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(top.width - bottom.width)).toBeLessThanOrEqual(1);
+        await expect(listLink).toBeHidden();
+        await expect(close).toHaveCount(1);
+        await close.click({ trial: true });
       } else {
+        await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'split');
         await expect(switcher).toBeHidden();
         await expect(history).toBeVisible();
         const [left, right] = await Promise.all([history.boundingBox(), dock.boundingBox()]);
@@ -548,26 +566,55 @@ for (const initiallyCollapsed of [false, true]) {
   });
 }
 
-test('the actual work area controls the switch independently of viewport width', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 900 });
+test('the actual work area controls the layout independently of viewport width', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await login(page);
   await openTicket(page);
   await page.locator('.ticketmailer-action-reply').click();
   const dock = page.locator('#ticketmailer-dock');
+  const workspace = page.locator('.ticketmailer-dock-open');
   const switcher = page.locator('.ticketmailer-dock-switch');
   const history = page.locator('.itil-left-side > .itil-timeline');
   await expect(dock.locator('.ticketmailer-compose')).toBeVisible();
   await expect(history).toBeVisible();
+  await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'split');
   await expect(switcher).toBeHidden();
   const listLink = page.locator('#navigationheader a:has(> .ti-list-search)');
   await expect(listLink).toBeHidden();
 
   const subject = dock.locator('[name=subject]');
-  await subject.fill('Draft at both widths');
-  await page.locator('.ticketmailer-dock-tabs > .tab-content').evaluate((element) => { element.style.maxWidth = '800px'; });
-  await expect(switcher).toBeVisible();
+  await subject.fill('Draft at all widths');
+  const to = dock.getByRole('combobox', { name: 'To', exact: true });
+  await to.fill('resize@example.test');
+  await to.press('Enter');
+  const body = dock.frameLocator('iframe[id^=ticketmailer-body-html]').locator('body');
+  await body.fill('Keep this reply across layouts');
+  await dock.locator('.ticketmailer-compose .ticketmailer-file').setInputFiles({
+    name: 'resize.txt', mimeType: 'text/plain', buffer: Buffer.from('resize'),
+  });
+  await dock.locator('.ticketmailer-options > summary').click();
+  await dock.locator('[name=new_conversation]').check();
+  await page.keyboard.press('Escape');
+  await expect(dock.locator('[name=new_conversation]')).toBeHidden();
+  await dock.locator('[name=include_history]').check();
+  const tabContent = page.locator('.ticketmailer-dock-tabs > .tab-content');
+  await tabContent.evaluate((element) => { element.style.maxWidth = '800px'; });
+  await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'stacked');
+  await expect(switcher).toBeHidden();
   await expect(listLink).toBeHidden();
+  await expect(history).toBeVisible();
+  await expect(dock).toBeVisible();
+  const [top, bottom] = await Promise.all([history.boundingBox(), dock.boundingBox()]);
+  expect(top.y + top.height).toBeLessThanOrEqual(bottom.y + 1);
+  await expect(dock.locator('.ticketmailer-dock-body')).toHaveCSS('overflow-y', 'visible');
+  await expect(dock.locator('.ticketmailer-actions')).toHaveCSS('position', 'static');
+  await expect(subject).toHaveValue('Draft at all widths');
+
+  await tabContent.evaluate((element) => { element.style.maxWidth = '500px'; });
+  await expect(workspace).toHaveAttribute('data-ticketmailer-dock-layout', 'single');
+  await expect(switcher).toBeVisible();
   await expect(history).toBeHidden();
+  await expect(dock).toBeVisible();
   await expect(dock.locator('.ticketmailer-dock-body')).toHaveCSS('overflow-y', 'visible');
   await dock.locator('.ticketmailer-actions button[type=submit]').scrollIntoViewIfNeeded();
   await expect.poll(() => hitTarget(switcher.locator('.btn-close'))).toBe(true);
@@ -575,7 +622,12 @@ test('the actual work area controls the switch independently of viewport width',
   await expect(history).toBeVisible();
   await expect(dock).toBeHidden();
   await switcher.locator('[data-panel=draft]').click();
-  await expect(subject).toHaveValue('Draft at both widths');
+  await expect(subject).toHaveValue('Draft at all widths');
+  await expect(body).toContainText('Keep this reply across layouts');
+  await expect(dock.locator('[name=recipients_to]')).toHaveValue(/resize@example.test/);
+  await expect(dock.locator('input[name="attachments[0][filename]"]')).toHaveValue('resize.txt');
+  await expect(dock.locator('[name=include_history]')).toBeChecked();
+  await expect(dock.locator('[data-routing-warning]')).toBeVisible();
   await switcher.locator('[data-panel=history]').click();
   await page.keyboard.press('Escape');
   await expect(dock).toHaveCount(0);

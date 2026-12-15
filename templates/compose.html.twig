@@ -44,7 +44,7 @@
     {% if not proactive and ticket is defined and not ticket.isNotSolved() %}
         <p class="alert alert-info" role="status">{{ __('This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly.', 'ticketmailer') }}</p>
     {% endif %}
-    {% if not proactive %}<fieldset class="ticketmailer-delivery-mode d-flex gap-1 mb-2">
+    {% if not proactive %}<fieldset class="ticketmailer-delivery-mode">
         <legend class="visually-hidden">{{ __('Reply mode', 'ticketmailer') }}</legend>
         <label>
             <input type="radio" name="delivery_mode_{{ form_id }}" data-delivery-mode value="email" checked>
@@ -166,45 +166,53 @@
             <span class="ticketmailer-subject-marker badge bg-secondary-lt" data-ticketmailer-subject-marker {% if new_conversation %}hidden{% endif %}>[GLPI #{{ tickets_id }}]</span>
             <input type="text" class="ticketmailer-mail-field" id="{{ form_id }}-subject" name="subject" value="{{ subject }}" required>
         </div>
-        {% if not proactive %}
-        <details class="ticketmailer-options" {% if new_conversation %}open{% endif %}>
-            <summary>{{ __('Sending options', 'ticketmailer') }} <strong data-routing-warning hidden>{{ __('Replies may create a new ticket.', 'ticketmailer') }}</strong></summary>
-            <label class="form-check">
-                <input type="checkbox" class="form-check-input" name="new_conversation" value="1"
-                       data-ticketmailer-new-conversation {% if new_conversation %}checked{% endif %}>
-                {{ __('Start a new conversation', 'ticketmailer') }}
-                <span class="ticketmailer-help">{{ __('Replies may create a new ticket.', 'ticketmailer') }}</span>
-            </label>
-        </details>
-        {% endif %}
-        {% if followup_template_dropdown or solution_template_dropdown or followup_source_dropdown %}
-            <details class="ticketmailer-tools">
-            <summary>{{ __('Templates and knowledge base', 'ticketmailer') }}</summary>
-            <div class="ticketmailer-mail-row ticketmailer-mail-row--followup-meta">
-                {% if followup_template_dropdown %}
-                    <div class="ticketmailer-mail-field">
-                        {{ followup_template_dropdown|raw }}
+        {% set has_templates = followup_template_dropdown or solution_template_dropdown %}
+        {% if not proactive or has_templates or followup_source_dropdown %}
+        <div class="ticketmailer-compose-tools">
+            {% if has_templates %}
+                <details name="{{ form_id }}-tools" class="ticketmailer-tools">
+                    <summary>{{ __('Templates', 'ticketmailer') }}</summary>
+                    <div class="ticketmailer-mail-row ticketmailer-mail-row--followup-meta">
+                        {% if followup_template_dropdown %}
+                            <div class="ticketmailer-mail-field">{{ followup_template_dropdown|raw }}</div>
+                        {% endif %}
+                        {% if solution_template_dropdown %}
+                            <div class="ticketmailer-mail-field">{{ solution_template_dropdown|raw }}</div>
+                        {% endif %}
                     </div>
-                {% endif %}
-                {% if solution_template_dropdown %}
-                    <div class="ticketmailer-mail-field">
-                        {{ solution_template_dropdown|raw }}
+                </details>
+            {% endif %}
+            {% if has_templates or followup_source_dropdown %}
+                <button type="button" class="btn btn-sm ticketmailer-knowledge-search" data-ticketmailer-email-knowledge
+                        title="{{ __('Knowledge base', 'ticketmailer') }}" aria-label="{{ __('Knowledge base', 'ticketmailer') }}">
+                    <i class="ti ti-book" aria-hidden="true"></i>
+                    <span>{{ __('Knowledge base', 'ticketmailer') }}</span>
+                </button>
+            {% endif %}
+            {% if not proactive or followup_source_dropdown %}
+                <details name="{{ form_id }}-tools" class="ticketmailer-options">
+                    <summary>{{ __('Sending options', 'ticketmailer') }}
+                        <strong data-routing-warning hidden>{{ __('Replies may create a new ticket.', 'ticketmailer') }}</strong>
+                    </summary>
+                    <div>
+                        {% if not proactive %}
+                            <label class="form-check">
+                                <input type="checkbox" class="form-check-input" name="new_conversation" value="1"
+                                       data-ticketmailer-new-conversation {% if new_conversation %}checked{% endif %}>
+                                {{ __('Start a new conversation', 'ticketmailer') }}
+                                <span class="ticketmailer-help">{{ __('Replies may create a new ticket.', 'ticketmailer') }}</span>
+                            </label>
+                        {% endif %}
+                        {% if followup_source_dropdown %}
+                            <div class="ticketmailer-mail-field">
+                                {{ __('Followup source', 'ticketmailer') }}
+                                {{ followup_source_dropdown|raw }}
+                            </div>
+                        {% endif %}
                     </div>
-                {% endif %}
-                {% if followup_source_dropdown %}
-                    <div class="ticketmailer-mail-field">
-                        {{ followup_source_dropdown|raw }}
-                    </div>
-                {% endif %}
-                <div class="ticketmailer-mail-field ticketmailer-mail-field--knowledge">
-                    <button type="button" class="btn btn-secondary ticketmailer-knowledge-search"
-                            data-ticketmailer-email-knowledge>
-                        <i class="ti ti-search me-1" aria-hidden="true"></i>
-                        {{ __('Knowledge base', 'ticketmailer') }}
-                    </button>
-                </div>
-            </div>
-            </details>
+                </details>
+            {% endif %}
+        </div>
         {% endif %}
 
         <div class="ticketmailer-mail-row ticketmailer-mail-row--editor">
@@ -212,21 +220,6 @@
                 {{ body_editor|raw }}
             </div>
         </div>
-
-        {% if not proactive %}<div class="ticketmailer-mail-row">
-            <div class="ticketmailer-mail-field">
-                <label>
-                    <input type="checkbox" name="include_history" value="1"
-                           {% if include_history %}checked{% endif %}>
-                    {{ __('Include public history as text', 'ticketmailer') }}
-                </label>
-                <small class="text-secondary">{{ __('Private notes are excluded. Select files separately.', 'ticketmailer') }}</small>
-                <details data-history-preview>
-                    <summary>{{ __('Preview public history', 'ticketmailer') }}</summary>
-                    <div role="status" data-error="{{ __('Preview unavailable. Try again.', 'ticketmailer') }}"></div>
-                </details>
-            </div>
-        </div>{% endif %}
 
         <div class="ticketmailer-mail-row ticketmailer-mail-row--attach">
             <div class="ticketmailer-mail-field ticketmailer-attach" data-attachment-drop>
@@ -260,7 +253,25 @@
                             {% endfor %}
                         </ul>
                 </details>
-                {% endif %}<ul aria-live="polite" id="{{ form_id }}-attachments" class="ticketmailer-attachments" data-uploads>
+                {% endif %}
+                {% if not proactive %}
+                    <label class="form-check form-switch mb-0">
+                        <input type="checkbox" class="form-check-input" name="include_history" value="1"
+                               aria-describedby="{{ form_id }}-history-help" {% if include_history %}checked{% endif %}>
+                        {{ __('Include history', 'ticketmailer') }}
+                    </label>
+                    <div class="ticketmailer-history">
+                        <small id="{{ form_id }}-history-help">
+                            {{ __('Include public history as text', 'ticketmailer') }}.
+                            {{ __('Private notes are excluded. Select files separately.', 'ticketmailer') }}
+                        </small>
+                        <details data-history-preview>
+                            <summary>{{ __('Preview public history', 'ticketmailer') }}</summary>
+                            <div role="status" data-error="{{ __('Preview unavailable. Try again.', 'ticketmailer') }}"></div>
+                        </details>
+                    </div>
+                {% endif %}
+                <ul aria-live="polite" id="{{ form_id }}-attachments" class="ticketmailer-attachments" data-uploads>
                     {% for attachment in uploaded_attachments|default([]) %}
                         <li>{{ attachment.filename }}
                             {% for key, value in attachment %}<input type="hidden" name="attachments[{{ loop.parent.loop.index0 }}][{{ key }}]" value="{{ value }}">{% endfor %}

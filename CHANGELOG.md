@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.10.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.9.1...v2.10.0) (2026-12-15)
+
+### Features
+
+* View the timeline beside the reply on wide workspaces, above it at medium widths, or switch between timeline and draft on small screens. Resizing keeps the current draft, recipients, attachments and options in place.
+* Switch between email and internal notes with a segmented control. Find templates and sending options above the editor, and preview public history by enabling **Include history** beside the attachment controls. Turn it off again to omit the history. Ticket files remain a separate selection.
+
+### Upgrade notes
+
+* Finish open drafts, back up the database and plugin files, replace the package and run the GLPI plugin upgrade. Reload open ticket pages to pick up the updated styles and scripts.
+* No database migration or changes to permissions or SMTP configuration are required. GLPI 12.0.x remains primary and 11.0.x remains supported.
+
 ## [2.9.1](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.9.0...v2.9.1) (2026-12-13)
 
 ### Fixes

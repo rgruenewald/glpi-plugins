@@ -18,6 +18,12 @@
         return state.controls.getClientRects().length > 0;
     }
 
+    // The container queries decide the layout; JS mirrors the rendered controls.
+    function layoutMode(state) {
+        if (singlePane(state)) return 'single';
+        return state.splitter?.bar.getClientRects().length ? 'split' : 'stacked';
+    }
+
     const splitKey = 'ticketmailer.dock.timelinePercent';
     const defaultSplit = 40;
 
@@ -194,13 +200,16 @@
     }
 
     function fitDesktop(state) {
-        // The container query shows the switch only when one pane fits.
-        const twoPanes = !singlePane(state);
+        // Wide workspaces use the side-by-side dock, medium ones stack both
+        // panes, and narrow ones fall back to the single-pane switch.
+        const mode = layoutMode(state);
+        const twoPanes = mode === 'split';
         const wasTwoPanes = document.body.classList.contains('ticketmailer-dock-two-panes');
         document.body.classList.toggle('ticketmailer-dock-two-panes', twoPanes);
+        state.left.dataset.ticketmailerDockLayout = mode;
         if (twoPanes && !wasTwoPanes) document.querySelector('#navigationheader')?.scrollIntoView({ block: 'nearest' });
         state.splitter.fit();
-        if (!twoPanes) {
+        if (mode === 'single') {
             // At GLPI's desktop breakpoint a narrow workspace can still sit under the sticky site header.
             const header = state.siteHeader;
             const top = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
@@ -236,6 +245,7 @@
         state.tabs?.classList.remove('ticketmailer-dock-tabs');
         state.desktopObserver.disconnect();
         document.body.classList.remove('ticketmailer-docking', 'ticketmailer-dock-desktop', 'ticketmailer-dock-two-panes');
+        delete state.left.dataset.ticketmailerDockLayout;
         state.left.parentElement?.style.removeProperty('--ticketmailer-dock-top');
         delete state.left.dataset.ticketmailerDockPanel;
         applyScroll(state, state.anchor);
@@ -327,10 +337,11 @@
         applyScroll(state, state.anchor);
         if (history.getClientRects().length) state.historyScroll = history.scrollTop;
         body.classList.remove('ticketmailer-dock-layout-change');
+        const mode = layoutMode(state);
         // Keep the native ticket heading in view on the first opening.
-        if (!singlePane(state) || state.draftOffset === null) heading?.scrollIntoView({ block: 'nearest' });
-        if (!singlePane(state) || state.draftOffset !== null) restoreDraftScroll(state);
-        const focus = singlePane(state)
+        if (mode !== 'single' || state.draftOffset === null) heading?.scrollIntoView({ block: 'nearest' });
+        if (mode === 'split' || (mode === 'single' && state.draftOffset !== null)) restoreDraftScroll(state);
+        const focus = mode === 'single'
             ? controls.querySelector('[data-panel="draft"]') : panel.querySelector('.btn-close');
         focus.focus({ preventScroll: true });
         // A short viewport may not fit the heading and view controls together.

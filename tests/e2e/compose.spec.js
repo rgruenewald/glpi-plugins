@@ -274,10 +274,13 @@ test('public history and selected attachment forward without private or unselect
   const history = await preview.json();
   expect(history.body_html).toContain('E2E_PUBLIC_CONTEXT');
   expect(history.body_html).not.toContain('E2E_PRIVATE_CONTEXT');
-  await page.locator('.ticketmailer-options summary').click();
+  await page.locator('.ticketmailer-options > summary').click();
   await page.locator('[name=new_conversation]').check();
-  await page.locator('[data-history-attachments] summary').click();
+  await page.locator('.ticketmailer-options > summary').click();
   await page.locator('[name=include_history]').check();
+  await expect(page.locator('[data-history-preview] summary')).toBeVisible();
+  await expect(page.locator('[data-routing-warning]')).toBeVisible();
+  await page.locator('[data-history-attachments] summary').click();
   await page.locator('[name="history_attachments[]"][value="' + f.selected + '"]').check();
   expect(await page.locator('[name="history_attachments[]"]').evaluateAll(nodes => nodes.map(n => Number(n.value)))).not.toContain(f.private);
   await page.getByRole('button', { name: 'Send email', exact: true }).click();

@@ -6,7 +6,7 @@ test.beforeEach(() => {
 });
 
 for (const width of [1440, 390]) {
-  test('email and internal note share toolbar geometry at ' + width, async ({ page }) => {
+  test('email menus and internal note keep controls aligned at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await page.locator('#login_name').fill('glpi');
@@ -16,7 +16,6 @@ for (const width of [1440, 390]) {
     await useComposeModalFallback(page);
     await page.locator('.ticketmailer-action-reply').click();
     const modal = page.locator('[data-ticketmailer-compose-modal][id$=_email]');
-    await modal.locator('.ticketmailer-tools summary').click();
     const email = modal.locator('.ticketmailer-mail-row--followup-meta');
     const note = modal.locator('.ticketmailer-note-options > .row');
     async function geometry(toolbar, selector) {
@@ -30,9 +29,14 @@ for (const width of [1440, 390]) {
     }
     for (let cycle = 0; cycle < 2; cycle++) {
       await modal.locator('[data-delivery-mode][value=email]').check();
+      await modal.locator('.ticketmailer-tools summary').click();
       await expect(email).toBeVisible();
       const mailBoxes = await geometry(email, '.ticketmailer-mail-field');
-      expect(mailBoxes).toHaveLength(4);
+      expect(mailBoxes).toHaveLength(2);
+      await expect(modal.locator('[data-ticketmailer-email-knowledge]')).toBeVisible();
+      await modal.locator('.ticketmailer-options > summary').click();
+      await expect(email).toBeHidden();
+      await expect(modal.locator('.ticketmailer-options .select2-container').first()).toBeVisible();
       await modal.locator('[data-delivery-mode][value=internal_note]').check();
       await expect(note.locator('.ticketmailer-note-template')).toBeVisible();
       // Native fields use a different DOM order; compare semantic order.
@@ -40,16 +44,20 @@ for (const width of [1440, 390]) {
       for (const cls of ['template', 'solution-template', 'source', 'knowledge']) {
         noteBoxes.push((await geometry(note, '.ticketmailer-note-' + cls))[0]);
       }
-      for (let i = 0; i < 4; i++) {
-        expect(Math.abs(noteBoxes[i].x - mailBoxes[i].x)).toBeLessThanOrEqual(2);
-        // Email has a 1px panel border on either side.
-        expect(Math.abs(noteBoxes[i].width - mailBoxes[i].width)).toBeLessThanOrEqual(2);
-        if (width > 640) {
-          expect(Math.abs(noteBoxes[i].y - noteBoxes[0].y)).toBeLessThan(2);
-          expect(Math.abs(mailBoxes[i].y - mailBoxes[0].y)).toBeLessThan(2);
-        } else if (i > 0) {
-          expect(noteBoxes[i].y).toBeGreaterThan(noteBoxes[i - 1].y);
-          expect(mailBoxes[i].y).toBeGreaterThan(mailBoxes[i - 1].y);
+      for (const boxes of [mailBoxes, noteBoxes]) {
+        for (const [i, box] of boxes.entries()) {
+          expect(box.width).toBeGreaterThan(0);
+          expect(box.height).toBeGreaterThan(0);
+          if (!i) continue;
+          const previous = boxes[i - 1];
+          if (width > 640) {
+            expect(Math.abs(box.y - previous.y)).toBeLessThan(2);
+            expect(box.x).toBeGreaterThanOrEqual(previous.x + previous.width - 1);
+          } else {
+            expect(box.y).toBeGreaterThanOrEqual(previous.y + previous.height - 1);
+            // The native knowledge button aligns to the right of the source field.
+            expect(Math.abs(box.x + box.width - previous.x - previous.width)).toBeLessThan(2);
+          }
         }
       }
     }
