@@ -29,14 +29,6 @@ msgstr[1] ""
 msgid "Compose email"
 msgstr ""
 
-#: templates/forward.html.twig
-msgid "Test version"
-msgstr ""
-
-#: front/forward.php templates/forward.html.twig
-msgid "Forward ticket"
-msgstr ""
-
 #: front/log.php templates/log_entry.html.twig
 msgid "Ticket Email Client log"
 msgstr ""
@@ -65,19 +57,19 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "To"
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "CC"
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "BCC"
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Message"
 msgstr ""
 
@@ -141,10 +133,6 @@ msgstr ""
 msgid "Separate addresses with comma, semicolon, or Enter."
 msgstr ""
 
-#: templates/forward.html.twig
-msgid "Forwarding the full ticket history. Add recipients and send."
-msgstr ""
-
 #: templates/log_entry.html.twig
 msgid "%count hidden recipient(s)"
 msgstr ""
@@ -172,11 +160,11 @@ msgstr ""
 msgid "Could not copy the knowledge base article to the clipboard."
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Could not copy the template to the clipboard."
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Text copied"
 msgstr ""
 #: front/send.php
@@ -223,7 +211,7 @@ msgstr ""
 msgid "Drop or paste images into the message to embed them inline."
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Drag & drop your file here, or choose files."
 msgstr ""
 
@@ -247,16 +235,8 @@ msgstr ""
 msgid "Reply"
 msgstr ""
 
-#: inc/timelineaction.class.php
-msgid "Forward"
-msgstr ""
-
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Clear"
-msgstr ""
-
-#: templates/forward.html.twig
-msgid "Template"
 msgstr ""
 
 #: inc/timelineaction.class.php
@@ -267,7 +247,7 @@ msgstr ""
 msgid "Solution templates"
 msgstr ""
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Source"
 msgstr ""
 

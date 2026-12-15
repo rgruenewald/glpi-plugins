@@ -31,14 +31,6 @@ msgstr[1] "Ticket Email Clients"
 msgid "Compose email"
 msgstr "Compose email"
 
-#: templates/forward.html.twig
-msgid "Test version"
-msgstr "Test version"
-
-#: front/forward.php templates/forward.html.twig
-msgid "Forward ticket"
-msgstr "Forward ticket"
-
 #: front/log.php templates/log_entry.html.twig
 msgid "Ticket Email Client log"
 msgstr "Ticket Email Client log"
@@ -67,19 +59,19 @@ msgstr "Sent"
 msgid "Failed"
 msgstr "Failed"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "To"
 msgstr "To"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "CC"
 msgstr "CC"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "BCC"
 msgstr "BCC"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Message"
 msgstr "Message"
 
@@ -143,10 +135,6 @@ msgstr "Field \"%s\" contains an invalid address."
 msgid "Separate addresses with comma, semicolon, or Enter."
 msgstr "Separate addresses with comma, semicolon, or Enter."
 
-#: templates/forward.html.twig
-msgid "Forwarding the full ticket history. Add recipients and send."
-msgstr "Forwarding the full ticket history. Add recipients and send."
-
 #: templates/log_entry.html.twig
 msgid "%count hidden recipient(s)"
 msgstr "%count hidden recipient(s)"
@@ -174,11 +162,11 @@ msgstr "Knowledge base"
 msgid "Could not copy the knowledge base article to the clipboard."
 msgstr "Could not copy the knowledge base article to the clipboard."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Could not copy the template to the clipboard."
 msgstr "Could not copy the template to the clipboard."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Text copied"
 msgstr "Text copied"
 #: front/send.php
@@ -225,7 +213,7 @@ msgstr "Match is best-effort against active collector logins that look like emai
 msgid "Drop or paste images into the message to embed them inline."
 msgstr "Drop or paste images into the message to embed them inline."
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Drag & drop your file here, or choose files."
 msgstr "Drag & drop your file here, or choose files."
 
@@ -249,17 +237,9 @@ msgstr "Selected follow-up source is unavailable."
 msgid "Reply"
 msgstr "Reply"
 
-#: inc/timelineaction.class.php
-msgid "Forward"
-msgstr "Forward"
-
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Clear"
 msgstr "Clear"
-
-#: templates/forward.html.twig
-msgid "Template"
-msgstr "Template"
 
 #: inc/timelineaction.class.php
 msgid "Answer templates"
@@ -269,7 +249,7 @@ msgstr "Answer templates"
 msgid "Solution templates"
 msgstr "Solution templates"
 
-#: templates/compose.html.twig templates/forward.html.twig
+#: templates/compose.html.twig
 msgid "Source"
 msgstr "Source"
 

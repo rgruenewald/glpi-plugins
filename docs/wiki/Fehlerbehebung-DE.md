@@ -15,6 +15,8 @@ Prüfen Sie im **Versandprotokoll** beide Spalten. Ein Browserfehler oder fehlen
 
 SMTP-Erfolg bedeutet Annahme durch den Transport, keine garantierte Posteingangszustellung oder Lesebestätigung. Nach Absturz, unterbrochener Anfrage oder unklarem Transportergebnis vor einer manuellen Wiederholung mit dem Mailsystem abgleichen. Ticketmailer wiederholt Teilfehler nicht automatisch.
 
+Bei **Neue E-Mail** kann das Ticket bereits existieren, obwohl der Versand noch nicht begonnen hat. Prüfen Sie zuerst die Ticketnummer oder suchen Sie nach Betreff und Erstellungszeit. Legen Sie bei unklarem Ergebnis kein zweites Ticket an. Ein fehlender Protokolleintrag allein klärt den Vorgang nicht.
+
 ## Antwortaktion fehlt oder Zugriff verweigert
 
 1. Plugin-Aktivierung und Kompatibilität mit GLPI 12.0.x / PHP ab 8.3 und die PHP-Anforderungen von GLPI prüfen.

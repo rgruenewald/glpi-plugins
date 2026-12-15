@@ -264,6 +264,91 @@ test('Enter in the ticket file filter never submits a send-ready email', async (
   expect(await mailIDs(request)).toEqual(before);
 });
 
+test('correcting a rejected reply preserves uploads and disabled dialog controls', async ({ page, request }) => {
+  const { ticket } = fixture('history');
+  const subject = 'E2E-correct-' + Date.now();
+  const settings = ['show_answer_templates', 'show_solution_templates', 'show_followup_source'];
+  const where = name => "WHERE context='plugin:ticketmailer' AND name='" + name + "'";
+  const previous = settings.map(name => sql('SELECT value FROM glpi_configs ' + where(name)));
+  try {
+    for (const name of settings) sql("INSERT INTO glpi_configs (context,name,value) VALUES ('plugin:ticketmailer','" + name + "','0') ON DUPLICATE KEY UPDATE value='0'");
+    await login(page);
+    await page.goto('/front/ticket.form.php?id=' + ticket);
+    await page.locator('.ticketmailer-action-reply').click();
+    const form = page.locator('form.ticketmailer-compose:visible');
+    await expect(form).toBeVisible();
+    const disabled = form.locator('[name=itilfollowuptemplates_id], [name=solutiontemplates_id], [name=requesttypes_id]');
+    await expect(disabled).toHaveCount(0);
+    await form.locator('input.ticketmailer-file').setInputFiles({ name: 'retain.txt', mimeType: 'text/plain', buffer: Buffer.from('keep') });
+    await expect(form.locator('input[name$="[stored]"]')).toHaveCount(1);
+    // Force server validation independently of the client-side recipient checks.
+    await form.evaluate((node, subject) => {
+      node.elements.subject.value = subject;
+      node.elements.body_html.value = '<p>Keep this message</p>';
+      node.elements.recipients_to.value = 'broken-address';
+      HTMLFormElement.prototype.submit.call(node);
+    }, subject);
+    await expect(page).toHaveURL(/send[.]php/);
+    await expect(form.locator('[name=subject]')).toHaveValue(subject);
+    await expect(form.getByRole('combobox', { name: 'To', exact: true })).toHaveValue('broken-address');
+    await expect(disabled).toHaveCount(0);
+    expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=' + ticket)).toBe('0');
+    await form.locator('.ticketmailer-recipient-clear:visible').first().click();
+    await form.getByRole('combobox', { name: 'To', exact: true }).fill('correct@example.test');
+    await form.getByRole('button', { name: 'Send email', exact: true }).click();
+    await expect(page).toHaveURL(/ticket[.]form[.]php/);
+    const mail = await captured(request, subject);
+    expect(mail.HTML).toContain('Keep this message');
+    expect(mail.Attachments.map(a => a.FileName)).toEqual(['retain.txt']);
+  } finally {
+    settings.forEach((name, i) => sql(previous[i] === '' ? 'DELETE FROM glpi_configs ' + where(name)
+      : 'UPDATE glpi_configs SET value=' + Number(previous[i]) + ' ' + where(name)));
+  }
+});
+
+test('quoted history keeps the message but not previous BCC or delivery metadata', async ({ page, request }) => {
+  const { ticket } = fixture('history');
+  await login(page);
+  const subject = 'E2E-quote-' + Date.now();
+  await composeMail(page, ticket, subject);
+  await page.getByRole('button', { name: 'Send email', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp('ticket[.]form[.]php[?]id=' + ticket));
+  const first = await captured(request, subject);
+  expect(first.Bcc[0].Address).toBe('blind@example.test');
+  const internal = sql('SELECT content FROM glpi_itilfollowups WHERE id=(SELECT followups_id FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=' + ticket + ')');
+  expect(internal).toContain('blind@example.test');
+  const previewHistory = async () => {
+    const response = await post(page, '/plugins/ticketmailer/ajax/forward_preview.php', { tickets_id: String(ticket) });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  const preview = await previewHistory();
+  expect(preview.body_html).toContain('Ticketmailer browser E2E content');
+  expect(preview.body_html).not.toContain('blind@example.test');
+  expect(preview.body_text).not.toContain('blind@example.test');
+
+  await page.locator('.ticketmailer-action-reply').click();
+  const form = page.locator('form.ticketmailer-compose:visible');
+  await form.getByRole('combobox', { name: 'To', exact: true }).fill('supplier@example.test');
+  await form.locator('[name=subject]').fill(subject + '-next');
+  await form.frameLocator('iframe[id^=ticketmailer-body-html]').locator('body').fill('Question for supplier');
+  await form.locator('[name=include_history]').check();
+  await form.getByRole('button', { name: 'Send email', exact: true }).click();
+  await expect.poll(() => sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=' + ticket)).toBe('2');
+  const second = await captured(request, subject + '-next');
+  expect(second.To.map(address => address.Address)).toContain('supplier@example.test');
+  for (const body of [second.HTML, second.Text]) {
+    expect(body).toContain('Ticketmailer browser E2E content');
+    expect(body).toContain('E2E_PUBLIC_CONTEXT');
+    expect(body).not.toContain('blind@example.test');
+    expect(body).not.toContain('copy@example.test');
+    expect(body).not.toContain('E2E_PRIVATE_CONTEXT');
+  }
+  // Simulate an edited followup whose GLPI editor stripped the formatting markers.
+  sql("UPDATE glpi_itilfollowups SET content='BCC: stripped@example.test' WHERE id=(SELECT MIN(followups_id) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id=" + ticket + ')');
+  expect((await previewHistory()).body_html).not.toContain('stripped@example.test');
+});
+
 test('public history and selected attachment forward without private or unselected data', async ({ page, request }) => {
   const f = fixture('history');
   const subject = 'E2E-history-' + Date.now();

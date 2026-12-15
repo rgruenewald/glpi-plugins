@@ -57,7 +57,7 @@ This contract supersedes conflicting parts of `docs/archive/contracts/ticket-mai
 | UX/i18n | Add English/German labels and errors; update UI and secure detail view. |
 | Tests | Extend PHPUnit and contract verifier; retain manual GLPI/Mailpit checks. |
 
-Expected implementation files: `setup.php`, `hook.php`, `sql/install.sql`, `sql/uninstall.sql`, `sql/update-1.1.0.sql`, `inc/replypolicy.class.php`, `inc/recipients.class.php`, `inc/mailboxguard.class.php`, `inc/audit.class.php`, `inc/timeline.class.php`, `inc/mailer.class.php`, ticket integration class(es), `front/compose.php`, `front/send.php`, `front/download.php`, `front/log_entry.php`, recipient/upload AJAX endpoints, compose/detail templates, `js/composer.js`, locale catalogs, README, and tests. Exact GLPI action registration may be proven during implementation; without proof, the native reply control remains available.
+Expected implementation files: `setup.php`, `hook.php`, `sql/install.sql`, `sql/uninstall.sql`, `sql/update-1.1.0.sql`, `inc/replypolicy.class.php`, `inc/recipients.class.php`, `inc/mailboxguard.class.php`, `inc/audit.class.php`, `inc/timeline.class.php`, `inc/mailer.class.php`, ticket integration class(es), `front/compose.php`, `front/send.php`, `front/download.php`, `front/log_entry.php`, recipient/upload AJAX endpoints, compose/detail templates, `public/js/composer.js`, `public/js/compose-recipients.js`, locale catalogs, README, and tests. Exact GLPI action registration may be proven during implementation; without proof, the native reply control remains available.
 
 ## Data contract
 
@@ -94,7 +94,7 @@ Stored attachment descriptors use a generated server-side ID plus filename, trus
 
 ### A1 — Entry and effective reply policy
 
-A ticket user who may update/follow up sees **E-Mail antworten** when the effective policy permits it. The effective policy honors exact entity/profile, entity default, then global default precedence. GLPI 11.0.8 proves native Answer suppression through the supported `timeline_answer_actions` descriptor replacement; the disabled-by-default global option uses it and never DOM/CSS manipulation.
+A ticket user who may update/follow up sees **E-Mail antworten** when the effective policy permits it. The effective policy honors exact entity/profile, entity default, then global default precedence. On GLPI 12, suppress native Answer only through the supported `timeline_answer_actions` descriptor replacement; the disabled-by-default global option uses it and never DOM/CSS manipulation.
 
 ### A2 — Actor recipient defaults
 
@@ -102,7 +102,9 @@ Opening E-Mail antworten defaults all requester addresses to To and all observer
 
 ### A3 — Compose experience
 
-The form exposes To, CC, BCC, Subject, rich HTML Body, normal attachments, and inline images. Normal Email shows a non-editable `[GLPI #<ticket-id>]` routing marker beside editable subject text; the server assembles the final subject. An unchecked explicit new-conversation option omits the marker and warns replies may create a new ticket; this intent is audited. It uses the GLPI-bundled rich-text editor; no editor dependency is added. Subject and non-empty body are required. It offers an unchecked **Attach public ticket history** option instead of a separate forwarding action. The sender may individually select attachments from the ticket and public follow-ups independently of that option; private follow-ups and their documents are never offered or sent. Each offered attachment can be opened in a separate tab through a ticket-read-authorized endpoint. Enabling the option appends the public ticket history to the message body only.
+The form exposes To, CC, BCC, Subject, rich HTML Body, normal attachments, and inline images. Normal Email shows a non-editable `[GLPI #<ticket-id>]` routing marker beside editable subject text; the server assembles the final subject. An unchecked explicit new-conversation option omits the marker and warns replies may create a new ticket; this intent is audited. It uses the GLPI-bundled rich-text editor; no editor dependency is added. Subject and non-empty body are required. It offers an unchecked **Attach public ticket history** option instead of a separate forwarding action. The sender may individually select attachments from the ticket and public follow-ups independently of that option; private follow-ups and their documents are never offered or sent. Each offered attachment can be opened in a separate tab through a ticket-read-authorized endpoint. Enabling the option appends the public ticket history to the message body only. Preview and delivery quote the message body of public Ticketmailer entries, not the generated delivery headers (including BCC) or download links. Apply this to nested Ticketmailer quotes too. Omit an audit-linked entry if the public message cannot be isolated. Never recover content from the audit for quoting. This does not redact addresses written in message text or change A10.
+
+After a validation error, retain raw recipient input, message, valid uploads and the action token. Use the same configured controls and current permission checks as on first open.
 
 ### A4 — Strict raw recipient parsing
 

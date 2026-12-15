@@ -554,7 +554,6 @@ final class AcceptanceTest extends TestCase
         $reply = (string) file_get_contents(self::REPO_ROOT . '/templates/compose.html.twig');
         $action = (string) file_get_contents(self::REPO_ROOT . '/inc/timelineaction.class.php');
         $send = (string) file_get_contents(self::REPO_ROOT . '/front/send.php') . (string) file_get_contents(self::REPO_ROOT . '/inc/sendservice.class.php');
-        $js = (string) file_get_contents(self::REPO_ROOT . '/public/js/composer.js');
         $this->assertStringContainsString('glpi_plugin_ticketmailer_configs', $config);
         $this->assertStringContainsString('notificationtemplates_id', $config);
         $this->assertStringContainsString("\$rendered['subject']", $config);
@@ -563,10 +562,11 @@ final class AcceptanceTest extends TestCase
         $this->assertStringContainsString('data-recipient-control', $reply);
         $this->assertStringContainsString('data-attachment-drop', $reply);
         $this->assertStringContainsString('addicon', $action);
-        $this->assertStringContainsString('requesttypes_id', $send);
-        $this->assertStringContainsString('is_itilfollowup', $send);
+        $input = (string) file_get_contents(self::REPO_ROOT . '/inc/composer.class.php');
+        $this->assertStringContainsString('requesttypes_id', $input);
+        $this->assertStringContainsString('is_itilfollowup', $input);
         $this->assertStringContainsString('Ticket::WAITING', $send);
-        $this->assertStringContainsString('initRecipientControl', $js);
+        $this->assertStringContainsString('initRecipientControl', (string) file_get_contents(self::REPO_ROOT . '/public/js/compose-recipients.js'));
         $this->assertStringContainsString('dataTransfer.files', (string) file_get_contents(self::REPO_ROOT . '/public/js/compose-attachments.js'));
         $this->assertStringNotContainsString('ticketmailer-signature-sep', $action);
         $this->assertStringContainsString('Notification::getMailingSignature', $action);
@@ -574,7 +574,7 @@ final class AcceptanceTest extends TestCase
         $this->assertStringNotContainsString('data-ticketmailer-auto-open', $action);
         $this->assertStringNotContainsString('data-user-autocomplete-show-email', $reply);
         $this->assertStringNotContainsString("\$settings['subject_prefix']", $config);
-        $this->assertStringContainsString("preg_match('/[\\x00\\r\\n]/'", $send);
+        $this->assertStringContainsString("preg_match('/[\\x00\\r\\n]/'", $input);
         $entrypoint = (string) file_get_contents(self::REPO_ROOT . '/docker/glpi/docker-entrypoint.sh');
         $this->assertStringContainsString("precedence ::ffff:0:0/96  100", $entrypoint);
     }
@@ -701,7 +701,7 @@ final class AcceptanceTest extends TestCase
         $this->assertStringContainsString('The internal note was added, but the ticket status could not be changed.', $hooks);
 
         $modeValidation = strpos($send, "\$_POST['delivery_mode']");
-        $recipientParsing = strpos($send, 'PluginTicketmailerRecipients::parseRaw');
+        $recipientParsing = strpos($send, 'PluginTicketmailerComposer::readMessage');
         $audit = strpos($send, 'PluginTicketmailerAudit::createIntent');
         $this->assertNotFalse($modeValidation);
         $this->assertNotFalse($recipientParsing);

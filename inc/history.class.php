@@ -234,10 +234,64 @@ class PluginTicketmailerHistory
         }
     }
 
+    /** Quote only the public message, including inside previously quoted legacy mail. */
+    public static function quoteContent(string $html, bool $outbound = false): string
+    {
+        if (stripos($html, 'ticketmailer-followup') === false && stripos($html, 'ticketemailclient-followup') === false) {
+            return $outbound ? '' : $html;
+        }
+        $document = new DOMDocument();
+        if (!$document->loadHTML('<meta charset="utf-8"><body>' . $html . '</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+            return '';
+        }
+        // Work from the innermost message out. Never fall back to a damaged envelope.
+        $xpath = new DOMXPath($document);
+        $marker = "contains(concat(' ', normalize-space(@class), ' '), ' ticketmailer-followup ')"
+            . " or contains(concat(' ', normalize-space(@class), ' '), ' ticketemailclient-followup ')";
+        $envelopes = $xpath->query("//div[$marker]");
+        $root = null;
+        if ($outbound) {
+            $roots = $xpath->query("/html/body/div[$marker]");
+            if ($roots->length !== 1) {
+                return '';
+            }
+            $root = $roots->item(0);
+        }
+        foreach (array_reverse(iterator_to_array($envelopes)) as $envelope) {
+            $body = $xpath->query("./div[@class='ticketmailer-followup-body' or @class='ticketemailclient-followup-body']", $envelope)->item(0);
+            if ($body) {
+                $body->removeAttribute('class');
+                if ($envelope === $root) {
+                    return $document->saveHTML($body);
+                }
+                $envelope->parentNode->replaceChild($body, $envelope);
+            } else {
+                $envelope->parentNode->removeChild($envelope);
+            }
+        }
+        if ($outbound) {
+            return '';
+        }
+        $result = '';
+        foreach ($xpath->query('/html/body/node()') as $child) {
+            $result .= $document->saveHTML($child);
+        }
+        return $result;
+    }
+
     public static function render(Ticket $ticket): string
     {
         global $DB;
 
+        // Identify edited outbound entries without retrieving audit bodies or private followups.
+        $outbound = [];
+        foreach ($DB->request([
+            'SELECT' => ['followups_id'],
+            'FROM' => 'glpi_plugin_ticketmailer_logs',
+            'WHERE' => ['tickets_id' => (int) $ticket->getField('id'), 'followups_id' => ['>', 0]],
+        ]) as $log) {
+            $outbound[(int) $log['followups_id']] = true;
+        }
         $authors = [];
         $author = static function (int $id) use (&$authors): string {
             return $authors[$id] ??= self::userDisplayName($id);
@@ -248,7 +302,7 @@ class PluginTicketmailerHistory
             'content' => (string) $ticket->getField('content'),
         ]];
         foreach ($DB->request([
-            'SELECT' => ['date', 'users_id', 'content'],
+            'SELECT' => ['id', 'date', 'users_id', 'content'],
             'FROM' => 'glpi_itilfollowups',
             'WHERE' => [
                 'items_id' => (int) $ticket->getField('id'),
@@ -261,6 +315,7 @@ class PluginTicketmailerHistory
                 'date' => (string) $followup['date'],
                 'author' => $author((int) $followup['users_id']),
                 'content' => (string) $followup['content'],
+                'outbound' => isset($outbound[(int) $followup['id']]),
             ];
         }
 
@@ -270,6 +325,10 @@ class PluginTicketmailerHistory
             (string) $ticket->getField('name'),
         ), ENT_QUOTES, 'UTF-8') . '</p>';
         foreach ($entries as $entry) {
+            $quote = self::quoteContent($entry['content'], $entry['outbound'] ?? false);
+            if ($quote === '') {
+                continue;
+            }
             $html .= sprintf(
                 '<p><small>%s</small></p><blockquote>%s</blockquote>',
                 htmlspecialchars(sprintf(
@@ -277,7 +336,7 @@ class PluginTicketmailerHistory
                     $entry['date'],
                     $entry['author'],
                 ), ENT_QUOTES, 'UTF-8'),
-                $entry['content'],
+                $quote,
             );
         }
         return $html;

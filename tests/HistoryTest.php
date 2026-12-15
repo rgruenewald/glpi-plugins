@@ -9,6 +9,23 @@ require_once __DIR__ . '/../inc/history.class.php';
 final class HistoryTest extends TestCase
 {
     #[Test]
+    public function quotes_nested_legacy_messages_without_translated_headers_or_download_links(): void
+    {
+        $legacy = '<div class="ticketemailclient-followup"><dl><dd>hidden@example.test</dd></dl>'
+            . '<div class="ticketemailclient-followup-body"><p>Grüße</p></div><a href="internal">file</a></div>';
+        $outer = '<div class="ticketmailer-followup"><dl><dd>blind@example.test</dd></dl>'
+            . '<div class="ticketmailer-followup-body">Reply<blockquote>' . $legacy . '</blockquote></div></div>';
+        $quote = PluginTicketmailerHistory::quoteContent($outer . '<p>outside@example.test</p>', true);
+        self::assertSame('', PluginTicketmailerHistory::quoteContent('<p>BCC: lost-marker@example.test</p>', true));
+        self::assertStringContainsString('Grüße', $quote);
+        self::assertStringContainsString('Reply', $quote);
+        self::assertStringNotContainsString('@example.test', $quote);
+        self::assertStringNotContainsString('internal', $quote);
+        self::assertSame('', PluginTicketmailerHistory::quoteContent('<div class="ticketmailer-followup">metadata</div>'));
+        self::assertSame('<p>Ordinary public message</p>', PluginTicketmailerHistory::quoteContent('<p>Ordinary public message</p>'));
+    }
+
+    #[Test]
     public function appends_public_history_after_the_authored_message(): void
     {
         $body = PluginTicketmailerHistory::appendToMessage(

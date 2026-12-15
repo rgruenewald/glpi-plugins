@@ -1,6 +1,6 @@
 ---
 name: ticketmailer-compose-send
-description: ticketmailer compose/send pipeline, recipients, audit intent, SMTP once, timeline followup, mailbox guard, ACL, forward.
+description: ticketmailer compose/send pipeline, recipients, audit intent, SMTP once, timeline followup, mailbox guard, ACL, public history.
 ---
 
 # Skill: ticketmailer-compose-send
@@ -9,7 +9,7 @@ description: ticketmailer compose/send pipeline, recipients, audit intent, SMTP 
 
 - Compose UI, send POST, recipient validation, uploads, downloads
 - Audit log shape, timeline followup, mailbox collision, reply policy UX
-- Forward ticket action
+- Public ticket history and selected documents
 - Anything touching ACs A1–A9-ish in the v2 contract
 
 Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
@@ -20,7 +20,10 @@ Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
 |---|---|
 | `front/compose.php` | compose form |
 | `front/send.php` | POST send |
-| `front/forward.php` | forward form |
+| `front/new.php` | proactive email |
+| `inc/composeform.class.php` | common initial and error form |
+| `inc/composer.class.php` | message validation, uploads and delivery payload |
+| `ajax/forward_preview.php` | public history preview, not a send action |
 | `front/download.php` | attachment stream (ticket view ACL) |
 | `front/log.php` / `log_entry.php` | audit list / detail |
 | `ajax/validate_recipients.php` | live validation + mailbox warn |
@@ -38,7 +41,7 @@ Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
 - Split on supported delimiters; **reject** every malformed non-empty token (no silent drop)
 - Normalize valid addresses; redisplay fields on error
 - ≥1 valid address in To ∪ CC ∪ BCC required
-- **BCC-only allowed** (envelope recipient)
+- **BCC-only allowed for replies** (envelope recipient); proactive email requires To
 - SMTP: BCC not placed on visible To/CC headers
 
 ## Mailbox guard
@@ -83,12 +86,11 @@ Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
 - Modes: `available` | `promoted` | `hide_native`
 - Effective: if `hide_native` and no proven GLPI hide extension point → treat as `promoted` (never DOM/CSS hide)
 
-## Forward (secondary)
+## Public history (opt-in)
 
-- Action builds full ticket history (description + followups chronological, quoted headers)
-- Subject pattern: `Fwd: [#<id>] <title>`
-- Empty recipient defaults; still goes through send/audit rules as implemented
-- No “last message only” mode in current product
+- Preview and send share History::render. Quote public messages, not the generated delivery headers, BCC or download links. Never substitute an audit body for a changed public followup.
+- Attachments are selected separately. Never include private notes or their files.
+- Preserve the reply token, raw fields, authorized uploads and current configuration after validation errors.
 
 ## UI / i18n
 

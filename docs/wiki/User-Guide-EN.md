@@ -71,6 +71,8 @@ Open **Ticket files**. With more than five files you can filter the list. The co
 
 Use **Preview public history** to review what recipients would see. Only **Include public history as text** adds it to the message. This option is off by default. Select files separately.
 
+For earlier Ticketmailer emails, the quote includes the message text, not the generated recipient list (including BCC) or download links. If a linked entry no longer has a recognizable message body, the quote omits that entry. Addresses written in the message remain visible.
+
 Private followups and their documents are excluded. Review the public history too: public ticket content may still contain information you do not want to share with these recipients.
 
 ## 3. Internal notes and switching modes
@@ -88,6 +90,8 @@ Switching between Email and Internal note keeps each form's entered text and att
 *The real UI clip shows the recipient fields disappearing in note mode and the email text returning after switching back. It is trimmed at the start and end, plays at original speed, and does not show a send.*
 
 ## 4. Choose ticket status
+
+With unified replies enabled, choose a status under **Answer**. With no recipients you can explicitly save a public entry without sending email. For confidential information choose **Internal note**.
 
 Review **Status afterwards** before sending the email or adding the note:
 
