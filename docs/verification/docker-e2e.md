@@ -53,7 +53,11 @@ Only plugin runtime directories and entry files receive ACLs. Git metadata,
 ACLs on runtime directories cover new files. Rerun `scripts/dev prepare` after restrictive editor
 file replacements.
 
-All worktrees share Compose project `ticketmailer`. Starting another worktree
+Direct `scripts/dev` commands default to `ticketmailer`. Make defaults to `both`.
+Use the same selection for every command, including stop and restart. Without a
+project override, the shared projects are `ticketmailer` (Ticketmailer only),
+`glpi-superpowers` (Superpowers only) and `glpi-both` (both plugins).
+Starting another worktree for the same project
 switches the source mount while preserving the database and encryption key. Run
 tests serially. Use this recipe's Compose file: older worktrees may restore older
 stack settings. The PHPUnit service is opt-in rather than a permanently running
@@ -128,20 +132,20 @@ with traces in `glpi-<version>/artifacts/`; see [toolchain policy](toolchain.md)
 
 ## Persistence and reset
 
-`stop` and `docker --context rootless compose down` preserve volumes. Restart
-with `scripts/dev up`. Keep database and GLPI config volume together: config
-contains the encryption key. Never delete either independently.
+`make stop PLUGIN=both` preserves volumes. Restart with `make dev PLUGIN=both`.
+For one plugin use `PLUGIN=ticketmailer` or `PLUGIN=superpowers` consistently.
+Keep the database and GLPI config volumes together: config contains the encryption key.
 
-Only when intentionally discarding **all** synthetic tickets, audits, uploads,
-configuration and database contents:
+To deliberately discard **all** data in a standard local stack, stop it first.
+Check the project, containers and volumes before running the matching command.
+Never run a bare `compose down --volumes`: it can select the wrong database.
+Do not use these examples for a bootstrap worktree or a custom project name.
 
-```bash
-docker --context rootless compose down --volumes
-scripts/dev up
-```
-
-This affects only the local Compose project on the rootless daemon. Never use a
-global Docker prune to reset this environment.
+| Selection | Inspect | Destructive reset | Restart |
+| --- | --- | --- | --- |
+| Both | `make status PLUGIN=both` | `docker --context rootless compose -p glpi-both -f docker-compose.yml -f docker/compose.superpowers.yml down --volumes` | `make dev PLUGIN=both` |
+| Ticketmailer | `make status PLUGIN=ticketmailer` | `docker --context rootless compose -p ticketmailer -f docker-compose.yml down --volumes` | `make dev PLUGIN=ticketmailer` |
+| Superpowers | `make status PLUGIN=superpowers` | `docker --context rootless compose -p glpi-superpowers -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.superpowers.yml down --volumes` | `make dev PLUGIN=superpowers` |
 
 ## Interactive development
 

@@ -1,5 +1,5 @@
-title: GLPI Ticket Email Client
-baseurl: /glpi-ticket-email-client
+title: GLPI Plugins
+baseurl: /glpi-plugins
 markdown: kramdown
 kramdown:
   input: GFM
@@ -9,22 +9,8 @@ defaults:
     values:
       layout: handbook
 exclude:
-  - INSTALLATION-DE.md
-  - INSTALLATION.md
+  - handbook
   - RELEASE-MEDIA.md
   - RELEASING.md
-  - performance-frequent-actions.md
   - repository-layout.md
-  - ui-compose-preload.md
-  - ui-first-open-profile.md
-  - ui-rendering-performance.md
-  - ui-rendering-plan.md
-  - adr
-  - archive
-  - images
-  - media
-  - mockups
-  - performance
-  - pr
-  - specifications
   - verification

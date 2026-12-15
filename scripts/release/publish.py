@@ -22,7 +22,7 @@ release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
 
-def extract_notes(version: str, changelog_path: Path = ROOT / "CHANGELOG.md") -> str:
+def extract_notes(version: str, changelog_path: Path = ROOT / release.PLUGIN / "CHANGELOG.md") -> str:
     """Extract release notes for version from CHANGELOG.md."""
     if not changelog_path.is_file():
         return f"Release {version}"
@@ -159,7 +159,7 @@ def plan_or_publish(
         if not asset.is_file():
             raise FileNotFoundError(f"Missing expected asset: {asset}")
 
-    notes = extract_notes(version, root / "CHANGELOG.md")
+    notes = extract_notes(version, root / release.PLUGIN / "CHANGELOG.md")
     checksums = (out / "SHA256SUMS").read_text()
 
     result = {

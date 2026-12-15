@@ -12,7 +12,7 @@ description: ticketmailer compose/send pipeline, recipients, audit intent, SMTP 
 - Public ticket history and selected documents
 - Anything touching ACs A1–A9-ish in the v2 contract
 
-Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
+Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
 
 ## Entry surfaces
 

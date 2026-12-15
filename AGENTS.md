@@ -1,21 +1,11 @@
-# AGENTS.md — ticketmailer
+# GLPI plugins
 
-Project operating rules for agents. Product facts live in `CONTEXT.md` and the v2 contract — do not restate them here.
+Read [CONTEXT.md](CONTEXT.md), the affected plugin’s AGENTS.md and CONTEXT.md, and the relevant skill in .agents/skills/ before changing behavior. Plugin-relative paths in product guidance start at plugins/<name>/. Run commands from the repository root.
 
-## Source of truth
-
-1. **Behavior / ACs:** `docs/specifications/glpi-ticket-email-client-v2/spec.md`
-2. **Kernel facts:** `CONTEXT.md`
-3. **Locked product decisions:** `docs/adr/0001-v2-locked-product-decisions.md`; compatibility: `docs/adr/0003-glpi-12-only.md` (GLPI 12.0.x only, PHP ≥ 8.3)
-4. **v1 contract** (`docs/archive/contracts/ticket-mailer/`): historical only; ignore when it conflicts with v2
-5. **Local `.agent/` state:** unversioned working material, not a source of project rules
-
-## Before changing behavior
-
-- Read the owning v2 acceptance criterion and the relevant skill under `.agents/skills/`.
-- Prefer existing `PluginTicketmailer*` classes and GLPI APIs over new abstractions.
-- Do not add: SMTP config UI, notification-engine delivery on the compose path, draft storage, IMAP, editor libraries, or DOM/CSS hiding of native reply.
-- UI strings: update `locales/ticketmailer.pot` + `en` + `de` together.
+- Keep Ticketmailer and Superpowers independently installable, versioned and packaged. Do not introduce a runtime dependency or apply Ticketmailer's direct-delivery restrictions to Superpowers queue events.
+- Keep runtime, translations, tests and product documentation under each plugin. Keep shared toolchains, scripts, dependency manifests, CI and release automation at the root.
+- For handbooks, edit the product sources or shared navigation, never the generated docs/wiki copy. Follow [the sync procedure](docs/repository-layout.md).
+- Local .agent/ state is not a source of project rules. Never commit secrets, _files/, vendor or local .agent/ state.
 
 ## Layout / git
 
@@ -30,23 +20,15 @@ Project operating rules for agents. Product facts live in `CONTEXT.md` and the v
 
 ## After changes
 
-- Run the verify skill: `.agents/skills/ticketmailer-verify/SKILL.md`
-- Structural gate: v2 `score.sh` must stay green for touched surfaces.
-- Do not commit secrets, `_files/`, vendor, or any local `.agent/` state.
+Run relevant plugin checks. For shared tooling changes, check both affected paths. Verify handbook changes with scripts/sync-wiki --dry-run. Do not publish without approval.
 
 ## Global vs project
 
 Global harness skills (TDD, review, guardrails, herdr, etc.) stay global. Project skills hold only plugin-specific guidance.
 
-## Class / file conventions
-
-- PHP classes: `PluginTicketmailer…` in `inc/*.class.php` (GLPI plugin naming).
-- Front controllers under `front/`; AJAX under `ajax/`; Twig under `templates/`.
-- SQL migrations: one file per version bump; keep `install.sql` equivalent to latest greenfield schema.
-
 ## Releases
 
-- Use ticketmailer-release for release PRs, versioning and package checks.
+- For Ticketmailer use ticketmailer-release for release PRs, versioning and package checks.
 - Use ticketmailer-marketplace for catalog preparation and submission.
 - Process and GitHub setup: docs/RELEASING.md. Never bypass failed gates.
 

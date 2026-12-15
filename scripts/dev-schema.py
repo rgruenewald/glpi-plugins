@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / 'plugins/ticketmailer'
 
 
 def fingerprint(root=ROOT):

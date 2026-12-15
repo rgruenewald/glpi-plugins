@@ -1,0 +1,20 @@
+{
+    "name": "ticketmailer/ticketmailer",
+    "type": "glpi-plugin",
+    "description": "GLPI 12 ticket-context email reply client. SMTP via GLPI config, durable audit, ITILFollowup timeline, To/CC/BCC, mailbox guard. i18n: en, de.",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "glpi",
+        "glpi-plugin",
+        "email",
+        "ticket"
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "GlpiPlugin\\Ticketmailer\\": "inc/"
+        }
+    }
+}

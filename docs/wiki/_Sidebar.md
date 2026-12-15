@@ -1,24 +1,29 @@
-## Ticketmailer
+[Home / Start](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
 
-[Home / Start](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Home)
+## Superpowers
+
+- [English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-EN)
+- [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-DE)
+
+## Ticketmailer
 
 ### English
 
-- [User guide](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/User-Guide-EN)
-- [Installation and upgrades](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Installation-EN)
-- [Administrator guide](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administrator-Guide-EN)
-- [Troubleshooting](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Troubleshooting-EN)
-- [Version notes](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Version-Notes-EN)
+- [User guide](https://github.com/rgruenewald/glpi-plugins/wiki/User-Guide-EN)
+- [Installation and upgrades](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN)
+- [Administrator guide](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN)
+- [Troubleshooting](https://github.com/rgruenewald/glpi-plugins/wiki/Troubleshooting-EN)
+- [Version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN)
 
 ### Deutsch
 
-- [Benutzerhandbuch](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Benutzerhandbuch-DE)
-- [Installation und Updates](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Installation-DE)
-- [Administratorhandbuch](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administratorhandbuch-DE)
-- [Fehlerbehebung](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Fehlerbehebung-DE)
-- [Versionshinweise](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Versionshinweise-DE)
+- [Benutzerhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Benutzerhandbuch-DE)
+- [Installation und Updates](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-DE)
+- [Administratorhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Administratorhandbuch-DE)
+- [Fehlerbehebung](https://github.com/rgruenewald/glpi-plugins/wiki/Fehlerbehebung-DE)
+- [Versionshinweise](https://github.com/rgruenewald/glpi-plugins/wiki/Versionshinweise-DE)
 
 ### Project / Projekt
 
-- [Releases](https://github.com/rgruenewald/glpi-ticket-email-client/releases)
-- [Issues](https://github.com/rgruenewald/glpi-ticket-email-client/issues)
+- [Releases](https://github.com/rgruenewald/glpi-plugins/releases)
+- [Issues](https://github.com/rgruenewald/glpi-plugins/issues)

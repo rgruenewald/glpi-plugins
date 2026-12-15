@@ -4,6 +4,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+export GLPI_PLUGINS=${1:-${GLPI_PLUGINS:-ticketmailer}}
+case "$GLPI_PLUGINS" in
+  ticketmailer) shared=ticketmailer ;;
+  superpowers|both) shared=glpi-$GLPI_PLUGINS ;;
+  *) echo 'Expected ticketmailer, superpowers or both' >&2; exit 2 ;;
+esac
 compose() { docker --context rootless compose -p "$PROJECT" "$@"; }
 
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -11,10 +17,10 @@ command -v python3 >/dev/null || { echo 'Python 3 is required for free-port sele
 command -v npm >/dev/null || { echo 'npm is required.' >&2; exit 1; }
 
 slug=$(basename "$ROOT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//')
-PROJECT=${TICKETMAILER_PROJECT:-ticketmailer-${slug:-dev}}
+PROJECT=${TICKETMAILER_PROJECT:-$shared-${slug:-dev}}
 # Compose project names may contain only a conservative subset of characters.
 PROJECT=$(printf '%s' "$PROJECT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]/-/g')
-PROJECT=${PROJECT:-ticketmailer-${slug:-dev}}
+PROJECT=${PROJECT:-$shared-${slug:-dev}}
 export PROJECT
 
 read -r HTTP_PORT MAIL_PORT <<EOF
@@ -44,9 +50,9 @@ seed="$state/test-database.sql"
 
 # Copy the current shared test database when it exists. This preserves the
 # familiar GLPI users, tickets and plugin state without sharing its volume.
-if [ ! -s "$seed" ] && docker --context rootless compose -p ticketmailer ps --status running -q db 2>/dev/null | grep -q .; then
-  echo "Exporting seed database from Compose project ticketmailer …"
-  docker --context rootless compose -p ticketmailer exec -T db sh -c 'exec mariadb-dump -uglpi -p"$MARIADB_PASSWORD" --single-transaction --routines --events glpi' > "$seed"
+if [ ! -s "$seed" ] && docker --context rootless compose -p "$shared" ps --status running -q db 2>/dev/null | grep . >/dev/null; then
+  echo "Exporting seed database from Compose project $shared …"
+  docker --context rootless compose -p "$shared" exec -T db sh -c 'exec mariadb-dump -uglpi -p"$MARIADB_PASSWORD" --single-transaction --routines --events glpi' > "$seed"
 fi
 
 compose up -d --wait --wait-timeout 240 db
@@ -55,9 +61,11 @@ if [ -s "$seed" ] && [ ! -e "$state/seed-imported" ]; then
   compose exec -T db sh -c 'exec mariadb -uglpi -p"$MARIADB_PASSWORD" glpi' < "$seed"
   : > "$state/seed-imported"
 fi
-compose up -d --build --wait --wait-timeout 240 glpi mailpit
-compose exec -T --user www-data glpi php bin/console glpi:plugin:install ticketmailer --username=glpi --no-interaction --force
-compose exec -T --user www-data glpi php bin/console glpi:plugin:activate ticketmailer --no-interaction
+COMPOSE_PROJECT_NAME="$PROJECT" ./scripts/dev up
+if [[ $GLPI_PLUGINS != superpowers ]]; then
+  compose exec -T --user www-data glpi php bin/console glpi:plugin:install ticketmailer --username=glpi --no-interaction --force
+  compose exec -T --user www-data glpi php bin/console glpi:plugin:activate ticketmailer --no-interaction
+fi
 
 # A fresh fallback still gets useful records from the repository's E2E fixture.
 if [ ! -s "$seed" ] && [ ! -e "$state/seed-imported" ]; then

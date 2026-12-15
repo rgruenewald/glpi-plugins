@@ -13,7 +13,7 @@ esac
 prefix="glpi-${RELEASE_GLPI_VERSION:-12.0.3}"
 if [ "$shards" -gt 1 ]; then prefix="$prefix-shard-$shard"; fi
 timed "$prefix-package-verify" python3 scripts/release/release.py verify --out "$asset_dir"
-version=$(tr -d '\n' < VERSION)
+version=$(tr -d '\n' < plugins/ticketmailer/VERSION)
 context=${RELEASE_DOCKER_CONTEXT:-${TICKETMAILER_DOCKER_CONTEXT:-}}
 if [ -z "$context" ]; then
   if docker context inspect rootless >/dev/null 2>&1; then
@@ -89,5 +89,5 @@ if [ "$shards" -gt 1 ]; then e2e_args+=(--fully-parallel --workers=1 --shard="$s
 if [ "${RELEASE_E2E_ALL:-0}" = 1 ]; then
   timed "$prefix-e2e" npx playwright test "${e2e_args[@]}"
 else
-  timed "$prefix-e2e" npx playwright test tests/e2e/compose.spec.js tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
+  timed "$prefix-e2e" npx playwright test plugins/ticketmailer/tests/e2e/compose.spec.js plugins/ticketmailer/tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
 fi

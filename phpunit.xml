@@ -2,7 +2,7 @@
 <!--
   phpunit.xml — PHPUnit 11 config for the ticketmailer plugin.
   Mirrors the acceptance criteria from
-  docs/specifications/glpi-ticket-email-client-v2/spec.md and the structural
+  plugins/ticketmailer/docs/specifications/glpi-ticket-email-client-v2/spec.md and the structural
   checks encoded in score.sh. The two test layers are
   intentionally redundant: score.sh is the canonical single
   binary verifier; PHPUnit is the regression suite for when
@@ -10,21 +10,21 @@
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="tests/bootstrap.php"
+         bootstrap="plugins/ticketmailer/tests/bootstrap.php"
          colors="true"
          cacheDirectory=".phpunit.cache"
          failOnWarning="true"
          failOnNotice="true">
     <testsuites>
         <testsuite name="ticketmailer">
-            <directory>tests</directory>
+            <directory>plugins/ticketmailer/tests</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
-            <directory>inc</directory>
-            <directory>front</directory>
-            <directory>ajax</directory>
+            <directory>plugins/ticketmailer/inc</directory>
+            <directory>plugins/ticketmailer/front</directory>
+            <directory>plugins/ticketmailer/ajax</directory>
         </include>
     </source>
 </phpunit>

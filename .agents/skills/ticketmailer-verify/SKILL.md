@@ -11,7 +11,7 @@ After any non-trivial code, SQL, template, locale, or contract-surface change. B
 
 ## 1. Structural verifier (canonical)
 
-From plugin root (this worktree):
+From the repository root (not plugins/ticketmailer/):
 
 ```bash
 ROOT=. bash scripts/verify/score.sh
@@ -20,7 +20,7 @@ ROOT=. bash scripts/verify/score.sh
 Expect `PASS: N, FAIL: 0` and exit 0.
 
 - Covers required files, key patterns, and forbidden notification-delivery greps.
-- **v1** `docs/archive/contracts/ticket-mailer/score.sh` is **legacy** — do not treat as gate when it conflicts with v2.
+- **v1** `plugins/ticketmailer/docs/archive/contracts/ticket-mailer/score.sh` is **legacy** — do not treat as gate when it conflicts with v2.
 
 ## 2. PHPUnit
 
@@ -29,9 +29,9 @@ composer install   # if vendor/ missing
 vendor/bin/phpunit
 ```
 
-- Config: `phpunit.xml`, suite under `tests/`
-- Bootstrap: `tests/bootstrap.php`
-- Acceptance coverage lives mainly in `tests/AcceptanceTest.php`
+- Config: `phpunit.xml`, suite under `plugins/ticketmailer/tests/`
+- Bootstrap: `plugins/ticketmailer/tests/bootstrap.php`
+- Acceptance coverage lives mainly in `plugins/ticketmailer/tests/AcceptanceTest.php`
 
 If PHP/GLPI stubs are incomplete in a bare checkout, still keep score.sh green; note PHPUnit blockers honestly.
 
@@ -91,11 +91,16 @@ npm run test:ui
 npm run test:performance
 ~~~
 
-See docs/performance/regression-tests.md for fixed JS/CSS references, timing tolerances,
+See plugins/ticketmailer/docs/performance/regression-tests.md for fixed JS/CSS references, timing tolerances,
 negative-case evidence and scope limits. Local CI runs these via `scripts/ci package` (or `make package-check` / `make ci`).
 `./scripts/install-hooks` enables the fail-closed pre-push gate;
 `./scripts/check-local` runs these plus offline checks and disposable full E2E.
 Do not automatically refresh references or increase budgets after a failure.
+
+## Handbooks
+
+Edit plugin wiki sources, not docs/wiki/. Run scripts/sync-wiki --refresh-pages
+then scripts/sync-wiki --dry-run. See ../../../docs/repository-layout.md.
 
 ## Release surfaces
 

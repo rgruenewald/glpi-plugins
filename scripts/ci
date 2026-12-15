@@ -69,7 +69,7 @@ run_php_lint() {
   local ver="$1"
   echo "--- PHP $ver Syntax Lint ---"
   docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app "ticketmailer/test-php:$ver" sh -c \
-    "find inc front ajax tests -name '*.php' -print0 | xargs -0 -n1 php -l && php -l setup.php && php -l hook.php"
+    "find plugins -name '*.php' -print0 | xargs -0 -n1 php -l"
 }
 
 run_php_unit() {
@@ -107,13 +107,20 @@ gate_php_matrix() {
     timed "php-$ver-build" build_php_test "$ver"
     timed "php-$ver-lint" run_php_lint "$ver"
     timed "php-$ver-unit" run_php_unit "$ver"
+    for test in board notifications notifications-migration; do
+      timed "php-$ver-$test" docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app \
+        "ticketmailer/test-php:$ver" php "plugins/superpowers/tests/$test.php"
+    done
   done
 }
 
 gate_package_and_contracts() {
   echo "=== Gate: Package, Contracts, UI & Performance ==="
-  timed wiki-links python3 scripts/verify/wiki_links.py
-  timed release-contracts python3 -m unittest discover -s tests/release -v
+  timed wiki-links bash scripts/sync-wiki --dry-run
+  timed superpowers-ui node --test plugins/superpowers/tests/*.test.mjs
+  timed superpowers-build python3 scripts/release/superpowers.py build --out "$TICKETMAILER_EVIDENCE_DIR/superpowers"
+  timed superpowers-verify python3 scripts/release/superpowers.py verify --out "$TICKETMAILER_EVIDENCE_DIR/superpowers"
+  timed release-contracts python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
   timed package-build python3 scripts/release/release.py build --out "$RELEASE_ASSET_DIR"
   timed package-verify python3 scripts/release/release.py verify --out "$RELEASE_ASSET_DIR"
   ROOT=. timed score bash scripts/verify/score.sh
@@ -140,6 +147,7 @@ gate_integration() {
   export RELEASE_DOCKER_CONTEXT="$context" RELEASE_E2E_ALL=1
   export GLPI_PRIMARY GLPI_PRIMARY_SHA256
   timed integration-matrix python3 scripts/release/integration-matrix.py
+  timed superpowers-integration bash plugins/superpowers/tests/integration.sh
 }
 
 preflight() {

@@ -1,0 +1,11 @@
+# Runtime only: never serve tests, development dependencies or the repository.
+services:
+  glpi:
+    volumes:
+      - ./plugins/superpowers/bin:/var/www/html/plugins/superpowers/bin:ro
+      - ./plugins/superpowers/front:/var/www/html/plugins/superpowers/front:ro
+      - ./plugins/superpowers/locales:/var/www/html/plugins/superpowers/locales:ro
+      - ./plugins/superpowers/public:/var/www/html/plugins/superpowers/public:ro
+      - ./plugins/superpowers/src:/var/www/html/plugins/superpowers/src:ro
+      - ./plugins/superpowers/setup.php:/var/www/html/plugins/superpowers/setup.php:ro
+      - ./plugins/superpowers/hook.php:/var/www/html/plugins/superpowers/hook.php:ro

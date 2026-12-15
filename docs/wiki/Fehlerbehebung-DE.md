@@ -1,6 +1,6 @@
 # Fehlerbehebung
 
-[Start](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Home) · [English](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Troubleshooting-EN) · [Administratorhandbuch](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administratorhandbuch-DE)
+[Start](https://github.com/rgruenewald/glpi-plugins/wiki/Home) · [English](https://github.com/rgruenewald/glpi-plugins/wiki/Troubleshooting-EN) · [Administratorhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Administratorhandbuch-DE)
 
 ## Zuerst den Versandstatus klären
 
@@ -67,8 +67,8 @@ Seit 2.6.2 werden neue Uploads nach dem Versand als auswählbare Ticketdokumente
 - Ohne gewählten Wechsel erhalten Version 2.6.1 und neuer den Status bei Antworten und Notizen. Älterer Code kann anders reagieren.
 - Eine Lösungsvorlage kopiert Text in die Zwischenablage. Fügen Sie ihn im Editor ein. Nur **Status danach → Gelöst** fordert den Statuswechsel an.
 - E-Mail-Folgeeinträge unterdrücken native Benachrichtigungen. Interne Notizen können weiterhin native Benachrichtigungen für private Folgeeinträge auslösen.
-- Vollständige BCC-Sichtbarkeit in Timeline und Audit ist beabsichtigt. Siehe [Datenschutz](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Administratorhandbuch-DE#datenschutz-aufbewahrung-und-deinstallation).
+- Vollständige BCC-Sichtbarkeit in Timeline und Audit ist beabsichtigt. Siehe [Datenschutz](https://github.com/rgruenewald/glpi-plugins/wiki/Administratorhandbuch-DE#datenschutz-aufbewahrung-und-deinstallation).
 
 ## Fehler melden
 
-Plugin-/GLPI-/PHP-Version, aktives Profil und Entitätskontext, Schritte mit synthetischen Daten, erwartetes und tatsächliches Ergebnis, Audit-ID/-Status und tatsächlichen SMTP-Versand angeben. Dafür [GitHub Issues](https://github.com/rgruenewald/glpi-ticket-email-client/issues) verwenden. Bei Sicherheitsproblemen stattdessen der [Sicherheitsrichtlinie](https://github.com/rgruenewald/glpi-ticket-email-client/blob/main/SECURITY.md) folgen und keine vertraulichen Details veröffentlichen.
+Plugin-/GLPI-/PHP-Version, aktives Profil und Entitätskontext, Schritte mit synthetischen Daten, erwartetes und tatsächliches Ergebnis, Audit-ID/-Status und tatsächlichen SMTP-Versand angeben. Dafür [GitHub Issues](https://github.com/rgruenewald/glpi-plugins/issues) verwenden. Bei Sicherheitsproblemen stattdessen der [Sicherheitsrichtlinie](https://github.com/rgruenewald/glpi-plugins/blob/main/SECURITY.md) folgen und keine vertraulichen Details veröffentlichen.

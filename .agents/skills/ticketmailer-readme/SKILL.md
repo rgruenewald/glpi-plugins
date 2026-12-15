@@ -15,7 +15,7 @@ Default to a read-only audit. Editing requires an explicit README or asset reque
 
 ## Sources of truth
 
-Before proposing changes, read:
+Resolve product paths below from `plugins/ticketmailer/`. Shared skills and tool commands live at the repository root. Read the monorepo overview separately. Before proposing changes, read:
 
 1. `README.md`
 2. `CONTEXT.md`

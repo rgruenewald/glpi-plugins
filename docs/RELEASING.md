@@ -2,22 +2,31 @@
 
 ## Two independent plugins
 
-The release process below is exclusively for Ticketmailer. Keep its root
-layout, release tags, catalog, package paths and version manifest independent.
-GLPI Superpowers lives in [plugins/superpowers](../plugins/superpowers/README.md).
-Use a Git checkout: root source exports omit the sibling plugin intentionally.
-Superpowers has its own VERSION and setup.php; never use the Ticketmailer
-publisher or its unprefixed version tags for Superpowers. No publication or
-Marketplace workflow for Superpowers is configured.
+Run commands from the repository root. Each plugin has its own VERSION,
+setup.php, Release Please package and entry in .release-please-manifest.json.
+Only change the version surfaces of the plugin being released.
+
+| Plugin | Source | Tag | Release assets |
+| --- | --- | --- | --- |
+| [Ticketmailer](../plugins/ticketmailer/README.md) | plugins/ticketmailer | vX.Y.Z (unchanged) | dist/ |
+| [Superpowers](../plugins/superpowers/README.md) | plugins/superpowers | superpowers-vX.Y.Z | .cache/superpowers/package/ |
+
+The Superpowers manifest entry is a development baseline, not evidence of a
+published release. Do not tag it retroactively, publish it with the Ticketmailer
+publisher or add it to the Ticketmailer catalog. There is no Superpowers
+publication or Marketplace workflow. The checks below build a standalone
+Superpowers archive without publishing. To validate a proposed tag, pass
+`--tag superpowers-vX.Y.Z` to superpowers.py check.
 
 From the repository root, with the regular Docker/Node/Playwright prerequisites
 and Compose 2.24.4+ (volume override):
 
+    python3 scripts/release/superpowers.py check
     python3 scripts/release/superpowers.py build
     python3 scripts/release/superpowers.py verify
-    node --test tests/superpowers/board.test.mjs
-    for test in board notifications notifications-migration; do php tests/superpowers/$test.php || exit 1; done
-    bash tests/superpowers/integration.sh
+    node --test plugins/superpowers/tests/board.test.mjs
+    for test in board notifications notifications-migration; do php plugins/superpowers/tests/$test.php || exit 1; done
+    bash plugins/superpowers/tests/integration.sh
 
 The standalone PHP tests need PHP 8.3+ and SQLite3. The archive and SHA256SUMS
 are in .cache/superpowers/package (or specify --out). The disposable stack uses
@@ -28,7 +37,7 @@ source directory to include the original plugin lifecycle, modified-rule rejecti
 and repeated migration/rollback test. Do not commit the legacy source.
 This does not replace Ticketmailer's release gates.
 
-## Contract
+## Ticketmailer release contract
 
 Short-lived branches and pull requests target main. Squash PRs using Conventional
 Commit titles: fix for patches, feat for minor versions, and a breaking-change
@@ -81,7 +90,7 @@ change as part of routine maintenance.
   full pipeline on the same candidate: the publisher already invokes it. The
   pre-push hook and the mandatory full publication check remain unchanged.
 - `scripts/check-local` is wired into `.githooks/pre-push` to prevent pushing unverified commits.
-- Prepare version bump in `VERSION`, `setup.php`, `CHANGELOG.md`, and `.release-please-manifest.json`.
+- Update `VERSION`, `setup.php` and `CHANGELOG.md` in `plugins/ticketmailer/` and its entry in `.release-please-manifest.json`.
 - Review practical changes, upgrade notes, migration behavior, and known limitations.
 - Build and verify release assets, including one full CI pass, with dry-run protection:
   `python3 scripts/release/publish.py --dry-run`
@@ -96,7 +105,8 @@ change as part of routine maintenance.
 
 Assets: ticketmailer-X.Y.Z.tar.gz, ticketmailer.xml, ticketmailer.spdx.json, SHA256SUMS. The archive has a
 single ticketmailer/ runtime tree, no vendor/dev/test/agent files, and includes
-license and security documentation. No runtime Composer packages are currently
+the shared license and security documentation. Repository tooling, including
+root composer.json, is not shipped. No runtime Composer packages are currently
 needed; adding one deliberately blocks packaging until its inclusion is designed.
 
 ## Release-PR review checklist
@@ -124,7 +134,7 @@ Optional media follows [Release media](RELEASE-MEDIA.md); it is not a release ga
 
 From the repository root, with Python 3.11+:
 
-    python3 -m unittest discover -s tests/release -v
+    python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
     python3 scripts/release/release.py check
     python3 scripts/release/release.py build
     python3 scripts/release/release.py verify
@@ -251,17 +261,21 @@ to have passed catalog moderation or a server-side schema validator.
 
 ### Stable catalog and history
 
-`dist/ticketmailer.xml` describes the individual release. Root `ticketmailer.xml`
-is the historical directory catalog. Once merged into main, its stable source is:
-https://raw.githubusercontent.com/rgruenewald/glpi-ticket-email-client/main/ticketmailer.xml
+`dist/ticketmailer.xml` describes the individual release. The historical catalog
+is `catalog/ticketmailer.xml`. Keep the identical root `ticketmailer.xml` as a
+transition mirror until the registered directory source has been migrated.
+The new source after merge is:
+https://raw.githubusercontent.com/rgruenewald/glpi-plugins/main/catalog/ticketmailer.xml
 
 Regenerate with `python3 scripts/release/catalog.py` (authenticated GitHub CLI).
-The script reads public stable releases only, downloads their XML and packages,
+The script selects only public, stable `vX.Y.Z` tags, downloads their XML and packages,
 and checks both against published SHA256SUMS. Invalid or missing assets fail the
 whole refresh without replacing the catalog. Historical compatibility is copied
 from the published assets, not current development constants. Existing 2.3.2 and
 2.4.0 entries therefore retain 11.0.0 through 11.99.99; Ticketmailer 3.x targets GLPI 12.0.x only.
-Historical published entries are not rewritten.
+The directory copy points to the current repository and plugin paths without
+modifying published assets. `--output PATH` writes only a preview, not the two
+repository copies.
 
 Published assets stay untouched. Their compatibility is only normalized into the
 scalar directory field, keeping each version's actual GLPI line:
@@ -274,11 +288,11 @@ scalar directory field, keeping each version's actual GLPI line:
 
 A wildcard bound is never turned into a narrower line such as `~11.99.0`, and a
 group of bounds is never widened. The offline test suite checks that the checked-in
-`ticketmailer.xml` regenerates byte for byte from its own published entries.
+`catalog/ticketmailer.xml` matches the mirror and regenerates byte for byte from its own published entries.
 Review this historical range before submission.
 
 After successful publication, refresh the historical catalog with `python3 scripts/release/catalog.py`.
-Review the updated `ticketmailer.xml` metadata and commit.
+Review and commit `catalog/ticketmailer.xml` and `ticketmailer.xml` together.
 To notify the registered GLPI directory after the release is public:
 Run `scripts/release/notify-catalog.sh` (or `make catalog-notify`).
 

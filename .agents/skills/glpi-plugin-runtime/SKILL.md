@@ -5,6 +5,8 @@ description: GLPI 12.0.x plugin bootstrap, hooks, install/migrate, class map, an
 
 # Skill: glpi-plugin-runtime
 
+Product paths are relative to `plugins/ticketmailer/`. Run shared tools at the repository root.
+
 ## When to use
 
 - Changing `setup.php`, `hook.php`, install/uninstall, migrations
@@ -19,7 +21,7 @@ description: GLPI 12.0.x plugin bootstrap, hooks, install/migrate, class map, an
 | Directory name | `ticketmailer` (must match GLPI plugins path) |
 | Version defines | `PLUGIN_TICKETMAILER_VERSION`, `MIN/MAX_GLPI` in `setup.php` |
 | Gettext domain | `ticketmailer` |
-| Composer | `ticketmailer/ticketmailer`, type `glpi-plugin` |
+| Composer | shared repository-root toolchain |
 
 ## Bootstrap rules
 
@@ -68,12 +70,13 @@ docker compose up -d --build
 Host install into an existing GLPI:
 
 ```bash
-cp -R . /var/www/glpi/plugins/ticketmailer
+cp -R plugins/ticketmailer /var/www/glpi/plugins/ticketmailer
+cd /var/www/glpi
 php bin/console plugin:install ticketmailer
 php bin/console plugin:enable ticketmailer
 ```
 
-SMTP for the plugin always comes from GLPI core config. Docker applies the real-server values from the ignored `.env`; see `README.md`.
+SMTP for the plugin always comes from GLPI core config. Use Mailpit for development; see `docs/verification/docker-e2e.md` at the repository root.
 
 ## Do not
 

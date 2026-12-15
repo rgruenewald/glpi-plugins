@@ -127,8 +127,8 @@ authorizes publication. No release is triggered by installation, scanning or tes
 ## Verify failure behavior
 
 ```sh
-python3 -m unittest discover -s tests/release -v
-python3 tests/security/codeql-fixtures.py --output /absolute/new/private-directory
+python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
+python3 plugins/ticketmailer/tests/security/codeql-fixtures.py --output /absolute/new/private-directory
 ```
 
 The unit tests cover installer integrity rejection, artifact-directory isolation,

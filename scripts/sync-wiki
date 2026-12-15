@@ -1,38 +1,63 @@
 #!/usr/bin/env bash
-# Sync local documentation from docs/wiki/ to GitHub Wiki.
-# Replaces .github/workflows/sync-wiki.yml with a local CLI workflow.
+# Assemble GitHub Pages and the GitHub Wiki from the same handbook sources.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dry_run=1
-if [ "${1:-}" = "--publish" ]; then
-  dry_run=0
-elif [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
-  echo "Usage: scripts/sync-wiki [--publish|--dry-run]"
-  echo "  --dry-run   Verify wiki links and structure without pushing (default)"
-  echo "  --publish   Sync and push changes to GitHub Wiki"
-  exit 0
-fi
+mode=${1:---dry-run}
+[[ $# -le 1 ]] || exit 2
+case "$mode" in
+  --dry-run|--refresh-pages|--publish) ;;
+  --help|-h)
+    echo 'Usage: scripts/sync-wiki [--dry-run|--refresh-pages|--publish]'
+    echo '  --dry-run        Check the Pages copy and wiki links (default)'
+    echo '  --refresh-pages  Regenerate docs/wiki locally and check links'
+    echo '  --publish        Check and push the verified copy to GitHub Wiki'
+    exit 0 ;;
+  *) echo "Unknown option: $mode" >&2; exit 2 ;;
+esac
 
-echo "Verifying wiki links and structure..."
-python3 scripts/verify/wiki_links.py
-python3 -m unittest discover -s tests/release -p test_wiki_links.py -v
-
-if [ "$dry_run" -eq 1 ]; then
-  echo "WIKI DRY-RUN COMPLETE: Wiki links and tests passed."
-  echo "Pass --publish to push docs/wiki/ to GitHub Wiki repository."
-  exit 0
-fi
-
-repo=${GITHUB_REPOSITORY:-"rgruenewald/glpi-ticket-email-client"}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/pages"
+for source in docs/handbook plugins/{ticketmailer,superpowers}/docs/wiki; do
+  [[ -d "$source" ]] || exit 1
+  for entry in "$source"/*; do
+    [[ -e "$entry" ]] || continue
+    if [[ -e "$tmp/pages/${entry##*/}" ]]; then
+      echo "Duplicate wiki entry: $entry" >&2
+      exit 1
+    fi
+    cp -R "$entry" "$tmp/pages/"
+  done
+done
+
+[[ -f "$tmp/pages/Home.md" && -f "$tmp/pages/_Sidebar.md" ]] || {
+  echo "Missing wiki navigation" >&2
+  exit 1
+}
+
+if [[ "$mode" == --refresh-pages ]]; then
+  rsync --archive --delete "$tmp/pages/" docs/wiki/
+elif ! diff -qr "$tmp/pages" docs/wiki; then
+  echo 'Run scripts/sync-wiki --refresh-pages and include docs/wiki in your change.' >&2
+  exit 1
+fi
+
+python3 scripts/verify/wiki_links.py
+test -f plugins/ticketmailer/tests/release/test_wiki_links.py
+python3 -m unittest discover -s plugins/ticketmailer/tests/release -p test_wiki_links.py -v
+if [[ "$mode" != --publish ]]; then
+  echo 'Pages copy and wiki links verified. Nothing published.'
+  exit 0
+fi
+
+repo=${GITHUB_REPOSITORY:-"rgruenewald/glpi-plugins"}
 
 echo "Cloning wiki repository https://github.com/${repo}.wiki.git..."
 git clone "https://github.com/${repo}.wiki.git" "$tmp/wiki"
 
 echo "Mirroring docs/wiki/ to wiki checkout..."
-rsync --archive --delete --exclude='.git/' docs/wiki/ "$tmp/wiki/"
+rsync --archive --delete --exclude='.git/' "$tmp/pages/" "$tmp/wiki/"
 
 cd "$tmp/wiki"
 git add --all

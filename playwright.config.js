@@ -2,7 +2,7 @@ const { defineConfig } = require('@playwright/test');
 const path = require('node:path');
 const reportDir = process.env.TICKETMAILER_E2E_REPORT_DIR || path.join(__dirname, '.cache', 'playwright');
 module.exports = defineConfig({
-  testDir: './tests/e2e',
+  testDir: './plugins/ticketmailer/tests/e2e',
   workers: 1,
   // Allow extra time for browser scenarios under Docker load.
   timeout: 120000,
