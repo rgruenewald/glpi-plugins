@@ -1,13 +1,15 @@
-# Sourced only by scripts/dev interactive. Uses its scoped compose() function.
+# shellcheck shell=bash
+# Sourced by scripts/dev. Uses its scoped compose() function.
 plugin_row() {
   compose exec -T db sh -c 'exec mariadb -uglpi -p"$MARIADB_PASSWORD" glpi --batch --skip-column-names -e "$1"' sh "$1"
 }
 plugin_preflight() {
+  [[ $GLPI_PLUGINS != superpowers ]] || return 0
   command -v python3 >/dev/null
   code_version=$(python3 - <<'PY'
 import re
 from pathlib import Path
-s = Path('setup.php').read_text()
+s = Path('plugins/ticketmailer/setup.php').read_text()
 m = re.search(r"define[(]'PLUGIN_TICKETMAILER_VERSION', '([0-9]+[.][0-9]+[.][0-9]+)'[)]", s)
 if not m:
     raise SystemExit('Cannot determine numeric plugin version from setup.php')
@@ -62,7 +64,22 @@ Target: %s
     echo "Pre-update backup: $backup_dir"
   fi
 }
+superpowers_apply() {
+  local state
+  state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='superpowers'")
+  if [[ $state != 1 ]]; then
+    compose exec -T --user www-data glpi php bin/console plugin:install superpowers --username=glpi --no-interaction --force
+    compose exec -T --user www-data glpi php bin/console plugin:activate superpowers --no-interaction
+  fi
+  state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='superpowers'")
+  [[ $state == 1 ]] || { echo 'Superpowers activation failed' >&2; return 1; }
+  echo "READY: superpowers active; worktree $PWD; http://127.0.0.1:${TICKETMAILER_HTTP_PORT:-8080}"
+}
 plugin_apply() {
+  if [[ $GLPI_PLUGINS != ticketmailer ]]; then
+    superpowers_apply
+  fi
+  [[ $GLPI_PLUGINS != superpowers ]] || return 0
   if [ "$needs_install" = 1 ]; then
     compose exec -T --user www-data glpi php bin/console plugin:install ticketmailer --username=glpi --no-interaction --force
   fi

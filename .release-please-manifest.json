@@ -1,3 +1,4 @@
 {
-  ".": "3.0.0"
+  "plugins/ticketmailer": "3.0.0",
+  "plugins/superpowers": "0.1.0"
 }

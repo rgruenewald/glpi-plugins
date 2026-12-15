@@ -1,0 +1,164 @@
+<?php
+// Run standalone with PHP 8.3+. No GLPI bootstrap, network or mail transport.
+declare(strict_types=1);
+
+namespace GlpiPlugin\Superpowers {
+    final class Settings
+    {
+        public static bool $on = true;
+        public static function enabled(string $module): bool { return self::$on && $module === 'notifications'; }
+        public static function profiles(): array { return [7 => 'Synthetic']; }
+        public static function get(string $key): string { return '7'; }
+    }
+}
+
+namespace {
+    use GlpiPlugin\Superpowers\Notifications;
+    use GlpiPlugin\Superpowers\Preferences;
+    use GlpiPlugin\Superpowers\Settings;
+
+    require __DIR__ . '/../src/Preferences.php';
+    require __DIR__ . '/../src/Notifications.php';
+    const UPDATE = 2;
+    class Session { public static function getLoginUserID(): int { return 11; } }
+    class CommonITILActor { public const ASSIGN = 2; }
+    class Entity { public static function getTable(): string { return 'entities'; } }
+    class Plugin { public static function loadLang(...$args): void {} }
+    class NotificationSetting { public const ATTACH_NO_DOCUMENT = 0; }
+    class Notification_NotificationTemplate { public const MODE_MAIL = 'mailing'; }
+    class NotificationEventMailing {}
+    class Profile { public static function haveUserRight($id, ...$args): bool { return $id === 15; } }
+    function __($text, $domain) { return $text; }
+    function getEntitiesRestrictCriteria(...$args) { return []; }
+    function getSonsOf($table, $id) { return [4 => 4]; }
+    $TRANSLATE = new class {
+        private string $locale = 'en_GB';
+        public function getLocale(): string { return $this->locale; }
+        public function setLocale($lang): void { $this->locale = $lang; }
+    };
+    $CFG_GLPI = ['use_notifications' => 1, 'notifications_mailing' => 1];
+    $DB = new class {
+        public array $rows = [];
+        public function request($q): ArrayIterator
+        {
+            $user = $q['WHERE']['users_id'] ?? null;
+            return new ArrayIterator(match ($q['FROM']) {
+                'entities' => isset($q['WHERE']['id']) && is_array($q['WHERE']['id'])
+                    ? [['id' => 0, 'completename' => 'Root'], ['id' => 4, 'completename' => 'Team']]
+                    : [['entities_id' => 0]],
+                'glpi_profiles_users' => in_array($user, [11, 12, 13], true) ? [['entities_id' => 0, 'is_recursive' => 1]] : [],
+                Preferences::TABLE => $this->rows[$user] ?? [],
+            });
+        }
+        public function updateOrInsert($table, $fields, $where): void
+        {
+            $this->rows[$where['users_id']][$where['entities_id']] = $fields + $where;
+        }
+        public function delete($table, $where): void { unset($this->rows[$where['users_id']][$where['entities_id']]); }
+        public function beginTransaction(): void {}
+        public function commit(): void {}
+    };
+    class User {
+        public array $fields = [];
+        public function getFromDB($id): bool { return $id > 0; }
+    }
+    class Ticket extends User {
+        public static array $assigned = [];
+        public array $input = [];
+        public array $fields = ['entities_id' => 4, 'users_id_recipient' => 11];
+        public function getID(): int { return 21; }
+        public function isDeleted(): bool { return false; }
+        public function getUsers($type): array { return self::$assigned; }
+    }
+    class Ticket_User {
+        public function __construct(public array $fields, public array $input = []) {}
+    }
+    class ITILFollowup {
+        public function __construct(public array $fields, public array $input = []) {}
+    }
+    class NotificationTargetTicket {
+        public array $target = [];
+        public function setMode($mode): self { return $this; }
+        public function setEvent($event): void {}
+        public function setAllowResponse($allow): void {}
+        public function addForProfile($profile): void {
+            foreach ([11, 12, 13, 12] as $id) { $this->addToRecipientsList(['users_id' => $id]); }
+        }
+        public function addToRecipientsList($data): void {
+            $id = $data['users_id'];
+            $this->target[$id] = ['users_id' => $id, 'email' => $id . '@example.invalid', 'username' => '', 'language' => 'de_DE'];
+        }
+        public function getSender(): array { return ['email' => 'test@example.invalid']; }
+        public function getReplyTo(): array { return $this->getSender(); }
+        public function getUrlBase(): string { return 'https://example.invalid'; }
+        public function getSubjectPrefix(): string { return '[Ticket] '; }
+        public function getMessageID(): string { return 'test'; }
+    }
+    class NotificationMailing {
+        public static array $queue = [];
+        public function sendNotification(array $mail): bool {
+            self::$queue[] = [$mail['event'], (int) $mail['to']];
+            return true;
+        }
+    }
+    function check(bool $ok, string $message): void {
+        if (!$ok) { throw new RuntimeException($message); }
+    }
+    function expectQueue(string $event, array $users): void {
+        check(NotificationMailing::$queue === array_map(fn($id) => ['superpowers_' . $event, $id], $users), $event);
+        NotificationMailing::$queue = [];
+    }
+    $ticket = new Ticket();
+    Notifications::added($ticket);
+    expectQueue('new', [12, 13]);
+    check($TRANSLATE->getLocale() === 'en_GB', 'locale leaked');
+    $reply = new ITILFollowup(['items_id' => 21, 'itemtype' => Ticket::class, 'users_id' => 16, 'is_private' => 0]);
+    Notifications::added($reply);
+    expectQueue('add_followup', [11, 12, 13]);
+    $reply->input['_disablenotif'] = 1;
+    Notifications::added($reply);
+    $reply->input = [];
+    $reply->fields['is_private'] = 1;
+    Notifications::added($reply);
+    $reply->fields['is_private'] = 0;
+    foreach ([12, 15] as $internal) {
+        $reply->fields['users_id'] = $internal;
+        Notifications::added($reply);
+    }
+    expectQueue('private, internal or suppressed', []);
+    $reply->fields['users_id'] = 16;
+    Ticket::$assigned = [['users_id' => 12, 'use_notification' => 1], ['users_id' => 13, 'use_notification' => 0]];
+    Notifications::added($reply);
+    expectQueue('add_followup', [12]);
+    $ticket->input = ['_users_id_assign' => [11, 12, 13]];
+    Notifications::prepare($ticket);
+    foreach ([11, 12, 13, 13] as $id) {
+        $assignment = new Ticket_User(['type' => 2, 'tickets_id' => 21, 'users_id' => $id, 'use_notification' => 1],
+            ['_from_object' => true, '_disablenotif' => true]);
+        $assignment->input += $assignment->fields + ['items_id' => $id];
+        Notifications::beforeActor($assignment);
+        Notifications::added($assignment);
+    }
+    expectQueue('assign_user', [12, 13]);
+    $ticket->input['_disablenotif'] = 1;
+    Notifications::prepare($ticket);
+    Notifications::added($assignment);
+    Notifications::added($ticket);
+    expectQueue('suppressed', []);
+    Preferences::save(12, [0 => ['complete' => '1'], 4 => ['complete' => '1'] + array_fill_keys(array_keys(Preferences::DEFAULTS), '1'),
+        99 => ['complete' => '1']]);
+    check(array_keys($DB->rows[12]) === [0], 'do not freeze inherited preferences or write outside grants');
+    check(array_sum(Preferences::effective(Preferences::all(12), 4)) === 0, 'all off inherited');
+    Notifications::added($reply);
+    expectQueue('disabled replies', []);
+    Preferences::save(12, [4 => ['complete' => '1', 'notify_assigned' => '1']]);
+    Notifications::added($reply);
+    expectQueue('add_followup', [12]);
+    Preferences::save(12, [4 => ['complete' => '1', 'inherit' => '1']]);
+    Notifications::added($reply);
+    Settings::$on = false;
+    $ticket->input = [];
+    Notifications::added($ticket);
+    expectQueue('reset or disabled', []);
+    echo "Notification routing and inheritance passed.\n";
+}

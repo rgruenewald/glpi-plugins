@@ -11,7 +11,7 @@ function plugin_version_superpowers(): array
 {
     return [
         'name' => 'GLPI Superpowers',
-        'version' => '0.1.0',
+        'version' => '0.1.0', // x-release-please-version
         'author' => 'GLPI Superpowers contributors',
         'license' => 'GPLv3+',
         'requirements' => ['glpi' => ['min' => '12.0.0', 'max' => '12.0.99']],

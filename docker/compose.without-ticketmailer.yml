@@ -1,0 +1,7 @@
+# Keep the persistent GLPI data and fixture, but drop all Ticketmailer mounts.
+services:
+  glpi:
+    volumes: !override
+      - ./docker/glpi/e2e-fixture.php:/usr/local/bin/e2e-fixture.php:ro
+      - glpi_config:/var/www/html/config
+      - glpi_files:/var/www/html/files

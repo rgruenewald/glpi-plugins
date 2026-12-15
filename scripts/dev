@@ -2,7 +2,21 @@
 # Explicit context: never fall back to the system daemon.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-compose() { docker --context rootless compose "$@"; }
+# Keep separate volumes per plugin set; the default retains the original stack.
+export GLPI_PLUGINS=${2:-${GLPI_PLUGINS:-ticketmailer}}
+files=(-f docker-compose.yml)
+case "$GLPI_PLUGINS" in
+  ticketmailer) ;;
+  superpowers|both)
+    export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-glpi-$GLPI_PLUGINS}
+    if [[ $GLPI_PLUGINS == superpowers ]]; then
+      files+=(-f docker/compose.without-ticketmailer.yml)
+    fi
+    files+=(-f docker/compose.superpowers.yml)
+    ;;
+  *) echo 'Expected ticketmailer, superpowers or both' >&2; exit 2 ;;
+esac
+compose() { docker --context rootless compose "${files[@]}" "$@"; }
 case "${1:-help}" in
   prepare)
     mkdir -p _files vendor .phpunit.cache
@@ -10,14 +24,24 @@ case "${1:-help}" in
     # Derive the host UID for container www-data (33) from this daemon.
     mapped_uid=$(docker --context rootless run --rm --entrypoint cat ticketmailer/glpi:latest /proc/self/uid_map | awk '$1 <= 33 && 33 < $1 + $3 {print $2 + 33 - $1}')
     test -n "$mapped_uid"
-    for dir in inc front ajax templates locales public sql; do
+    dirs=()
+    acl_files=(docker/glpi/e2e-fixture.php)
+    if [[ $GLPI_PLUGINS != superpowers ]]; then
+      dirs+=(plugins/ticketmailer/{inc,front,ajax,templates,locales,public,sql})
+      acl_files+=(plugins/ticketmailer/{setup,hook}.php)
+    fi
+    if [[ $GLPI_PLUGINS != ticketmailer ]]; then
+      dirs+=(plugins/superpowers/{bin,front,locales,public,src})
+      acl_files+=(plugins/superpowers/{setup,hook}.php)
+    fi
+    for dir in "${dirs[@]}"; do
       setfacl -R -m "u:$mapped_uid:rX" "$dir"
       find "$dir" -type d -exec setfacl -m "d:u:$mapped_uid:rX" {} +
     done
-    setfacl -m "u:$mapped_uid:r" setup.php hook.php docker/glpi/e2e-fixture.php
+    setfacl -m "u:$mapped_uid:r" "${acl_files[@]}"
     ;;
   interactive)
-    compose() { docker --context rootless compose -f docker-compose.yml -f docker/compose.interactive.yml "$@"; }
+    files+=(-f docker/compose.interactive.yml)
     cleanup() {
       result=$?
       trap - EXIT INT TERM HUP
@@ -48,7 +72,7 @@ case "${1:-help}" in
     plugin_preflight
     compose up -d --wait --wait-timeout 240 glpi mailpit
     plugin_apply
-    docker --context rootless compose -f docker-compose.yml -f docker/compose.interactive.yml logs --follow --tail 100 glpi db mailpit &
+    docker --context rootless compose "${files[@]}" logs --follow --tail 100 glpi db mailpit &
     logs_pid=$!
     wait "$logs_pid"
     ;;
@@ -56,13 +80,30 @@ case "${1:-help}" in
     compose build glpi test
     "$0" prepare
     compose up -d --wait --wait-timeout 240 glpi mailpit
+    if [[ $GLPI_PLUGINS != ticketmailer ]]; then
+      source scripts/dev-plugin.sh
+      superpowers_apply
+    fi
     ;;
   test)
-    compose run --rm test
-    node --test tests/*.test.js
-    ROOT=. bash scripts/verify/score.sh
+    if [[ $GLPI_PLUGINS != superpowers ]]; then
+      compose run --rm test
+      node --test plugins/ticketmailer/tests/*.test.js
+      bash scripts/verify/score.sh
+    fi
+    if [[ $GLPI_PLUGINS != ticketmailer ]]; then
+      compose run --rm test sh -ec 'for test in board notifications notifications-migration; do php "plugins/superpowers/tests/$test.php"; done'
+      node --test plugins/superpowers/tests/*.test.mjs
+    fi
     ;;
   e2e)
+    if [[ $GLPI_PLUGINS == superpowers ]]; then
+      echo 'Use bash plugins/superpowers/tests/integration.sh for packaged Superpowers E2E.' >&2
+      exit 2
+    fi
+    if [[ $GLPI_PLUGINS == both ]]; then
+      export COMPOSE_FILE="$PWD/docker-compose.yml:$PWD/docker/compose.superpowers.yml"
+    fi
     npm ci --ignore-scripts
     npx playwright install chromium
     npm run test:e2e
@@ -70,5 +111,5 @@ case "${1:-help}" in
   stop) compose stop glpi db mailpit ;;
   logs) compose logs --tail 100 glpi db mailpit ;;
   status) compose ps ;;
-  *) echo 'Usage: scripts/dev {interactive|up|prepare|test|e2e|stop|logs|status}' ;;
+  *) echo 'Usage: scripts/dev {interactive|up|prepare|test|e2e|stop|logs|status} [ticketmailer|superpowers|both]' ;;
 esac

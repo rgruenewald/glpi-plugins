@@ -11,10 +11,11 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-REPO = "rgruenewald/glpi-ticket-email-client"
+REPO = "rgruenewald/glpi-plugins"
 BASE = "https://github.com/" + REPO
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
-LOGO_URL = "https://raw.githubusercontent.com/" + REPO + "/main/public/img/logo.png"
+# Immutable release XML can refer to the repository's original GitHub name.
+LEGACY_BASE = "https://github.com/rgruenewald/glpi-ticket-email-client"
 ROOT = Path(__file__).resolve().parents[2]
 # Reuse the package builder's compatibility rules instead of duplicating them.
 _release_spec = importlib.util.spec_from_file_location("ticketmailer_release", Path(__file__).resolve().with_name("release.py"))
@@ -73,8 +74,10 @@ def assemble(releases, assets):
         if root.tag != "root" or root.findtext("key") != "ticketmailer" or len(versions) != 1:
             raise ValueError("Unexpected release catalog: " + tag)
         entry = versions[0]
-        if entry.findtext("num") != version or entry.findtext("download_url") != BASE + "/releases/download/" + tag + "/" + archive:
+        asset = "/releases/download/" + tag + "/" + archive
+        if entry.findtext("num") != version or entry.findtext("download_url") not in (BASE + asset, LEGACY_BASE + asset):
             raise ValueError("Release identity mismatch: " + tag)
+        entry.find("download_url").text = BASE + asset
         bounds = compatibility(entry, tag)
         entry.find("compatibility").clear()
         entry.find("compatibility").text = bounds
@@ -95,13 +98,18 @@ def assemble(releases, assets):
                     ET.SubElement(tags, "tag").text = tag_text
     if catalog is None:
         raise ValueError("No published stable releases")
-    if not (catalog.findtext("logo") or "").strip():
-        logo = catalog.find("logo")
-        if logo is None:
-            logo = ET.Element("logo")
-            state = catalog.find("state")
-            catalog.insert(list(catalog).index(state) + 1 if state is not None else 0, logo)
-        logo.text = LOGO_URL
+    # Directory presentation follows the current repository layout, not old raw URLs.
+    logo = catalog.find("logo")
+    if logo is None:
+        logo = ET.Element("logo")
+        state = catalog.find("state")
+        catalog.insert(list(catalog).index(state) + 1 if state is not None else 0, logo)
+    logo.text = release_module.LOGO_URL
+    for field, url in (("readme", release_module.RAW_PLUGIN + "/README.md"),
+                       ("homepage", BASE), ("issues", BASE + "/issues"), ("download", BASE + "/releases")):
+        node = catalog.find(field)
+        if node is not None:
+            node.text = url
     # Older immutable releases used a language attribute. The Directory expects
     # language child elements; normalize only the copied catalog presentation.
     for field in ("short", "long"):
@@ -123,7 +131,7 @@ def assemble(releases, assets):
     return ET.tostring(catalog, encoding="utf-8", xml_declaration=True) + b"\n"
 
 
-def refresh(output):
+def refresh(output=None):
     pages = subprocess.check_output(["gh", "api", "--paginate", "--slurp", "repos/" + REPO + "/releases"], text=True)
     releases = [release for page in json.loads(pages) for release in page]
 
@@ -138,13 +146,16 @@ def refresh(output):
 
     content = assemble(releases, download)
     # No partial catalog if any release is missing or invalid.
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_bytes(content)
-    temporary.replace(output)
+    targets = [output] if output is not None else [ROOT / "catalog/ticketmailer.xml", ROOT / "ticketmailer.xml"]
+    for target in targets:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        temporary.write_bytes(content)
+        temporary.replace(target)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "ticketmailer.xml")
+    parser.add_argument("--output", type=Path, help="write one preview instead of both repository catalogs")
     args = parser.parse_args()
     refresh(args.output)

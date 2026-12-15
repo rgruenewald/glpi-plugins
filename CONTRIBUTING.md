@@ -1,22 +1,24 @@
-# Contributing to ticketmailer
+# Contributing to GLPI plugins
 
 ## Before opening a change
 
 - Discuss behavior changes in an issue before implementing them.
 - Target GLPI 12.0.x only and PHP 8.3+ within the GLPI host range.
-- Do not add SMTP settings, notification-engine delivery, inbound mail handling, drafts, queues, editor libraries, or GLPI core patches.
-- Preserve the send invariant: validate → create audit intent → exactly one SMTP attempt → create one `_disablenotif` timeline followup after SMTP success.
+- Keep each plugin independently installable. Place product code, tests and documentation under `plugins/ticketmailer/` or `plugins/superpowers/`. Run shared tools from the repository root.
+- For Superpowers preserve opt-in defaults, queue isolation and rule conflict checks.
+- For Ticketmailer do not add SMTP settings, notification-engine delivery, inbound mail handling, drafts, queues, editor libraries, or GLPI core patches.
+- Preserve the Ticketmailer send invariant: validate → create audit intent → exactly one SMTP attempt → create one `_disablenotif` timeline followup after SMTP success.
 - Preserve ticket authorization and CSRF checks on every controller and AJAX endpoint.
 
 ## Development setup
 
-Use the bundled local stack:
+Use the bundled synthetic test stack:
 
 ```bash
-docker compose up -d --build
+scripts/dev up
 ```
 
-The development-only login and required SMTP environment variables are documented in the README. Keep SMTP credentials in the ignored `.env`; do not commit local databases, uploaded files, `vendor/`, secrets, or generated artifacts.
+See the [local test recipe](docs/verification/docker-e2e.md). Use Mailpit, not an external SMTP account; do not commit local databases, uploaded files, `vendor/`, secrets, or generated artifacts.
 
 ## Local push gate
 
@@ -61,7 +63,7 @@ and the distinction between local gates and independent enforcement.
 
 ## Quality bar
 
-Run the contract verifier from the repository root:
+Run the Ticketmailer contract verifier from the repository root:
 
 ```bash
 ROOT=. bash scripts/verify/score.sh
@@ -78,7 +80,7 @@ Add a focused regression test for behavior changes. Tests must cover externally 
 
 ## Translations
 
-All user-visible text must be present in all three files:
+For Superpowers update `plugins/superpowers/locales/` (POT, English and German PO and MO files). Ticketmailer strings must appear in all three files under `plugins/ticketmailer/`:
 
 - `locales/ticketmailer.pot`
 - `locales/ticketmailer.en.po`
@@ -88,11 +90,11 @@ Keep English and German translations complete and do not introduce raw untransla
 
 ## Pull requests
 
-Use a focused branch and describe the problem, behavior change, verification performed, and any manual GLPI/SMTP checks. Keep documentation in English and update the README when installation, configuration, security, or user-visible behavior changes.
+Use a focused branch and describe the problem, behavior change, verification performed, and any manual GLPI/SMTP checks. Keep developer documentation in English. Update [handbooks in both languages](docs/repository-layout.md) and the affected plugin README when installation, configuration, security, or user-visible behavior changes.
 
 ## Releases
 
-Releases are published to GitHub via the local release tool `python3 scripts/release/publish.py`.
+Ticketmailer releases are published to GitHub via the local release tool `python3 scripts/release/publish.py`.
 Releases require passing all local CI gates (`make ci`), version alignment, and deterministic
 build verification. The publisher defaults to all and rejects `--publish --ci-mode quick`
 and `--publish --skip-ci`; release approval is an explicitly authorized local

@@ -6,7 +6,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-cd "$ROOT"
+cd "$ROOT/plugins/ticketmailer"
 
 PASS=0
 FAIL=0
@@ -153,7 +153,7 @@ require_re "kanban\.php" inc/creation.class.php "native kanban add is guarded"
 require_re "enforceReadonlyFields" inc/ticketdetails.class.php "ticket details apply template readonly fields"
 require_re "Ticket::ASSIGNED" inc/ticketdetails.class.php "assigned creation chooses final status before add"
 require_re "compose_token" ajax/ticket_details.php "ticket detail refresh requires compose authorization"
-require_re "exclusive-creation\.spec\.js" scripts/release/integration.sh "default release E2E runs exclusive creation coverage"
+require_re "exclusive-creation\.spec\.js" ../../scripts/release/integration.sh "default release E2E runs exclusive creation coverage"
 
 # 9. Parse changed PHP without requiring vendor or a running GLPI instance.
 if have php; then

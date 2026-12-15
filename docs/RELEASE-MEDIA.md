@@ -36,7 +36,7 @@ steps matter more than matching encoded bytes.
 ## Browser capture
 
 Read docs/verification/docker-e2e.md and inspect playwright.config.js and the
-relevant tests/e2e scenario. Existing scenarios prove behavior; use them as a
+relevant plugins/ticketmailer/tests/e2e scenario. Existing scenarios prove behavior; use them as a
 starting point without weakening their assertions. There is no universal capture
 command yet. A reviewed scenario must specify its setup and cleanup before use.
 

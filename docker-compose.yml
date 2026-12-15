@@ -39,15 +39,15 @@ services:
       GLPI_SMTP_MODE: "1"
       GLPI_SMTP_CHECK_CERTIFICATE: "0"
     volumes:
-      - ./inc:/var/www/html/plugins/ticketmailer/inc:ro
-      - ./front:/var/www/html/plugins/ticketmailer/front:ro
-      - ./ajax:/var/www/html/plugins/ticketmailer/ajax:ro
-      - ./templates:/var/www/html/plugins/ticketmailer/templates:ro
-      - ./locales:/var/www/html/plugins/ticketmailer/locales:ro
-      - ./public:/var/www/html/plugins/ticketmailer/public:ro
-      - ./sql:/var/www/html/plugins/ticketmailer/sql:ro
-      - ./setup.php:/var/www/html/plugins/ticketmailer/setup.php:ro
-      - ./hook.php:/var/www/html/plugins/ticketmailer/hook.php:ro
+      - ./plugins/ticketmailer/inc:/var/www/html/plugins/ticketmailer/inc:ro
+      - ./plugins/ticketmailer/front:/var/www/html/plugins/ticketmailer/front:ro
+      - ./plugins/ticketmailer/ajax:/var/www/html/plugins/ticketmailer/ajax:ro
+      - ./plugins/ticketmailer/templates:/var/www/html/plugins/ticketmailer/templates:ro
+      - ./plugins/ticketmailer/locales:/var/www/html/plugins/ticketmailer/locales:ro
+      - ./plugins/ticketmailer/public:/var/www/html/plugins/ticketmailer/public:ro
+      - ./plugins/ticketmailer/sql:/var/www/html/plugins/ticketmailer/sql:ro
+      - ./plugins/ticketmailer/setup.php:/var/www/html/plugins/ticketmailer/setup.php:ro
+      - ./plugins/ticketmailer/hook.php:/var/www/html/plugins/ticketmailer/hook.php:ro
       - ./docker/glpi/e2e-fixture.php:/usr/local/bin/e2e-fixture.php:ro
       - glpi_config:/var/www/html/config
       - glpi_files:/var/www/html/files

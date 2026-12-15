@@ -1,9 +1,11 @@
 # GLPI Superpowers 0.1
 
-An independent, opt-in plugin for GLPI **12.0.x**. Install the extracted
-`superpowers/` directory under GLPI's `plugins/`. As the web server user:
+[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-DE) · [All plugins](https://github.com/rgruenewald/glpi-plugins)
 
-    php bin/console plugin:install superpowers --username=<admin>
+An independent, opt-in plugin for GLPI **12.0.x**. Install the extracted
+`superpowers/` directory under GLPI's `plugins/`. From the GLPI root as the web server user, replace ADMIN with a GLPI administrator login:
+
+    php bin/console plugin:install superpowers --username=ADMIN
     php bin/console plugin:activate superpowers
 
 Open Setup → Plugins → GLPI Superpowers with configuration update permission.

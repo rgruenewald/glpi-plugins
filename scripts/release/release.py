@@ -14,9 +14,12 @@ import tarfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY = "https://github.com/rgruenewald/glpi-ticket-email-client"
-LOGO_URL = "https://raw.githubusercontent.com/rgruenewald/glpi-ticket-email-client/main/public/img/logo.png"
-PACKAGE_PATHS = ("setup.php", "hook.php", "inc", "front", "ajax", "templates", "locales", "public", "sql", "LICENSE", "README.md", "SECURITY.md", "composer.json")
+REPOSITORY = "https://github.com/rgruenewald/glpi-plugins"
+PLUGIN = "plugins/ticketmailer"
+RAW_PLUGIN = "https://raw.githubusercontent.com/rgruenewald/glpi-plugins/main/" + PLUGIN
+LOGO_URL = RAW_PLUGIN + "/public/img/logo.png"
+PACKAGE_PATHS = ("setup.php", "hook.php", "inc", "front", "ajax", "templates", "locales", "public", "sql", "README.md", "composer.json")
+SHARED_PATHS = ("LICENSE", "SECURITY.md")
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
 # One Composer-style range term as used in the GLPI directory compatibility field.
 COMPATIBILITY_TERM = re.compile(r"~[0-9]+\.[0-9]+(?:\.[0-9]+)?")
@@ -67,10 +70,11 @@ def compatibility_text(text):
 
 
 def check(root=ROOT, tag=None):
-    version = (root / "VERSION").read_text().strip()
+    plugin = root / PLUGIN
+    version = (plugin / "VERSION").read_text().strip()
     if not re.fullmatch(SEMVER, version):
         raise ValueError("Only stable X.Y.Z releases are supported")
-    setup = (root / "setup.php").read_text()
+    setup = (plugin / "setup.php").read_text()
     meta = {"version": version}
     for key, constant in (("version", "VERSION"), ("min_glpi", "MIN_GLPI"), ("max_glpi", "MAX_GLPI")):
         match = re.search(r"define\('PLUGIN_TICKETMAILER_" + constant + r"', '([^']+)'\)", setup)
@@ -81,18 +85,20 @@ def check(root=ROOT, tag=None):
         meta[key] = match[1]
     meta["compatibility"] = directory_compatibility(meta["min_glpi"], meta["max_glpi"])
     manifest = json.loads((root / ".release-please-manifest.json").read_text())
-    if manifest != {".": version}:
+    if manifest.get(PLUGIN) != version:
         raise ValueError("Release Please manifest and VERSION disagree")
     if tag is not None and tag != "v" + version:
         raise ValueError("Tag must match v" + version)
-    composer = root / "composer.json"
+    composer = plugin / "composer.json"
     if composer.exists() and any(not (name == "php" or name.startswith("ext-")) for name in json.loads(composer.read_text()).get("require", {})):
         raise ValueError("Runtime Composer dependencies require an explicit packaging design")
-    files(root)  # Reject symlinks, missing paths and non-regular runtime content.
+    package_files(root)  # Reject symlinks, missing paths and non-regular runtime content.
     return meta
 
 
-def files(root, paths=PACKAGE_PATHS):
+def files(root, paths):
+    if root.is_symlink():
+        raise ValueError("Symlinked package root: " + str(root))
     result = []
     for name in paths:
         path = root / name
@@ -105,6 +111,16 @@ def files(root, paths=PACKAGE_PATHS):
             if item.is_file():
                 result.append(item.relative_to(root).as_posix())
     return sorted(result)
+
+
+def package_files(root, plugin_path=PLUGIN, paths=PACKAGE_PATHS, shared=SHARED_PATHS):
+    """Map archive-relative paths to plugin sources and shared notices."""
+    plugin = root / plugin_path
+    if plugin.parent.is_symlink():
+        raise ValueError("Symlinked plugins directory")
+    entries = {name: plugin / name for name in files(plugin, paths)}
+    entries.update({name: root / name for name in files(root, shared)})
+    return entries
 
 
 def catalog(meta):
@@ -123,7 +139,7 @@ def catalog(meta):
     langs = ET.SubElement(root, "langs")
     for lang in ("en_GB", "de_DE"):
         add(langs, "lang", lang)
-    for key, url in (("homepage", REPOSITORY), ("download", REPOSITORY + "/releases"), ("issues", REPOSITORY + "/issues"), ("readme", "https://raw.githubusercontent.com/rgruenewald/glpi-ticket-email-client/main/README.md")):
+    for key, url in (("homepage", REPOSITORY), ("download", REPOSITORY + "/releases"), ("issues", REPOSITORY + "/issues"), ("readme", RAW_PLUGIN + "/README.md")):
         add(root, key, url)
     add(ET.SubElement(root, "authors"), "author", "Ronny Gruenewald")
     version = ET.SubElement(ET.SubElement(root, "versions"), "version")
@@ -145,8 +161,8 @@ def sbom(root, meta, epoch):
     relationships = [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-ticketmailer"}]
     # The creation timestamp is part of the document identity, too.
     digest = hashlib.sha256(str(epoch).encode())
-    for index, name in enumerate(files(root)):
-        checksum = hashlib.sha256((root / name).read_bytes()).hexdigest()
+    for index, (name, source) in enumerate(sorted(package_files(root).items())):
+        checksum = hashlib.sha256(source.read_bytes()).hexdigest()
         digest.update((name + "\0" + checksum + "\n").encode())
         identifier = "SPDXRef-File-" + str(index)
         inventory.append({"SPDXID": identifier, "fileName": "./ticketmailer/" + name,
@@ -207,7 +223,7 @@ def build(root, out, epoch):
     if any(p.name not in expected or p.is_symlink() or not p.is_file() for p in out.iterdir()):
         raise ValueError("Output directory must be empty or contain only this release")
     archive = out / ("ticketmailer-" + meta["version"] + ".tar.gz")
-    write_archive(archive, {"ticketmailer/" + n: root / n for n in files(root)}, epoch)
+    write_archive(archive, {"ticketmailer/" + n: source for n, source in package_files(root).items()}, epoch)
     (out / "ticketmailer.xml").write_bytes(catalog(meta))
     (out / "ticketmailer.spdx.json").write_bytes(sbom(root, meta, epoch))
     write_checksums(out)
@@ -226,7 +242,7 @@ def verify(root, out):
         raise ValueError("Release checksum mismatch")
     if (out / "ticketmailer.xml").read_bytes() != catalog(meta):
         raise ValueError("Catalog differs from current release metadata")
-    expected = {"ticketmailer/" + n: root / n for n in files(root)}
+    expected = {"ticketmailer/" + n: source for n, source in package_files(root).items()}
     with tarfile.open(archive, "r:gz") as tar:
         members = tar.getmembers()
         if not members or (out / "ticketmailer.spdx.json").read_bytes() != sbom(root, meta, members[0].mtime):
