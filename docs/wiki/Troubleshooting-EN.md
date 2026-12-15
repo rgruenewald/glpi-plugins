@@ -24,6 +24,10 @@ SMTP success means the transport accepted the message, not guaranteed inbox deli
 
 If **Solved** is disabled, check status-transition rights, required fields and whether the ticket is already solved or closed. Do not change profile rights merely to bypass a correct lifecycle restriction.
 
+## Create ticket opens email or blocks creation
+
+Check **Ticket creation** for the active entity and profile, not the reply policy. In **Ticketmailer only**, start from **Create ticket**, not a linked item or Kanban. Check the sender, To address and required **Ticket details**. If the template cannot be applied, ask an administrator to check the category and template. After an SMTP error look for the existing ticket before trying again.
+
 ## Form rejected before sending
 
 - **Invalid recipient:** use valid addresses and the documented separators. A malformed token rejects the whole request; it is not silently omitted. Limit To, CC and BCC to 50 entries combined.

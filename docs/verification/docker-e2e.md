@@ -80,6 +80,10 @@ service.
 - SMTP outage records failed audit without a followup or delivery; Mailpit
   restarts in a finally block. This intentionally clears its captured mail.
 
+### Manual ticket creation
+
+The packaged smoke run includes both `compose.spec.js` and `exclusive-creation.spec.js`. Full CI discovers both as part of the entire suite. Use disposable stacks only: the creation tests save root entity policies, enable native notifications temporarily and restart Mailpit. They check profile overrides, stale and forged native adds, session expiry, template validation, phone intake and SMTP failure. With either manual or category-based technician assignment, creation must queue no native notification; a subsequent ordinary update must queue one or more.
+
 ### Ticket status and private notifications
 
 - Email and private notes preserve incoming, waiting and solved statuses, while

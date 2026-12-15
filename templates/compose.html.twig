@@ -166,6 +166,13 @@
             <span class="ticketmailer-subject-marker badge bg-secondary-lt" data-ticketmailer-subject-marker {% if new_conversation %}hidden{% endif %}>[GLPI #{{ tickets_id }}]</span>
             <input type="text" class="ticketmailer-mail-field" id="{{ form_id }}-subject" name="subject" value="{{ subject }}" required>
         </div>
+        {% if proactive and ticket_details is defined %}
+            <details class="p-2" data-ticket-details="{{ details_url }}" data-blocked="{{ ticket_details.blocked ? '1' : '0' }}" {% if ticket_details.open or ticket_details.errors %}open{% endif %}>
+                <summary>{{ __('Ticket details', 'ticketmailer') }}</summary>
+                <div data-ticket-fields>{% include '@ticketmailer/ticket_details.html.twig' %}</div>
+                <div role="alert" hidden>{{ __('Could not refresh ticket details. Check your selection.', 'ticketmailer') }}</div>
+            </details>
+        {% endif %}
         {% set has_templates = followup_template_dropdown or solution_template_dropdown %}
         {% if not proactive or has_templates or followup_source_dropdown %}
         <div class="ticketmailer-compose-tools">

@@ -32,8 +32,9 @@ if (!function_exists('__')) {
 class Config
 {
     public static array $values = [];
-    public static function getConfigurationValues(string $context, array $keys): array
+    public static function getConfigurationValues(string $context, array $keys = []): array
     {
+        if (!$keys) return self::$values[$context] ?? [];
         return array_intersect_key(self::$values[$context] ?? [], array_flip($keys));
     }
     public static function setConfigurationValues(string $context, array $values): void
@@ -54,7 +55,60 @@ class PluginTicketmailerHook
 define('GLPI_PLUGIN_DOC_DIR', sys_get_temp_dir() . '/ticketmailer-nonexistent-' . bin2hex(random_bytes(8)));
 require __DIR__ . '/../inc/config.class.php';
 require __DIR__ . '/../hook.php';
-Config::$values = ['plugin:ticketmailer' => ['unrelated' => 'keep'], 'core' => ['unrelated' => 'keep']];
+require __DIR__ . '/../inc/creation.class.php';
+
+class Session
+{
+    public static string $interface = 'central';
+    public static function getCurrentInterface(): string { return self::$interface; }
+    public static function addMessageAfterRedirect(string $message, bool $check, int $type): void {}
+}
+class Ticket { public array $input = []; public array $fields = []; }
+const ERROR = 1;
+$CFG_GLPI = ['root_doc' => '/glpi'];
+$_SESSION = ['glpiactive_entity' => 0, 'glpiactiveprofile' => ['id' => 1]];
+check(!PluginTicketmailerCreation::exclusive(), 'No policy must mean standard');
+Config::$values['plugin:ticketmailer'] = ['creation_0_0' => 'exclusive', 'creation_0_2' => 'standard'];
+require __DIR__ . '/../inc/ticketdetails.class.php';
+$legacy = new Ticket();
+$legacy->fields = ['impact' => 3, 'urgency' => 2];
+$compat = PluginTicketmailerTicketDetails::apply($legacy, ['name' => 'Phone'], [
+    'values' => ['urgency' => 1, 'impact' => 1, 'locations_id' => 77],
+    'readonly' => ['urgency' => true, 'impact' => true, 'locations_id' => true],
+    'predefined' => ['urgency' => 5],
+]);
+check($compat === ['name' => 'Phone', 'urgency' => 5, 'impact' => 3], 'Legacy GLPI readonly add semantics');
+echo "PASS GLPI 11.0.0/1 readonly fallback (double)\n";
+$ticket = new Ticket();
+$input = ['entities_id' => 0, '_auto_import' => 1];
+foreach (['/glpi/front/ticket.form.php?add=1', '/glpi/ajax/kanban.php', '/glpi/index.php/front/ticket.form.php'] as $uri) {
+    $_SERVER['REQUEST_URI'] = $uri;
+    $ticket->input = $input;
+    PluginTicketmailerCreation::guard($ticket);
+    check($ticket->input === [], 'Manual route must block even with import flag: ' . $uri);
+}
+foreach (['', '/glpi/apirest.php/Ticket', '/glpi/api.php', '/glpi/front/mailcollector.form.php',
+          '/glpi/plugins/ticketmailer/front/send.php', '/glpi/front/cron.php?next=/front/ticket.form.php'] as $uri) {
+    $_SERVER['REQUEST_URI'] = $uri;
+    $ticket->input = $input;
+    PluginTicketmailerCreation::guard($ticket);
+    check($ticket->input === $input, 'Non-native route must remain untouched: ' . $uri);
+}
+$_SERVER['REQUEST_URI'] = '/glpi/front/ticket.form.php';
+Session::$interface = 'helpdesk';
+PluginTicketmailerCreation::guard($ticket);
+check($ticket->input === $input, 'Self-service must remain untouched');
+Session::$interface = 'central';
+$_SESSION['glpiactiveprofile']['id'] = 2;
+PluginTicketmailerCreation::guard($ticket);
+check($ticket->input === $input, 'New profile must override exclusive entity default');
+$_SESSION['glpiactiveprofile']['id'] = 1;
+$_SESSION['glpiactive_entity'] = 7;
+PluginTicketmailerCreation::guard($ticket);
+check(!$ticket->input, 'Exclusive target must be checked even from a standard entity');
+echo "PASS creation rules, subdirectory and channel isolation (doubles)\n";
+
+Config::$values = ['plugin:ticketmailer' => ['unrelated' => 'keep', 'creation_0_1' => 'exclusive'], 'core' => ['unrelated' => 'keep']];
 PluginTicketmailerConfig::saveInterfaceSettings([]);
 check(!in_array(true, PluginTicketmailerConfig::interfaceSettings(), true), 'Settings must start disabled');
 check(plugin_ticketmailer_uninstall(), 'Uninstall must succeed');

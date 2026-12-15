@@ -3,6 +3,23 @@ const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
 
+test('settings detect changed creation policy selects', () => {
+    const option = { selected: true, defaultSelected: true };
+    const creationForm = { id: 'creation-2', querySelectorAll: selector => selector === 'option' ? [option] : [] };
+    const settings = new EventTarget();
+    settings.dataset = { discard: 'Discard?' };
+    settings.querySelectorAll = () => [creationForm];
+    const window = new EventTarget();
+    const document = { getElementById: () => settings };
+    vm.runInNewContext(readFileSync(require.resolve('../public/js/settings.js'), 'utf8'), { document, window });
+    const leave = () => window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    assert.equal(leave(), true);
+    option.selected = false;
+    assert.equal(leave(), false);
+    option.selected = true;
+    assert.equal(leave(), true);
+});
+
 test('settings protect edits across forms, including Select2 changes without native events', () => {
     const toggle = { checked: true, defaultChecked: true };
     const globalForm = { elements: { namedItem: () => null }, querySelectorAll: () => [toggle] };

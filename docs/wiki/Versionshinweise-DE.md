@@ -4,6 +4,10 @@
 
 Diese Hinweise erklären die für Benutzer und Administratoren relevanten Änderungen seit dem bisherigen Wiki zu 2.4.0. Sie ersetzen weder Release-Pakete noch das vollständige Changelog. Vor der Nutzung unveröffentlichter Funktionen die tatsächlich installierte Version prüfen.
 
+## Noch nicht veröffentlicht: manuelle Ticketerstellung
+
+Administratoren können die manuelle Erstellung je Entität und zentralem Profil auf Ticketmailer umstellen. GLPI-Standard bleibt voreingestellt. Der Editor enthält jetzt Ticketdetails und prüft GLPI-Ticketvorlagen. Eine Schemamigration ist nicht nötig.
+
 ## Quellstand 2.9.0: verzögertes Laden und angedockter Editor
 
 Prüfen Sie unter **Releases**, welches Paket verfügbar ist. Im Quellstand 2.9.0 gelten folgende Änderungen:

@@ -131,7 +131,9 @@ Private Notizen bleiben native GLPI-Ticketbeiträge und erscheinen nicht als E-M
 
 ## 7. Neue E-Mail ohne vorhandenes Ticket
 
-Wählen Sie **Helpdesk → Neue E-Mail**. In der englischen GLPI-Oberfläche heißt das Menü **Assistance → New email**. Diese Aktion ist etwas anderes als **Neue Konversation beginnen** in einer Ticketantwort.
+Ist **Nur Ticketmailer** aktiv, wählen Sie **Ticket erstellen** statt **Neue E-Mail**. Schreiben Sie auch bei telefonischen oder persönlichen Meldungen eine Bestätigung. Wählen Sie unter **Ticketdetails** die tatsächliche Anfragequelle. Fehlen Pflichtangaben, öffnet sich der Bereich automatisch. Prüfen Sie nach einem Wechsel von Absender, Typ oder Kategorie die Vorgaben erneut.
+
+Im Standardmodus wählen Sie **Helpdesk → Neue E-Mail**. In der englischen GLPI-Oberfläche heißt das Menü **Assistance → New email**. Diese Aktion ist etwas anderes als **Neue Konversation beginnen** in einer Ticketantwort.
 
 ![Frühere Seite Neue E-Mail mit Absendereinheit, Empfängerfeldern, Editor und Senden](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-ticket-email-client/images/current/new-email-de.png)
 

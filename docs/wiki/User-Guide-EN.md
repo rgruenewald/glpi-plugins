@@ -131,7 +131,9 @@ Private notes remain native GLPI followups and do not appear as Ticketmailer ema
 
 ## 7. Start a new email without an existing ticket
 
-Choose **Assistance → New email**. In German GLPI installations the menu may be named **Helpdesk**. This is different from **Start a new conversation** in a ticket reply.
+If your administrator enabled **Ticketmailer only**, choose **Create ticket** instead of **New email**. Enter the acknowledgement even for a phone call or an in-person report. Under **Ticket details**, select the actual request source. The section opens automatically when required information is missing. Check the defaults again after changing sender, type or category.
+
+In standard mode, choose **Assistance → New email**. In German GLPI installations the menu may be named **Helpdesk**. This is different from **Start a new conversation** in a ticket reply.
 
 ![Earlier New email page with Sender entity selection, recipient fields, editor, and Send action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-ticket-email-client/images/current/new-email-en.png)
 

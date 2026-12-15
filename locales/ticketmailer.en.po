@@ -804,3 +804,45 @@ msgstr "Save for %s"
 
 msgid "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
 msgstr "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
+
+msgid "Ticket details"
+msgstr "Ticket details"
+
+msgid "Could not refresh ticket details. Check your selection."
+msgstr "Could not refresh ticket details. Check your selection."
+
+msgid "Ticket creation"
+msgstr "Ticket creation"
+
+msgid "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
+msgstr "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
+
+msgid "Entity default"
+msgstr "Entity default"
+
+msgid "GLPI standard"
+msgstr "GLPI standard"
+
+msgid "Ticketmailer only"
+msgstr "Ticketmailer only"
+
+msgid "Linked creation is not supported. Create a ticket separately in Ticketmailer."
+msgstr "Linked creation is not supported. Create a ticket separately in Ticketmailer."
+
+msgid "Use Ticketmailer to create tickets."
+msgstr "Use Ticketmailer to create tickets."
+
+msgid "Invalid ticket details."
+msgstr "Invalid ticket details."
+
+msgid "Required field"
+msgstr "Required field"
+
+msgid "This ticket template requires fields that Ticketmailer cannot apply."
+msgstr "This ticket template requires fields that Ticketmailer cannot apply."
+
+msgid "Technician"
+msgstr "Technician"
+
+msgid "Ticket creation settings saved."
+msgstr "Ticket creation settings saved."

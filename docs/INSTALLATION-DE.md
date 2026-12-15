@@ -75,6 +75,14 @@ Auch das private Notizformular berücksichtigt die Schalter für Antwortvorlagen
 
 Die Modi `available`, `promoted` und `hide_native` steuern die Antwortaktion. Es gilt zuerst die genaue Kombination aus Einheit und Profil, dann die Standardregel der Einheit und schließlich global `available`. Daraus folgt keine zusätzliche Vererbung über die Einheitenhierarchie.
 
+### Manuelle Ticketerstellung
+
+Wählen Sie unter **Ticketerstellung** den **Standard der Entität** oder eine Ausnahme für ein Profil der zentralen Oberfläche. Speichern Sie jede Entität einzeln. Die Profilregel hat Vorrang. **GLPI-Standard** lässt die native Erstellung und **Neue E-Mail** getrennt. Das ist die Voreinstellung. Damit können Sie die native Erstellung auch für ein einzelnes Profil wiederherstellen. Die Antwortrichtlinie bleibt unabhängig.
+
+Bei **Nur Ticketmailer** öffnen **Ticket erstellen** und das Plus in der Ticketliste den E-Mail-Editor. Der separate Menüpunkt **Neue E-Mail** entfällt. Die Bestätigung ist verpflichtend. Ticketmailer blockiert das Absenden des nativen Formulars, die Schnellerstellung im Kanban und die verknüpfte Erstellung. Bestehende Tickets, Self-Service, Mailkollektoren, APIs und automatische Erstellung bleiben unverändert.
+
+Prüfen Sie vor der Aktivierung Absenderadresse, SMTP, Rechte zum Erstellen, Lesen und Ändern von Tickets sowie die wirksamen GLPI-Ticketvorlagen. Beginnen Sie mit einem Profil. Verlangt eine Vorlage nicht unterstützte Felder, stoppt die Erstellung, statt das native Formular zu öffnen.
+
 ### Neue E-Mail und Absendereinheit
 
 **Helpdesk → Neue E-Mail** erstellt mit **Ticket erstellen und senden** ein Ticket in der ausgewählten Absendereinheit. Diese Auswahl bestimmt auch die Signatur und ändert nicht dauerhaft die aktive GLPI-Einheit. Die Liste zeigt nur berechtigte Einheiten mit gültiger Absenderadresse. Mindestens ein Empfänger in **An** ist erforderlich.

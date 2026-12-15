@@ -24,6 +24,10 @@ SMTP-Erfolg bedeutet Annahme durch den Transport, keine garantierte Posteingangs
 
 Ist **Gelöst** deaktiviert, Statuswechselrechte, Pflichtfelder und einen bereits gelösten oder geschlossenen Ticketstatus prüfen. Profilrechte nicht nur zum Umgehen einer korrekten Lebenszyklusbeschränkung ändern.
 
+## Ticket erstellen öffnet den E-Mail-Editor oder ist gesperrt
+
+Prüfen Sie **Ticketerstellung** für die aktive Entität und das Profil, nicht die Antwortrichtlinie. Starten Sie bei **Nur Ticketmailer** über **Ticket erstellen**, nicht über ein verknüpftes Objekt oder Kanban. Prüfen Sie Absender, An-Adresse und Pflichtangaben unter **Ticketdetails**. Lassen Sie bei einer unpassenden Vorlage Kategorie und Vorlage prüfen. Suchen Sie nach einem SMTP-Fehler zuerst das bereits erstellte Ticket.
+
 ## Formular wird vor dem Versand abgewiesen
 
 - **Ungültiger Empfänger:** gültige Adressen und die dokumentierten Trennzeichen verwenden. Ein ungültiger Eintrag weist die gesamte Anfrage ab und wird nicht still entfernt. An, CC und BCC zusammen auf höchstens 50 Einträge begrenzen.

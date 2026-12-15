@@ -34,6 +34,14 @@ Benutzer können, soweit angeboten, eigene Vorgaben für Vorlage, Signatur und W
 
 Ausgeblendete Felder ändern weder Rechte noch Serverprüfungen. Prüfen Sie nach einer Änderung, ob alle Pflichtangaben im Editor verfügbar oder gültig vorbelegt sind.
 
+## Manuelle Ticketerstellung
+
+Wählen Sie unter **Ticketerstellung** den **Standard der Entität** oder eine Ausnahme für ein Profil der zentralen Oberfläche. Speichern Sie jede Entität einzeln. Die Profilregel hat Vorrang. **GLPI-Standard** lässt die native Erstellung und **Neue E-Mail** getrennt. Das ist die Voreinstellung. Damit können Sie die native Erstellung auch für ein einzelnes Profil wiederherstellen. Die Antwortrichtlinie bleibt unabhängig.
+
+Bei **Nur Ticketmailer** öffnen **Ticket erstellen** und das Plus in der Ticketliste den E-Mail-Editor. Der separate Menüpunkt **Neue E-Mail** entfällt. Die Bestätigung ist verpflichtend. Ticketmailer blockiert das Absenden des nativen Formulars, die Schnellerstellung im Kanban und die verknüpfte Erstellung. Bestehende Tickets, Self-Service, Mailkollektoren, APIs und automatische Erstellung bleiben unverändert.
+
+Prüfen Sie vor der Aktivierung Absenderadresse, SMTP, Rechte zum Erstellen, Lesen und Ändern von Tickets sowie die wirksamen GLPI-Ticketvorlagen. Beginnen Sie mit einem Profil. Verlangt eine Vorlage nicht unterstützte Felder, stoppt die Erstellung, statt das native Formular zu öffnen.
+
 ## Antwortrichtlinie und native Antwort
 
 Die Auswertung verwendet Ticketentität und aktives Profil. Vorrang hat die genaue Entitäts-/Profilrichtlinie, danach die entitätsweite Richtlinie und zuletzt die globale Vorgabe Verfügbar.

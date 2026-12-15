@@ -13,7 +13,10 @@ function plugin_ticketmailer_uninstall(): bool
     if (!PluginTicketmailerHook::uninstallSchema()) {
         return false;
     }
-    Config::deleteConfigurationValues('plugin:ticketmailer', array_keys(PluginTicketmailerConfig::interfaceOptions()));
+    $keys = array_keys(Config::getConfigurationValues('plugin:ticketmailer'));
+    $policies = preg_grep('/^creation_[0-9]+_[0-9]+$/D', $keys);
+    Config::deleteConfigurationValues('plugin:ticketmailer', array_merge(array_keys(PluginTicketmailerConfig::interfaceOptions()), $policies));
+    unset($_SESSION['glpimenu'], $_SESSION['ticketmailer_creation_menu']);
     $files_root = GLPI_PLUGIN_DOC_DIR . '/ticketmailer';
     if (is_dir($files_root)) {
         PluginTicketmailerHook::rmdirRecursive($files_root);
@@ -132,6 +135,7 @@ function plugin_ticketmailer_set_internal_note_solved(ITILFollowup $followup): v
 
 function plugin_ticketmailer_post_init(): void
 {
+    PluginTicketmailerCreation::redirect();
     Plugin::registerClass(
         'PluginTicketmailerLogTab',
         ['addtabon' => ['Ticket']],

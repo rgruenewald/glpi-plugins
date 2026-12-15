@@ -138,7 +138,10 @@
             if ((dock || delivery.closest('.modal')) && cancel) cancel.textContent = delivery.dataset.hideLabel;
         }
         const error = form.querySelector('.ticketmailer-errors');
-        if (error) error.focus();
+        if (error) {
+            const missing = form.querySelector('[data-ticket-details] select[aria-required=true]:enabled:has(option[value="0"]:checked)');
+            (missing || error).focus();
+        }
         else if (!delivery.closest('.modal') && !document.querySelector('.ticketmailer-dock-switch [data-panel=draft]:focus') && !form.closest('[hidden]') && !matchMedia('(pointer: coarse)').matches) {
             const hasRecipients = ['to', 'cc', 'bcc'].some(name => form.elements['recipients_' + name].value);
             if (!hasRecipients) form.querySelector('.ticketmailer-recipient-input').focus({ preventScroll: true });
@@ -159,7 +162,7 @@
         const forms = [...delivery.querySelectorAll('[data-ticketmailer-panel] form')];
         // Capture user-editable fields only, never CSRF tokens, template selectors or editor internals.
         const values = () => forms.map(form => Array.from(form.querySelectorAll(
-            '[name=subject], [name=sender_entity], [name^=recipients_], .ticketmailer-recipient-input, ' +
+            '[name=subject], [name=sender_entity], [data-ticket-details] select, [name^=recipients_], .ticketmailer-recipient-input, ' +
             '[name=new_conversation], [name=include_history], [name^=history_attachments], ' +
             '[name^=attachments], [name^=inline_images], [name^=_filename], .ticketmailer-status select'
         ), field => field.type === 'checkbox' ? field.checked : field.value));

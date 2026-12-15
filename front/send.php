@@ -202,12 +202,18 @@ if (!PluginTicketmailerComposer::hasAllInlineImages($body_html, $uploaded_images
     $errors[] = $missing_upload;
 }
 
+if ($proactive_context !== null) {
+    $details = PluginTicketmailerTicketDetails::resolve((int) $proactive_context['entities_id'], (array) ($_POST['details'] ?? []), true, ['cc' => $parsed_cc['valid'] !== []]);
+    $errors = array_merge($errors, $details['errors']);
+}
 if ($errors !== [] && $proactive_context !== null) {
     $editor_id = 'ticketmailer-new-body';
     $body_editor = Html::textarea(['name'=>'body_html', 'value'=>$body_html, 'editor_id'=>$editor_id,
         'enable_richtext'=>true, 'enable_images'=>true, 'enable_fileupload'=>false, 'rows'=>14, 'display'=>false]);
-    Html::header(__('New email', 'ticketmailer'), $_SERVER['PHP_SELF'], 'helpdesk', 'PluginTicketmailerProactive');
+    $creation_title = PluginTicketmailerCreation::exclusive() ? __('Create ticket') : __('New email', 'ticketmailer');
+    Html::header($creation_title, $_SERVER['PHP_SELF'], 'helpdesk', 'PluginTicketmailerProactive');
     echo TemplateRenderer::getInstance()->render('@ticketmailer/compose.html.twig', [
+        'ticket_details'=>$details, 'details_url'=>$web . '/ajax/ticket_details.php',
         'proactive'=>true, 'compose_token'=>$proactive_context['token'],
         'uploaded_attachments'=>$uploaded_attachments, 'uploaded_images'=>$uploaded_images,
         'mailbox_evidence' => $mailbox_evidence,
@@ -305,12 +311,13 @@ if ($proactive_context !== null) {
     $ticket_input = PluginTicketmailerProactive::ticketInput(
         $entity, $normalized_human_subject, $parsed_to['valid'], $parsed_cc['valid'],
     );
+    $ticket_input = PluginTicketmailerTicketDetails::apply($ticket, $ticket_input, $details);
     $create_input = $ticket_input;
     if (!$ticket->can(-1, CREATE, $create_input)) {
         PluginTicketmailerConfig::displayRightError();
     }
     PluginTicketmailerProactive::saveState($proactive_context, ['phase'=>'creating', 'tickets_id'=>0]);
-    $tickets_id = (int) $ticket->add($ticket_input);
+    $tickets_id = PluginTicketmailerTicketDetails::add($ticket, $ticket_input);
     if ($tickets_id <= 0) {
         PluginTicketmailerProactive::saveState($proactive_context, ['phase'=>'open', 'tickets_id'=>0]);
         Session::addMessageAfterRedirect(__('Could not create the ticket. No email was sent.', 'ticketmailer'), true, ERROR);

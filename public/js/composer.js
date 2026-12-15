@@ -1052,11 +1052,67 @@
 		}
 	}
 
+	function initTicketDetails(form) {
+		const details = form.querySelector('[data-ticket-details]');
+		if (!details) return;
+		const fields = details.querySelector('[data-ticket-fields]');
+		const error = details.querySelector('[role=alert]');
+		const sender = form.elements.sender_entity;
+		let busy = false;
+		let blocked = details.dataset.blocked === '1';
+		form.addEventListener('submit', event => {
+			if (busy || blocked || !error.hidden) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				details.open = true;
+				details.querySelector('summary').focus();
+			}
+		}, true);
+		form.addEventListener('change', event => {
+			const field = event.target;
+			if (fields.contains(field)) field.dataset.edited = '1';
+			const affectsPriority = ['details[urgency]', 'details[impact]'].includes(field.name)
+				&& form.elements.namedItem('details[priority]')?.disabled;
+			if (field !== sender && !affectsPriority && !['details[type]', 'details[itilcategories_id]'].includes(field.name)) return;
+			const data = new FormData();
+			appendRecipientContext(form, data);
+			for (const select of fields.querySelectorAll('select')) {
+				if (!select.disabled && select.hasAttribute('data-edited')) data.set(select.name, select.value);
+			}
+			busy = true;
+			fields.inert = true;
+			sender.disabled = true;
+			queueAjax(form, (resolve, reject) => {
+				data.set('_glpi_csrf_token', getAjaxCsrf(form));
+				fetch(details.dataset.ticketDetails, {method: 'POST', body: data, headers: {
+					'X-Requested-With': 'XMLHttpRequest', 'X-Glpi-Csrf-Token': getAjaxCsrf(form),
+				}})
+					.then(response => response.json()).then(resolve, reject);
+			}).then(result => {
+				if (!result.html) throw new Error('Missing ticket fields');
+				setAjaxCsrf(form, result.csrf);
+				fields.innerHTML = result.html;
+				error.hidden = true;
+				blocked = result.blocked;
+				if (result.open) details.open = true;
+			}).catch(() => {
+				error.hidden = false;
+				details.open = true;
+			}).finally(() => {
+				busy = false;
+				fields.inert = false;
+				sender.disabled = false;
+				form.elements.namedItem(field.name)?.focus();
+			});
+		});
+	}
+
 	function initForm(form) {
 		if (form.dataset.ticketmailerInitialized) {
 			return;
 		}
 		form.dataset.ticketmailerInitialized = "true";
+		initTicketDetails(form);
 		if (form.dataset.proactive) window.ticketmailerProactiveImages(form, queueAjax, setAjaxCsrf, updateMailboxState);
 		try {
 			form.ticketmailerMailboxMatches = JSON.parse(
