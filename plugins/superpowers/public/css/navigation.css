@@ -1,0 +1,12 @@
+.sp-navigation .nav-link { gap: .35rem; }
+.sp-navigation .sp-sections-list {
+  min-width: min(16rem, 85vw);
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.sp-navigation .sp-sections-list .dropdown-header {
+  display: block;
+  padding: .6rem 1rem .25rem;
+}
+.sp-navigation .sp-sections-list .dropdown-item { gap: .5rem; }
+.sp-sections-list .trigger-fuzzy { white-space: normal; }

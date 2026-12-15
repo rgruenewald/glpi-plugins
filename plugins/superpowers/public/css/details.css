@@ -1,0 +1,10 @@
+#tabspanel.sp-tabs, #tabspanel.sp-tabs + #tabspanel-select { display: none !important; }
+#navigationheader:has(.sp-options) { overflow: visible; flex-wrap: wrap; }
+.sp-options { order: 4; margin-inline: .5rem; }
+.sp-back { order: 1; }
+.sp-options .dropdown-menu { max-height: min(72vh, var(--sp-room, 72vh)); overflow-y: auto; }
+.sp-fields-compact .sp-secondary-field:not(:has([required], [aria-required=true], .required, .is-invalid)) {
+  display: none !important;
+}
+.sp-fields-toggle::before { content: '▸ '; }
+.sp-fields-toggle[aria-expanded=true]::before { content: '▾ '; }

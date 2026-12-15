@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: superpowers\n"
+"Language: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Check the search groups and select at least one agent profile for notifications."
+msgstr ""
+
+msgid "Navigation: ticket logo link and agent shortcuts"
+msgstr ""
+
+msgid "Ticket overview: search groups, filters and refresh"
+msgstr ""
+
+msgid "Ticket details: agent actions"
+msgstr ""
+
+msgid "Agent notifications via the GLPI queue"
+msgstr ""
+
+msgid "Knowledge base: avoid duplicate headings and move update information below the article"
+msgstr ""
+
+msgid "Open tickets instead of the central dashboard for agents (requires navigation)"
+msgstr ""
+
+msgid "Modules"
+msgstr ""
+
+msgid "Paused while the previous plugin is active."
+msgstr ""
+
+msgid "Agent profiles"
+msgstr ""
+
+msgid "Saved ticket searches (JSON)"
+msgstr ""
+
+msgid "Use local search IDs, each in one group only. Example:"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Ticket notification preferences saved."
+msgstr ""
+
+msgid "New ticket"
+msgstr ""
+
+msgid "Ticket assigned to you"
+msgstr ""
+
+msgid "New reply to a ticket"
+msgstr ""
+
+msgid "All entities (%d)"
+msgstr ""
+
+msgid "Child entities"
+msgstr ""
+
+msgid "Ticket notifications"
+msgstr ""
+
+msgid "New tickets and replies to unassigned tickets"
+msgstr ""
+
+msgid "Replies to my tickets"
+msgstr ""
+
+msgid "Assignments to me"
+msgstr ""
+
+msgid "Restore inheritance"
+msgstr ""
+
+msgid "Changes apply to child entities unless overridden. All notifications are on by default."
+msgstr ""
+
+msgid "Entity"
+msgstr ""
+
+msgid "Inherited or default"
+msgstr ""
+
+msgid "Save preferences"
+msgstr ""
+
+msgid "Settings not saved. Resolve overlapping ticket email rules first."
+msgstr ""
+
+msgid "Agent notifications blocked by GLPI email rules (IDs):"
+msgstr ""

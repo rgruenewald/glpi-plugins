@@ -1,5 +1,33 @@
 # Release management
 
+## Two independent plugins
+
+The release process below is exclusively for Ticketmailer. Keep its root
+layout, release tags, catalog, package paths and version manifest independent.
+GLPI Superpowers lives in [plugins/superpowers](../plugins/superpowers/README.md).
+Use a Git checkout: root source exports omit the sibling plugin intentionally.
+Superpowers has its own VERSION and setup.php; never use the Ticketmailer
+publisher or its unprefixed version tags for Superpowers. No publication or
+Marketplace workflow for Superpowers is configured.
+
+From the repository root, with the regular Docker/Node/Playwright prerequisites
+and Compose 2.24.4+ (volume override):
+
+    python3 scripts/release/superpowers.py build
+    python3 scripts/release/superpowers.py verify
+    node --test tests/superpowers/board.test.mjs
+    for test in board notifications notifications-migration; do php tests/superpowers/$test.php || exit 1; done
+    bash tests/superpowers/integration.sh
+
+The standalone PHP tests need PHP 8.3+ and SQLite3. The archive and SHA256SUMS
+are in .cache/superpowers/package (or specify --out). The disposable stack uses
+the shared GLPI 12 and Mailpit pins, rootless Docker, and loopback ports 18763
+and 18764 (SP_HTTP_PORT and SP_MAIL_PORT). It tests only synthetic data and
+removes its own stack. Set SP_LEGACY_DIR to a trusted local agentnotifications
+source directory to include the original plugin lifecycle, modified-rule rejection
+and repeated migration/rollback test. Do not commit the legacy source.
+This does not replace Ticketmailer's release gates.
+
 ## Contract
 
 Short-lived branches and pull requests target main. Squash PRs using Conventional
