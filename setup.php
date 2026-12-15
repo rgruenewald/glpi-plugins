@@ -5,7 +5,7 @@
  * is loaded. Lifecycle callbacks live in `hook.php`.
  */
 
-define('PLUGIN_TICKETMAILER_VERSION', '2.10.0'); // x-release-please-version
+define('PLUGIN_TICKETMAILER_VERSION', '2.11.0'); // x-release-please-version
 define('PLUGIN_TICKETMAILER_MIN_GLPI', '11.0.0');
 define('PLUGIN_TICKETMAILER_MAX_GLPI', '12.0.99');
 
@@ -81,6 +81,7 @@ function plugin_init_ticketmailer(): void
     $PLUGIN_HOOKS['pre_item_add']['ticketmailer'] = [
         Ticket::class => 'PluginTicketmailerCreation::guard',
         ITILFollowup::class => 'plugin_ticketmailer_force_internal_note_private',
+        ITILSolution::class => 'PluginTicketmailerSendservice::prepareLinkedSolution',
     ];
     // Business rules can change the target entity during prepareInputForAdd.
     $PLUGIN_HOOKS['post_prepareadd']['ticketmailer'] = [

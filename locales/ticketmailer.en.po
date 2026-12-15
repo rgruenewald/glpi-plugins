@@ -846,3 +846,24 @@ msgstr "Technician"
 
 msgid "Ticket creation settings saved."
 msgstr "Ticket creation settings saved."
+
+msgid "Combine replies and solutions; allow saving without recipients"
+msgstr "Combine replies and solutions; allow saving without recipients"
+
+msgid "Check recipients. History and embedded images require email delivery."
+msgstr "Check recipients. History and embedded images require email delivery."
+
+msgid "Saved without sending an email."
+msgstr "Saved without sending an email."
+
+msgid "Save incomplete. Check the ticket before trying again."
+msgstr "Save incomplete. Check the ticket before trying again."
+
+msgid "Save"
+msgstr "Save"
+
+msgid "In progress"
+msgstr "In progress"
+
+msgid "Visible on the ticket. No email will be sent."
+msgstr "Visible on the ticket. No email will be sent."

@@ -160,6 +160,12 @@ class PluginTicketmailerConfig
         Config::setConfigurationValues('plugin:ticketmailer', $values);
     }
 
+    public static function unifiedReplies(): bool
+    {
+        return method_exists(Config::class, 'getConfigurationValues')
+            && !empty(Config::getConfigurationValues('plugin:ticketmailer', ['unified_replies'])['unified_replies']);
+    }
+
     public static function saveGlobalPreferences(array $input): void
     {
         global $DB;
@@ -168,6 +174,7 @@ class PluginTicketmailerConfig
             'timeline_newest_first' => empty($input['timeline_newest_first']) ? 0 : 1,
         ], ['entities_id' => 0]);
         self::saveInterfaceSettings($input);
+        Config::setConfigurationValues('plugin:ticketmailer', ['unified_replies' => (int) !empty($input['unified_replies'])]);
     }
 
     public static function saveEntity(

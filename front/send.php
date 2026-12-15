@@ -78,6 +78,22 @@ $recipients_cc  = $parsed_cc['valid'];
 $recipients_bcc = $parsed_bcc['valid'];
 
 $errors = [];
+$unified = $proactive_context === null && PluginTicketmailerConfig::unifiedReplies();
+$save_only = $unified && ($_POST['reply_action'] ?? '') === 'save';
+$assigned = $unified && !empty($_POST['set_assigned']);
+$solution = $unified && $set_solved ? $body_html : null;
+if (($_POST['reply_action'] ?? '') === 'save' && !$unified) {
+    PluginTicketmailerConfig::displayRightError();
+}
+if ($save_only && ($recipients_to_raw !== '' || $recipients_cc_raw !== '' || $recipients_bcc_raw !== ''
+    || !isset($_POST['recipients_to'], $_POST['recipients_cc'], $_POST['recipients_bcc'])
+    || $include_history || $selected_history_attachments || !empty($_POST['inline_images'])
+    || preg_match('/<(?:img|picture|svg|image)\b/i', $body_html))) {
+    $errors[] = __('Check recipients. History and embedded images require email delivery.', 'ticketmailer');
+}
+if ($assigned && ($set_waiting || $set_solved || !PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED))) {
+    $errors[] = __('GLPI does not allow the selected ticket status change.', 'ticketmailer');
+}
 if (PluginTicketmailerRecipients::exceedsLimit($recipients_to, $recipients_cc, $recipients_bcc)) {
     $errors[] = PluginTicketmailerRecipients::limitMessage();
 }
@@ -114,7 +130,7 @@ if (trim(strip_tags($body_html)) === '') {
 }
 if ($proactive_context !== null && $recipients_to === []) {
     $errors[] = __('At least one To recipient is required.', 'ticketmailer');
-} elseif (!PluginTicketmailerRecipients::hasAny($recipients_to, $recipients_cc, $recipients_bcc)) {
+} elseif (!$save_only && !PluginTicketmailerRecipients::hasAny($recipients_to, $recipients_cc, $recipients_bcc)) {
     $errors[] = __('At least one recipient is required (To, CC, or BCC).', 'ticketmailer');
 }
 foreach ([
@@ -206,6 +222,48 @@ if ($proactive_context !== null) {
     $details = PluginTicketmailerTicketDetails::resolve((int) $proactive_context['entities_id'], (array) ($_POST['details'] ?? []), true, ['cc' => $parsed_cc['valid'] !== []]);
     $errors = array_merge($errors, $details['errors']);
 }
+if ($save_only && !$errors) {
+    global $DB;
+    // Only the local operation is transactional. Never roll back or retry SMTP.
+    PluginTicketmailerProactive::saveState($action, ['phase' => 'saving', 'tickets_id' => $tickets_id]);
+    $DB->beginTransaction();
+    try {
+        PluginTicketmailerTimeline::validateSubmission($ticket, (int) $expected_status, $set_waiting, $set_solved);
+        if ($uploaded_attachments) {
+            // Authorize creation and linkage before recording a followup or solving.
+            PluginTicketmailerHistory::attachOutboundDocuments($ticket, $uploaded_attachments, true);
+        }
+        if ($set_solved) {
+            $ok = PluginTicketmailerSendservice::applyStatus($ticket, (int) $expected_status, Ticket::SOLVED, $solution);
+        } else {
+            $followup = new ITILFollowup();
+            $ok = (bool) $followup->add(PluginTicketmailerTimeline::preserveStatus([
+                'itemtype' => Ticket::class, 'items_id' => $tickets_id, 'users_id' => $user_id,
+                'content' => PluginTicketmailerTimeline::sanitizeHtml($body_html), 'is_private' => 0,
+                'requesttypes_id' => $requesttypes_id, '_disablenotif' => 1,
+            ]));
+            if ($ok && ($assigned || $set_waiting)) {
+                $ok = PluginTicketmailerSendservice::applyStatus($ticket, (int) $expected_status,
+                    $assigned ? Ticket::ASSIGNED : Ticket::WAITING, null);
+            }
+        }
+        if (!$ok) {
+            throw new RuntimeException('Ticket update rejected.');
+        }
+    } catch (Throwable $failure) {
+        $DB->rollBack();
+        PluginTicketmailerProactive::saveState($action, ['phase' => 'open', 'tickets_id' => $tickets_id]);
+        $errors[] = $failure instanceof InvalidArgumentException ? $failure->getMessage()
+            : __('Save incomplete. Check the ticket before trying again.', 'ticketmailer');
+    }
+    if (!$errors) {
+        $DB->commit();
+        PluginTicketmailerProactive::saveState($action, ['phase' => 'saved', 'tickets_id' => $tickets_id]);
+        Session::addMessageAfterRedirect(__('Saved without sending an email.', 'ticketmailer'), false, INFO);
+        Html::redirect(Ticket::getFormURLWithID($tickets_id));
+        exit;
+    }
+}
 if ($errors !== [] && $proactive_context !== null) {
     $editor_id = 'ticketmailer-new-body';
     $body_editor = Html::textarea(['name'=>'body_html', 'value'=>$body_html, 'editor_id'=>$editor_id,
@@ -257,6 +315,9 @@ if ($errors !== []) {
         'tickets_id'         => $tickets_id,
         'reply_token'        => $action['token'],
         'ticket'             => $ticket,
+        'unified_replies' => $unified,
+        'can_assign_status' => $unified && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED),
+        'set_assigned' => $assigned,
         'recipients_to'      => $recipients_to,
         'recipients_cc'      => $recipients_cc,
         'recipients_bcc'     => $recipients_bcc,
@@ -404,7 +465,7 @@ try {
 try {
     $delivery = PluginTicketmailerSendservice::deliver($ticket, $payload, $audit_attachments, $audit_inline,
         $mailbox_override, $mailbox_matches, $new_conversation, $requesttypes_id, $set_waiting, $set_solved, $action,
-        $proactive_context === null ? (int) $expected_status : null);
+        $proactive_context === null ? (int) $expected_status : null, $solution, $assigned);
 } catch (PluginTicketmailerAuditException | InvalidArgumentException $error) {
     $message = $error instanceof PluginTicketmailerAuditException
         ? PluginTicketmailerLogTab::outcome($error->smtpStatus, 'failed')['message']

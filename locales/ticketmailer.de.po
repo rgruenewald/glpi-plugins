@@ -846,3 +846,24 @@ msgstr "Techniker"
 
 msgid "Ticket creation settings saved."
 msgstr "Einstellungen zur Ticketerstellung gespeichert."
+
+msgid "Combine replies and solutions; allow saving without recipients"
+msgstr "Antworten und Lösungen zusammenfassen, Speichern ohne Empfänger erlauben"
+
+msgid "Check recipients. History and embedded images require email delivery."
+msgstr "Empfänger prüfen. Verlauf und eingebettete Bilder erfordern den E-Mail-Versand."
+
+msgid "Saved without sending an email."
+msgstr "Ohne E-Mail-Versand gespeichert."
+
+msgid "Save incomplete. Check the ticket before trying again."
+msgstr "Speicherung unvollständig. Bitte vor einem erneuten Versuch das Ticket prüfen."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "In progress"
+msgstr "In Bearbeitung"
+
+msgid "Visible on the ticket. No email will be sent."
+msgstr "Im Ticket öffentlich sichtbar. Es wird keine E-Mail versendet."
