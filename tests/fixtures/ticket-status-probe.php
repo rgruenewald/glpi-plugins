@@ -11,7 +11,7 @@ class Session {
     public static function addMessageAfterRedirect(string $message, ...$args): void { self::$messages[] = $message; }
 }
 class Ticket {
-    public const WAITING = 4, SOLVED = 5;
+    public const ASSIGNED = 2, WAITING = 4, SOLVED = 5;
     public array $fields = ['locations_id'=>0];
     public function getITILTemplateFromInput(array $input): ?object {
         return (object)['mandatory' => ($GLOBALS['argv'][1] === 'template-required' ? ['locations_id'=>83] : [])];

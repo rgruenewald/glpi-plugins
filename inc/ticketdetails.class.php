@@ -18,6 +18,9 @@ final class PluginTicketmailerTicketDetails
     // a category or rule assigns an actor. Leave GLPI's status decision intact.
     public static function suppressAssignmentNotification(Ticket $update): void
     {
+        if (PluginTicketmailerSendservice::isSolutionUpdate($update)) {
+            $update->input['_disablenotif'] = true;
+        }
         if (self::$creating !== null && !empty($update->input['_from_assignment'])
             && (int) self::$creating->getID() > 0
             && (int) self::$creating->getID() === (int) ($update->input['id'] ?? 0)) {

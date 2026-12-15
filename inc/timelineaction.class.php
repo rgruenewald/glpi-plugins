@@ -111,9 +111,13 @@ class PluginTicketmailerTimelineAction
             'task' => [__('Task', 'ticketmailer'), 'ti ti-checkbox', null],
             'document' => [__('Document', 'ticketmailer'), 'ti ti-paperclip', null],
         ];
+        $unified = $preferences['show_action_reply'] && PluginTicketmailerConfig::unifiedReplies();
         $main = '';
         $menu = '';
         foreach ($buttons as $key => [$label, $icon, $mode]) {
+            if ($unified && $key === 'solution') {
+                continue;
+            }
             $already_solved = $key === 'solution' && in_array((int) $ticket->getField('status'), Ticket::getSolvedStatusArray(), true);
             if (!$preferences['show_action_' . $key]
                 || (!$already_solved && in_array($key, ['task', 'solution', 'document'], true)
@@ -137,7 +141,9 @@ class PluginTicketmailerTimelineAction
             $button = '<button type="button" class="dropdown-item ticketmailer-action-' . $key . '"'
                 . $attrs . '><i class="' . $icon . ' me-2" aria-hidden="true"></i>'
                 . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</button>';
-            if ($key === 'reply') {
+            if ($unified && $key === 'internal_note') {
+                $main .= str_replace('dropdown-item', 'btn btn-outline-secondary', $button);
+            } elseif ($key === 'reply') {
                 $main = '<button type="button" class="btn btn-primary ticketmailer-action-reply"'
                     . $attrs . '><i class="' . $icon . ' me-1" aria-hidden="true"></i>'
                     . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</button>';
@@ -154,7 +160,7 @@ class PluginTicketmailerTimelineAction
                     . ' data-bs-toggle="dropdown" aria-expanded="false" aria-label="' . $more_label . '">'
                     . $group_label . '</button>';
             }
-            $dropdown = '<div class="dropdown btn-group ticketmailer-action-dropdown" role="group" aria-label="'
+            $dropdown = '<div class="dropdown btn-group ticketmailer-action-dropdown"' . ($unified ? ' data-ticket-actions="compact"' : '') . ' role="group" aria-label="'
                 . $group_label . '">' . $main;
             if ($has_reply && $menu !== '') {
                 $dropdown .= '<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="'
@@ -297,6 +303,8 @@ class PluginTicketmailerTimelineAction
             'can_set_solved' => PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::SOLVED),
             'set_waiting' => $initial_mode !== 'solution' && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::WAITING) && PluginTicketmailerConfig::setWaitingAfterSend($ticket),
             'set_solved' => $initial_mode === 'solution',
+            'unified_replies' => PluginTicketmailerConfig::unifiedReplies(),
+            'can_assign_status' => PluginTicketmailerConfig::unifiedReplies() && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED),
             'initial_mode' => $initial_mode === 'internal_note' ? 'internal_note' : 'email',
             'show_answer_templates' => $preferences['show_answer_templates'],
             'show_followup_source' => $preferences['show_followup_source'],

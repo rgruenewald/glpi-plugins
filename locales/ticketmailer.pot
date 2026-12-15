@@ -847,3 +847,24 @@ msgstr ""
 
 msgid "Ticket creation settings saved."
 msgstr ""
+
+msgid "Combine replies and solutions; allow saving without recipients"
+msgstr ""
+
+msgid "Check recipients. History and embedded images require email delivery."
+msgstr ""
+
+msgid "Saved without sending an email."
+msgstr ""
+
+msgid "Save incomplete. Check the ticket before trying again."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "Visible on the ticket. No email will be sent."
+msgstr ""

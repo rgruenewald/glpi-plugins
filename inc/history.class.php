@@ -173,7 +173,7 @@ class PluginTicketmailerHistory
      * Register sent uploads as ordinary ticket documents, keeping audit copies intact.
      * @param list<array{stored:string, filename:string, source_documents_id?:int|null}> $attachments
      */
-    public static function attachOutboundDocuments(Ticket $ticket, array $attachments): void
+    public static function attachOutboundDocuments(Ticket $ticket, array $attachments, bool $checkRights = false): void
     {
         $existing = array_filter(array_column($attachments, 'source_documents_id'));
         $public = self::files((int) $ticket->getField('id'), array_values(array_unique(array_map('intval', $existing))));
@@ -200,25 +200,30 @@ class PluginTicketmailerHistory
                 $document = new Document();
                 // Do not pass itemtype/items_id: Document::post_addItem would notify
                 // and change ticket status. Link explicitly with notifications disabled.
-                $documents_id = $document->add([
+                $document_input = [
                     'name' => $filename,
                     'entities_id' => (int) $ticket->getField('entities_id'),
                     'is_recursive' => 0,
                     '_filename' => [$prefix . $filename],
                     '_prefix_filename' => [$prefix],
                     '_only_if_upload_succeed' => 1,
-                ]);
+                ];
+                if ($checkRights && !$document->can(-1, CREATE, $document_input)) {
+                    throw new RuntimeException('Document creation denied.');
+                }
+                $documents_id = $document->add($document_input);
                 if (!$documents_id) {
                     throw new RuntimeException('Unable to create a sent GLPI document.');
                 }
                 $link = new Document_Item();
-                if (!$link->add([
+                $link_input = [
                     'documents_id' => (int) $documents_id,
                     'itemtype' => 'Ticket',
                     'items_id' => (int) $ticket->getField('id'),
                     '_do_notif' => false,
                     '_disablenotif' => 1,
-                ])) {
+                ];
+                if (($checkRights && !$link->can(-1, CREATE, $link_input)) || !$link->add($link_input)) {
                     throw new RuntimeException('Unable to attach a sent GLPI document to the ticket.');
                 }
             } finally {

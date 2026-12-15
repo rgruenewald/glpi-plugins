@@ -6,15 +6,16 @@
         const footer = panel.querySelector('.ticketmailer-actions, .ticketmailer-note-actions');
         if (!footer || !template) return;
         const fields = {
+            assigned: footer.querySelector('[name=set_assigned]'),
             waiting: footer.querySelector('[name=set_waiting], input[type=checkbox][name=pending]'),
             solved: footer.querySelector('[name=set_solved], [name=_ticketmailer_set_solved]'),
         };
-        if (!fields.waiting && !fields.solved) return;
+        if (!fields.waiting && !fields.solved && !fields.assigned) return;
         const picker = template.content.firstElementChild.cloneNode(true);
         const select = picker.querySelector('select');
         for (const [value, field] of Object.entries(fields)) {
             if (!field) {
-                select.querySelector('[value=' + value + ']').remove();
+                select.querySelector('[value=' + value + ']')?.remove();
                 continue;
             }
             const label = field.closest('label');
@@ -36,6 +37,35 @@
             select.value = target;
         });
         footer.querySelector('[type=submit], [name=add]').before(picker);
+    }
+
+    function replyAction(form) {
+        const action = form.elements.reply_action;
+        if (!action) return;
+        const button = form.querySelector('.ticketmailer-actions button[type=submit]');
+        const original = Array.from(button.childNodes);
+        const status = form.querySelector('.ticketmailer-status select');
+        const hint = form.querySelector('[data-save-hint-output]');
+        let explicit = false;
+        status?.addEventListener('change', () => { explicit = true; });
+        const sync = () => {
+            if (form.dataset.ticketmailerSending) return;
+            const empty = ['to', 'cc', 'bcc'].every(key => form.elements['recipients_' + key]?.value === '')
+                && !Array.from(form.querySelectorAll('.ticketmailer-recipient-input')).some(input => input.value.trim());
+            action.value = empty ? 'save' : 'send';
+            hint.textContent = empty ? action.dataset.saveHint : '';
+            if (empty) button.textContent = action.dataset.saveLabel;
+            else button.replaceChildren(...original);
+            if (!explicit && status && action.dataset.defaultWaiting === '1') {
+                status.value = empty ? '' : 'waiting';
+                form.elements.set_waiting.checked = !empty;
+            }
+        };
+        form.addEventListener('ticketmailer:recipients', sync);
+        form.addEventListener('input', event => {
+            if (event.target.matches('.ticketmailer-recipient-input')) sync();
+        });
+        sync();
     }
 
     function attachments(form) {
@@ -137,6 +167,7 @@
             const cancel = panel.querySelector('.ticketmailer-actions [data-ticketmailer-dock-cancel], .ticketmailer-actions [data-bs-dismiss="modal"], .ticketmailer-note-cancel');
             if ((dock || delivery.closest('.modal')) && cancel) cancel.textContent = delivery.dataset.hideLabel;
         }
+        replyAction(form);
         const error = form.querySelector('.ticketmailer-errors');
         if (error) {
             const missing = form.querySelector('[data-ticket-details] select[aria-required=true]:enabled:has(option[value="0"]:checked)');

@@ -480,6 +480,7 @@
 		function render() {
 			if (clear) clear.hidden = !recipients.length && !input.value;
 			value.value = recipients.map((recipient) => recipient.email).join(", ");
+			if (form.elements?.reply_action) form.dispatchEvent(new Event('ticketmailer:recipients'));
 			validateRecipients();
 			chips.replaceChildren();
 			recipients.forEach((recipient) => {

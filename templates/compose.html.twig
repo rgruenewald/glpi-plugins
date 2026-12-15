@@ -316,6 +316,7 @@
         <label class="ticketmailer-status">{{ __('Status afterwards', 'ticketmailer') }}
             <select class="form-select">
                 <option value="">{{ __('Unchanged', 'ticketmailer') }}</option>
+                {% if can_assign_status|default(false) %}<option value="assigned">{{ __('In progress', 'ticketmailer') }}</option>{% endif %}
                 <option value="waiting">{{ __('Waiting', 'ticketmailer') }}</option>
                 <option value="solved">{{ __('Solved', 'ticketmailer') }}</option>
             </select>
@@ -336,6 +337,15 @@
                 {{ __('Cancel', 'ticketmailer') }}
             </a>
         {% endif %}
+        {% endif %}
+        {% if unified_replies|default(false) and not proactive %}
+            <input type="hidden" name="reply_action" value="send"
+                   data-save-label="{{ __('Save', 'ticketmailer') }}"
+                   data-save-hint="{{ __('Visible on the ticket. No email will be sent.', 'ticketmailer') }}"
+                   data-default-waiting="{{ set_waiting and not errors ? 1 : 0 }}">
+            {% if can_assign_status|default(false) %}
+                <label hidden><input type="checkbox" name="set_assigned" value="1" {% if set_assigned|default(false) %}checked{% endif %}></label>
+            {% endif %}
         {% endif %}
         {% if not proactive and can_set_waiting|default(false) %}<label class="form-check form-switch d-inline-flex align-items-center mb-0 px-2"
                title="{{ __('Set ticket status to waiting after sending.', 'ticketmailer') }}">
@@ -364,6 +374,7 @@
             {{ proactive ? __('Create ticket and send', 'ticketmailer') : __('Send email', 'ticketmailer') }}
         </button>
     </div>
+    {% if unified_replies|default(false) %}<div class="small text-secondary" data-save-hint-output role="status"></div>{% endif %}
 </form>
 </div>
 {% if native_followup_form %}

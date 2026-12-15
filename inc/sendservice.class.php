@@ -2,9 +2,59 @@
 /** Shared irreversible delivery boundary for replies and new outbound tickets. */
 class PluginTicketmailerSendservice
 {
+    private static ?ITILSolution $activeSolution = null;
+
+    public static function isSolutionUpdate(Ticket $ticket): bool
+    {
+        if (self::$activeSolution === null) {
+            return false;
+        }
+        // GLPI recursively updates duplicate tickets with just id and status,
+        // losing both _trigger and _disablenotif inside ITILSolution::add().
+        return ($ticket->input['_trigger'] ?? null) === self::$activeSolution
+            || in_array((int) ($ticket->input['status'] ?? 0), [Ticket::SOLVED, Ticket::CLOSED], true);
+    }
+
+    public static function prepareLinkedSolution(ITILSolution $record): void
+    {
+        if (self::$activeSolution !== null && !empty($record->input['_linked_ticket'])
+            && ($record->input['itemtype'] ?? null) === Ticket::class) {
+            $record->input['_disable_auto_assign'] = true;
+            $record->input['_disablenotif'] = true;
+        }
+    }
+
+    // ITILSolution owns the parent status, duplicate propagation and approval lifecycle.
+    public static function applyStatus(Ticket $ticket, int $expected, int $target, ?string $solution): bool
+    {
+        $id = (int) $ticket->getField('id');
+        if (!$ticket->getFromDB($id) || (int) $ticket->getField('status') !== $expected
+            || !PluginTicketmailerTimeline::canChangeStatus($ticket, $target)) {
+            return false;
+        }
+        if ($target === Ticket::SOLVED && $solution !== null) {
+            $input = ['itemtype' => Ticket::class, 'items_id' => $id, 'content' => PluginTicketmailerTimeline::sanitizeHtml($solution),
+                'solutiontypes_id' => 0, '_disablenotif' => true, '_disable_auto_assign' => true];
+            $record = new ITILSolution();
+            if (!$record->can(-1, CREATE, $input)) {
+                return false;
+            }
+            self::$activeSolution = $record;
+            try {
+                return $record->add($input) && $ticket->getFromDB($id)
+                    && in_array((int) $ticket->getField('status'), [Ticket::SOLVED, Ticket::CLOSED], true);
+            } finally {
+                self::$activeSolution = null;
+            }
+        }
+        return $ticket->update(['id' => $id, 'status' => $target, '_disablenotif' => 1])
+            && $ticket->getFromDB($id) && (int) $ticket->getField('status') === $target;
+    }
+
     public static function deliver(Ticket $ticket, array $payload, array $audit_attachments, array $audit_inline,
         bool $mailbox_override, array $mailbox_matches, bool $new_conversation, int $requesttypes_id,
-        bool $set_waiting, bool $set_solved, ?array $proactive_context = null, ?int $expected_status = null): array
+        bool $set_waiting, bool $set_solved, ?array $proactive_context = null, ?int $expected_status = null,
+        ?string $solution = null, bool $assigned = false): array
     {
         if (!$ticket->getFromDB((int) $ticket->getField('id')) || !PluginTicketmailerConfig::canSendOnTicket($ticket)) {
             throw new InvalidArgumentException(__('Not allowed.', 'ticketmailer'));
@@ -14,6 +64,9 @@ class PluginTicketmailerSendservice
         }
         PluginTicketmailerTimeline::validateSubmission($ticket,
             $expected_status ?? (int) $ticket->getField('status'), $set_waiting, $set_solved);
+        if ($assigned && ($set_waiting || $set_solved || !PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED))) {
+            throw new InvalidArgumentException(__('GLPI does not allow the selected ticket status change.', 'ticketmailer'));
+        }
         $tickets_id = (int) $ticket->getField('id');
         $original_status = (int) $ticket->getField('status');
         $subject = $payload['subject'];
@@ -80,17 +133,9 @@ class PluginTicketmailerSendservice
                 );
                 $timeline_recorded = true;
                 $followups_id = (int) $timeline['followups_id'];
-                if ($set_waiting || $set_solved) {
-                    $target = $set_solved ? Ticket::SOLVED : Ticket::WAITING;
-                    // Recheck after SMTP too: a concurrent edit must not be overwritten.
-                    $status_updated = $ticket->getFromDB($tickets_id)
-                        && (int) $ticket->getField('status') === $original_status
-                        && PluginTicketmailerTimeline::canChangeStatus($ticket, $target)
-                        && $ticket->update([
-                            'id' => $tickets_id,
-                            'status' => $target,
-                            '_disablenotif' => 1,
-                        ]) && $ticket->getFromDB($tickets_id) && (int) $ticket->getField('status') === $target;
+                if ($set_waiting || $set_solved || $assigned) {
+                    $target = $assigned ? Ticket::ASSIGNED : ($set_solved ? Ticket::SOLVED : Ticket::WAITING);
+                    $status_updated = self::applyStatus($ticket, $original_status, $target, $solution);
                     if (!$status_updated) {
                         Session::addMessageAfterRedirect(
                             __('The email was sent, but the ticket status could not be changed. Check the current ticket status. Do not send the email again.', 'ticketmailer'),

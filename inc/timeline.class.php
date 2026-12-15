@@ -23,11 +23,14 @@ class PluginTicketmailerTimeline
     public static function canChangeStatus(Ticket $ticket, int $target): bool
     {
         if (!$ticket->isNotSolved() || (int) $ticket->getField('status') === $target
-            || !in_array($target, [Ticket::WAITING, Ticket::SOLVED], true)
+            || !in_array($target, [Ticket::WAITING, Ticket::SOLVED, Ticket::ASSIGNED], true)
             || !Session::haveRight('ticket', UPDATE) || !$ticket->canUpdateItem()
             || !Session::haveAccessToEntity((int) $ticket->getField('entities_id')) || !$ticket->canViewItem()
             || !Ticket::isAllowedStatus($ticket->getField('status'), $target)) {
             return false;
+        }
+        if ($target === Ticket::ASSIGNED) {
+            return $ticket->countUsers(CommonITILActor::ASSIGN) > 0 || $ticket->countGroups(CommonITILActor::ASSIGN) > 0;
         }
         if ($target === Ticket::SOLVED) {
             if (!$ticket->canSolve() || !$ticket->checkRequiredFieldsFilled()) {

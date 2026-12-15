@@ -1,6 +1,108 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Access to constant ASSIGNED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 3
+			path: front/send.php
+
+		-
+			message: '#^Access to constant ASSIGNED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Access to constant ASSIGNED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/timeline.class.php
+
+		-
+			message: '#^Access to constant ASSIGNED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/timelineaction.class.php
+
+		-
+			message: '#^Instantiated class ITILFollowup not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: front/send.php
+
+		-
+			message: '#^Class Ticket not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: front/send.php
+
+		-
+			message: '#^Constant CREATE not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: inc/history.class.php
+
+		-
+			message: '#^Access to constant CLOSED on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Class Ticket not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Property PluginTicketmailerSendservice::\$activeSolution has unknown class ITILSolution as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerSendservice::isSolutionUpdate\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerSendservice::applyStatus\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Parameter \$record of method PluginTicketmailerSendservice::prepareLinkedSolution\(\) has invalid type ITILSolution\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Instantiated class ITILSolution not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Constant CREATE not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: inc/sendservice.class.php
+
+		-
+			message: '#^Access to constant ASSIGN on an unknown class CommonITILActor\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/timeline.class.php
+
+		-
+			message: '#^Class ITILSolution not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: setup.php
+
+		-
 			message: '#^Call to static method canView\(\) on an unknown class User\.$#'
 			identifier: class.notFound
 			count: 1
@@ -261,7 +363,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 43
+			count: 44
 			path: front/config.form.php
 
 		-
@@ -447,13 +549,13 @@ parameters:
 		-
 			message: '#^Access to constant SOLVED on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 3
 			path: front/send.php
 
 		-
 			message: '#^Access to constant WAITING on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 3
 			path: front/send.php
 
 		-
@@ -465,7 +567,7 @@ parameters:
 		-
 			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 5
+			count: 6
 			path: front/send.php
 
 		-
@@ -495,7 +597,7 @@ parameters:
 		-
 			message: '#^Call to static method getFormURLWithID\(\) on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 3
+			count: 4
 			path: front/send.php
 
 		-
@@ -531,7 +633,7 @@ parameters:
 		-
 			message: '#^Call to static method redirect\(\) on an unknown class Html\.$#'
 			identifier: class.notFound
-			count: 5
+			count: 6
 			path: front/send.php
 
 		-
@@ -561,7 +663,7 @@ parameters:
 		-
 			message: '#^Constant INFO not found\.$#'
 			identifier: constant.notFound
-			count: 1
+			count: 2
 			path: front/send.php
 
 		-
@@ -573,7 +675,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 22
+			count: 26
 			path: front/send.php
 
 		-
@@ -807,13 +909,13 @@ parameters:
 		-
 			message: '#^Call to static method setConfigurationValues\(\) on an unknown class Config\.$#'
 			identifier: class.notFound
-			count: 1
+			count: 2
 			path: inc/config.class.php
 
 		-
 			message: '#^Class Config not found\.$#'
 			identifier: class.notFound
-			count: 1
+			count: 2
 			path: inc/config.class.php
 
 		-
@@ -1197,7 +1299,7 @@ parameters:
 		-
 			message: '#^Access to constant SOLVED on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 1
+			count: 4
 			path: inc/sendservice.class.php
 
 		-
@@ -1227,7 +1329,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 2
+			count: 3
 			path: inc/sendservice.class.php
 
 		-

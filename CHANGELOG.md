@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.11.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.10.0...v2.11.0) (2026-12-15)
+
+### Features
+
+* Enable **Combine replies and solutions** under Ticket actions to put Answer and Internal note side by side. Choose Solved in the reply to record a GLPI solution. With no To, CC or BCC address, Save records a public entry without email. Use Internal note for private information. Embedded images and mail history require recipients.
+* Optionally use Ticketmailer for manual ticket creation by entity and profile. Standard creation remains the default. Collector and API requests stay on their original paths.
+
+### Upgrade notes
+
+* Finish drafts and back up the database, plugin files and documents. Replace the plugin, run the GLPI plugin upgrade and reload open pages. Neither feature is enabled automatically. No new schema migration or SMTP configuration is needed from 2.10.0.
+* GLPI 12.0.x remains primary and 11.0.x remains supported. Check the ticket and delivery log before retrying an incomplete operation.
+
 ## [2.10.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.9.1...v2.10.0) (2026-12-15)
 
 ### Features

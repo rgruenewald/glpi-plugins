@@ -194,7 +194,17 @@ Related feature under verification: [Exclusive manual ticket creation](exclusive
 
 ## Approved extension: configurable ticket actions
 
-The grouped plugin action bar has independently selectable Answer, Task, Solution,
+Optional unified replies (off by default) replace the Solution shortcut with the
+status selector and place Internal note beside Answer. This mode does not require
+another plugin. Only existing-ticket replies with explicit save intent and all
+three recipient fields present and empty may bypass SMTP. Such entries are public,
+not private notes. Reject invalid recipients, embedded images and email history on
+this path. Save an ordinary followup or, for Solved, a native ITILSolution. For a
+sent solution, record the outbound followup before adding the native solution.
+Suppress redundant GLPI notifications and never retry SMTP on status failure.
+Explicit status choices take precedence over recipient-dependent defaults.
+
+In the default mode, the grouped plugin action bar has independently selectable Answer, Task, Solution,
 Document and Internal note buttons. Task/Document open native GLPI forms. Solution
 opens the plugin email modal with solved=true and waiting=false; Internal note
 opens the same modal with private-note mode selected. Native rights still apply.
