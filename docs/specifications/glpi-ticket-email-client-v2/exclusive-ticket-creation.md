@@ -1,6 +1,6 @@
-# Exclusive manual ticket creation (proposal for A14)
+# Exclusive manual ticket creation (A14 extension)
 
-Status: implemented on the feature branch, not cleared for release.
+Status: implemented, unreleased.
 This document does not change the shipped A14 contract. Applies to GLPI 12 and 11.
 
 ## Feasibility and limits
@@ -46,8 +46,10 @@ On 12.0.3 and 11.0.14, tests/e2e/exclusive-creation.spec.js covers cached menu
 and search, the direct URL, contextual links, stale native add, single and bulk
 Kanban writes, sender changes, category selection, retention of valid user edits
 during refresh, mandatory location and its focus recovery, hidden impact, readonly
-urgency, assignment denial, the stored phone source, Mailpit, public followup,
-notification queue and rollback via an explicit standard override. The full
+urgency, invalid and authorized assignment, the stored phone source, Mailpit,
+public followup and rollback via the configuration form. With native email
+notifications enabled, assignment queues nothing and an ordinary update queues
+mail. The suite also covers expired sessions, forged targets and SMTP outage. The full
 tests/e2e/compose.spec.js suite also passed on both versions, including validation
 recovery, single delivery, SMTP outage and channel isolation.
 
@@ -67,8 +69,8 @@ Additional live probes on both versions confirmed:
   audit and no public followup, and surfaced the failure to the user.
 
 The subdirectory, profile and noninteractive route checks in
-tests/interface-regressions.php remain doubles. The live probes above are local
-fixture evidence, not yet automated in CI, and must be rerun for a release candidate.
+tests/interface-regressions.php remain doubles. Prefix, profile switch, API and collector probes are local
+fixture evidence, not automated in CI. Repeat them for release candidates.
 
 ## Acceptance criteria
 

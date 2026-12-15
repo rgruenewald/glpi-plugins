@@ -4,6 +4,10 @@
 
 These notes explain the behavior relevant to users and administrators since the previous wiki, which described 2.4.0. They are not a replacement for release artifacts or the full changelog. Check your installed version before assuming an unreleased feature is available.
 
+## Unreleased: manual ticket creation
+
+Administrators can route manual creation through Ticketmailer by entity and central profile. The default remains GLPI standard. The composer now includes ticket details and checks GLPI ticket templates. No schema migration is required.
+
 ## 2.9.0 source tree: deferred compose loading and docked editor
 
 Check **Releases** for available packages. The 2.9.0 source tree includes these changes:

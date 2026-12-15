@@ -83,6 +83,10 @@ ROOT=. bash scripts/verify/score.sh
 # optional: docker compose up -d --build → README smoke checks
 ```
 
+## Manual ticket creation
+
+`PluginTicketmailerCreation` resolves `creation_<entity>_<profile>` in `plugin:ticketmailer` config, then profile 0 (entity default), then standard. Exclusive mode routes central creation to `front/new.php` and guards native form and Kanban adds. It is independent of reply policy. `PluginTicketmailerTicketDetails` resolves template constraints on display, refresh and submit. An assigned technician starts the ticket as assigned to avoid an extra native status update.
+
 ## Proactive email
 
 Central-interface users with ticket CREATE and UPDATE in the active entity can open **New email** under Assistance. Opening or cancelling creates no ticket. On send, To becomes requesters and CC becomes observers; BCC is delivery-only but remains visible in the audit and timeline. Existing unique active users are linked by email; otherwise GLPI email actors are used without creating accounts. The selected authorized sender entity determines the ticket entity and signature without changing the active GLPI entity. GLPI business rules and mandatory ticket-template fields remain effective; a mismatch between the created ticket and sender entity or missing post-create permission blocks delivery. The ticket description starts with a single period (`.`) and the sent email is the first message followup. Creation notifications are suppressed. A durable per-action state and filesystem lock prevent repeat ticket creation and SMTP retries. Interrupted creation is fail-closed and needs manual inspection. Temporary uploads expire after 24 hours and are cleaned on the next new-email visit; no draft body is stored. Replies and proactive messages share Sendservice. GLPI 12 is primary; GLPI 11 remains supported. GLPI 10 is not supported.

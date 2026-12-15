@@ -76,6 +76,15 @@ Open the plugin configuration. Save global changes with **Save global settings**
 ### New email
 
 In **Assistance → New email**, write a proactive message without first creating a ticket. **Create ticket and send** creates the ticket in the entity selected in Sender, then sends and records the message. At least one To recipient is required. To recipients become requesters; CC recipients become observers. BCC recipients are visible to ticket readers but do not become observers. Sender lists authorized entities with their configured email address; its selection determines the ticket entity and signature without changing the active GLPI entity. This action requires ticket creation and update rights in the central interface. The entity signature is appended at send time. Cancelling creates no ticket. Ticket-template mandatory fields and business rules still apply; if creation or post-create authorization fails, no email is sent. Failed or uncertain delivery must be checked on the existing ticket before any manual retry. Incoming replies require a configured GLPI mail collector and reply routing; the ticket marker alone does not retrieve mail.
+
+### Manual ticket creation
+
+In **Ticket creation**, select an entity and save its default or an exception for a central profile. The profile setting takes precedence over the entity default. **GLPI standard** keeps native creation and **New email** separate. It is the initial setting and also restores native creation for an individual profile. The reply policy is independent.
+
+With **Ticketmailer only**, **Create ticket** and the ticket list’s **Add** open the email composer. There is no separate **New email** entry or option to skip the acknowledgement. Native form submissions, Kanban quick creation and linked creation are blocked. Existing tickets, Self-Service, mail collectors, APIs and automated creation are unaffected.
+
+Before enabling this mode, test the sender address, SMTP, ticket creation, read and update rights and the effective GLPI ticket templates for each affected profile. Start with one profile. If a template requires unsupported fields, creation stops rather than opening the native form.
+
 ### Configurable ticket actions
 
 Global settings select the buttons in Ticketmailer's grouped action bar: Answer,

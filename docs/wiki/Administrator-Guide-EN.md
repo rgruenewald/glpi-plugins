@@ -34,6 +34,14 @@ Where supported, users can save preferences for the effective template, signatur
 
 Hiding fields changes neither permissions nor server validation. Check that required inputs are available or have valid defaults.
 
+## Manual ticket creation
+
+In **Ticket creation**, select an entity and save its default or an exception for a central profile. The profile setting takes precedence over the entity default. **GLPI standard** keeps native creation and **New email** separate. It is the initial setting and also restores native creation for an individual profile. The reply policy is independent.
+
+With **Ticketmailer only**, **Create ticket** and the ticket list’s **Add** open the email composer. There is no separate **New email** entry or option to skip the acknowledgement. Native form submissions, Kanban quick creation and linked creation are blocked. Existing tickets, Self-Service, mail collectors, APIs and automated creation are unaffected.
+
+Before enabling this mode, test the sender address, SMTP, ticket creation, read and update rights and the effective GLPI ticket templates for each affected profile. Start with one profile. If a template requires unsupported fields, creation stops rather than opening the native form.
+
 ## Reply policy and native Answer
 
 Policies are evaluated for the ticket’s entity and active profile. Precedence is exact entity/profile policy, then entity-wide policy, then the global default (available).
