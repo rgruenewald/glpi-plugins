@@ -237,7 +237,10 @@ class PluginTicketmailerHistory
     /** Quote only the public message, including inside previously quoted legacy mail. */
     public static function quoteContent(string $html, bool $outbound = false): string
     {
-        if (stripos($html, 'ticketmailer-followup') === false && stripos($html, 'ticketemailclient-followup') === false) {
+        if (stripos($html, 'ticketmailer-followup') === false
+            && stripos($html, 'ticketemailclient-followup') === false
+            && stripos($html, '<dl') === false
+        ) {
             return $outbound ? '' : $html;
         }
         $document = new DOMDocument();
@@ -253,6 +256,13 @@ class PluginTicketmailerHistory
         $bodyMarker = $hasMarker('-body');
         // A stripped inner wrapper can leave recipient headers beside an orphaned body.
         if ($xpath->query("//*[$bodyMarker][not(parent::div[$marker])]")->length > 0) {
+            return '';
+        }
+        // Older quoted mail can lose both CSS classes. Do not guess where the
+        // message starts when a delivery header survives outside its wrapper.
+        $header = "preceding-sibling::p/strong[normalize-space(.)='GLPI Ticket Email Client']"
+            . " or dt[translate(normalize-space(.), 'bc', 'BC')='BCC']";
+        if ($xpath->query("//dl[$header][not(parent::div[$marker])]")->length > 0) {
             return '';
         }
         $envelopes = $xpath->query("//div[$marker]");

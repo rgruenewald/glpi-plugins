@@ -17,6 +17,12 @@ final class HistoryTest extends TestCase
             . '<div class="ticketmailer-followup-body">Reply<blockquote>' . $legacy . '</blockquote></div></div>';
         $damaged = str_replace(' class="ticketemailclient-followup"', '', $outer);
         self::assertSame('', PluginTicketmailerHistory::quoteContent($damaged, true));
+        $stripped = '<div><p><strong>GLPI Ticket Email Client</strong></p>'
+            . '<dl><dt>BCC</dt><dd>blind@example.test</dd></dl><div>Old message</div></div>';
+        self::assertSame('', PluginTicketmailerHistory::quoteContent(str_replace($legacy, $stripped, $outer), true));
+        self::assertSame('', PluginTicketmailerHistory::quoteContent('<blockquote>' . $stripped . '</blockquote>'));
+        $ordinary = '<dl><dt>Contact</dt><dd>author@example.test</dd></dl>';
+        self::assertSame($ordinary, PluginTicketmailerHistory::quoteContent($ordinary));
         $quote = PluginTicketmailerHistory::quoteContent($outer . '<p>outside@example.test</p>', true);
         self::assertSame('', PluginTicketmailerHistory::quoteContent('<p>BCC: lost-marker@example.test</p>', true));
         self::assertStringContainsString('Grüße', $quote);
