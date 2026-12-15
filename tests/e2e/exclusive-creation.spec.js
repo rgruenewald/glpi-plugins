@@ -17,7 +17,13 @@ function policy(entity, profile, mode) {
   sql(`INSERT INTO glpi_configs(context,name,value) VALUES ('plugin:ticketmailer','creation_${entity}_${profile}','${mode}') ON DUPLICATE KEY UPDATE value=VALUES(value)`);
 }
 
-test('exclusive creation routes to composer, enforces templates, and standard override restores native', async ({ page, request }) => {
+for (const assignment of ['manual', 'automatic']) {
+  test('exclusive creation routes to composer with ' + assignment + ' assignment', async ({ page, request }) => {
+    await verifyCreation(page, request, assignment);
+  });
+}
+
+async function verifyCreation(page, request, assignment) {
   const data = fixture('status-required');
   const entity = data.entity;
   const { login: writer, profile } = data.users.writer;
@@ -91,9 +97,13 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
     await expect(page.locator('[name=sender_entity]')).toBeEnabled();
   }
   const child = sql(`SELECT entities_id FROM glpi_tickets WHERE id=${data.childTicket}`);
+  await page.selectOption('[name="details[locations_id]"]', String(data.location));
   await change('[name=sender_entity]', child);
   await expect(details.locator('[name="details[locations_id]"] option[value="' + data.location + '"]')).toHaveCount(0);
+  sql(`INSERT INTO glpi_tickettemplatepredefinedfields(tickettemplates_id,num,value) VALUES (${template},83,'${data.location}')`);
   await change('[name=sender_entity]', String(entity));
+  await expect(details.locator('[name="details[locations_id]"]')).toHaveValue(String(data.location));
+  sql(`DELETE FROM glpi_tickettemplatepredefinedfields WHERE tickettemplates_id=${template} AND num=83`);
   await change('[name="details[itilcategories_id]"]', category);
   await expect(details.locator('[name="details[urgency]"]')).toHaveValue('5');
   const subject = 'Exclusive phone ' + Date.now();
@@ -116,7 +126,18 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
   await expect(page.locator('.ticketmailer-errors')).toContainText('Invalid ticket details');
   expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + subject + "'")).toBe('0');
   await expect(details.locator('[name="details[locations_id]"]')).toHaveValue(String(data.location));
-  await details.locator('[name="details[_users_id_assign]"]').selectOption(assignee);
+  if (assignment === 'automatic') {
+    sql(`UPDATE glpi_itilcategories SET users_id=${assignee} WHERE id=${otherCategory}`);
+    compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '-r', String.raw`
+      require '/var/www/html/vendor/autoload.php';
+      (new Glpi\Kernel\Kernel())->boot();
+      $_SESSION['glpicronuserrunning'] = 'e2e-fixtures';
+      if (!(new Entity())->update(['id'=>${entity}, 'auto_assign_mode'=>Entity::AUTO_ASSIGN_CATEGORY_HARDWARE])) exit(1);
+    `);
+    await expect(details.locator('[name="details[_users_id_assign]"]')).toHaveValue('0');
+  } else {
+    await details.locator('[name="details[_users_id_assign]"]').selectOption(assignee);
+  }
   const active = sql(`SELECT is_active FROM glpi_notifications WHERE id=${updateNotification}`);
   const flags = "context='core' AND name IN ('use_notifications','notifications_mailing')";
   const original = sql(`SELECT name,value FROM glpi_configs WHERE ${flags}`).split('\n');
@@ -164,7 +185,7 @@ test('exclusive creation routes to composer, enforces templates, and standard ov
     add: '1', _glpi_csrf_token: nativeToken, entities_id: entity, name: blockedSubject, content: '.',
   } });
   expect(sql("SELECT COUNT(*) FROM glpi_tickets WHERE name='" + blockedSubject + "'")).toBe('1');
-});
+}
 
 test('configuration form saves entity policy and profile override restores native creation', async ({ page }) => {
   const superProfile = sql("SELECT id FROM glpi_profiles WHERE name='Super-Admin'");

@@ -317,7 +317,7 @@ if ($proactive_context !== null) {
         PluginTicketmailerConfig::displayRightError();
     }
     PluginTicketmailerProactive::saveState($proactive_context, ['phase'=>'creating', 'tickets_id'=>0]);
-    $tickets_id = (int) $ticket->add($ticket_input);
+    $tickets_id = PluginTicketmailerTicketDetails::add($ticket, $ticket_input);
     if ($tickets_id <= 0) {
         PluginTicketmailerProactive::saveState($proactive_context, ['phase'=>'open', 'tickets_id'=>0]);
         Session::addMessageAfterRedirect(__('Could not create the ticket. No email was sent.', 'ticketmailer'), true, ERROR);

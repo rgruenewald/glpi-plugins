@@ -1640,6 +1640,24 @@ parameters:
 			path: inc/creation.class.php
 
 		-
+			message: '#^Property PluginTicketmailerTicketDetails\:\:\$creating has unknown class Ticket as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTicketDetails\:\:add\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
+			message: '#^Parameter \$update of method PluginTicketmailerTicketDetails\:\:suppressAssignmentNotification\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/ticketdetails.class.php
+
+		-
 			message: '#^Parameter \$ticket of method PluginTicketmailerTicketDetails\:\:apply\(\) has invalid type Ticket\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1654,7 +1672,7 @@ parameters:
 		-
 			message: '#^Class Ticket not found\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 3
 			path: setup.php
 
 		-

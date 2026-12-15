@@ -2,6 +2,29 @@
 /** One server-side field model for initial display, template changes and send. */
 final class PluginTicketmailerTicketDetails
 {
+    private static ?Ticket $creating = null;
+
+    public static function add(Ticket $ticket, array $input): int
+    {
+        self::$creating = $ticket;
+        try {
+            return (int) $ticket->add($input);
+        } finally {
+            self::$creating = null;
+        }
+    }
+
+    // GLPI does not propagate _disablenotif to the nested status update when
+    // a category or rule assigns an actor. Leave GLPI's status decision intact.
+    public static function suppressAssignmentNotification(Ticket $update): void
+    {
+        if (self::$creating !== null && !empty($update->input['_from_assignment'])
+            && (int) self::$creating->getID() > 0
+            && (int) self::$creating->getID() === (int) ($update->input['id'] ?? 0)) {
+            $update->input['_disablenotif'] = true;
+        }
+    }
+
     private static function choices(string $table, string $label, array $where): array
     {
         global $DB;
@@ -105,7 +128,8 @@ final class PluginTicketmailerTicketDetails
             $isLocked = isset($locked[$key]);
             $raw = $isLocked ? $default : ($posted[$key] ?? $default);
             $value = filter_var($raw, FILTER_VALIDATE_INT);
-            if ($value === false || !isset($choices[$value])) {
+            $valid = $value !== false && isset($choices[$value]);
+            if (!$valid) {
                 if ($isLocked || isset($predefined[$key]) && !isset($posted[$key])) {
                     $blocked = true;
                 } elseif ($submit) {
@@ -129,7 +153,8 @@ final class PluginTicketmailerTicketDetails
             if (!isset($hidden[$key])) {
                 $fields[$key] = compact('label', 'choices', 'value', 'required') + [
                     'locked' => $isLocked,
-                    'edited' => $submit && isset($posted[$key]) && (string) $value !== (string) $default,
+                    'edited' => !$isLocked && $valid && isset($posted[$key])
+                        && (!$submit || (string) $value !== (string) $default),
                 ];
             }
         }

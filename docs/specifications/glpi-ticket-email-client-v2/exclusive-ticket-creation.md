@@ -45,10 +45,10 @@ block submission. This is intentionally more restrictive than the native form.
 On 12.0.3 and 11.0.14, tests/e2e/exclusive-creation.spec.js covers cached menu
 and search, the direct URL, contextual links, stale native add, single and bulk
 Kanban writes, sender changes, category selection, retention of valid user edits
-during refresh, mandatory location and its focus recovery, hidden impact, readonly
+during refresh, new defaults after invalidating a location, mandatory location and its focus recovery, hidden impact, readonly
 urgency, invalid and authorized assignment, the stored phone source, Mailpit,
 public followup and rollback via the configuration form. With native email
-notifications enabled, assignment queues nothing and an ordinary update queues
+notifications enabled, manual and category assignment queue nothing and an ordinary update queues
 mail. The suite also covers expired sessions, forged targets and SMTP outage. The full
 tests/e2e/compose.spec.js suite also passed on both versions, including validation
 recovery, single delivery, SMTP outage and channel isolation.

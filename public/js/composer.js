@@ -1057,7 +1057,6 @@
 		if (!details) return;
 		const fields = details.querySelector('[data-ticket-fields]');
 		const error = details.querySelector('[role=alert]');
-		const edited = new Set(Array.from(fields.querySelectorAll('select[data-edited]'), field => field.name));
 		const sender = form.elements.sender_entity;
 		let busy = false;
 		let blocked = details.dataset.blocked === '1';
@@ -1071,12 +1070,12 @@
 		}, true);
 		form.addEventListener('change', event => {
 			const field = event.target;
-			if (fields.contains(field)) edited.add(field.name);
+			if (fields.contains(field)) field.dataset.edited = '1';
 			if (field !== sender && !['details[type]', 'details[itilcategories_id]'].includes(field.name)) return;
 			const data = new FormData();
 			appendRecipientContext(form, data);
 			for (const select of fields.querySelectorAll('select')) {
-				if (!select.disabled && edited.has(select.name)) data.set(select.name, select.value);
+				if (!select.disabled && select.hasAttribute('data-edited')) data.set(select.name, select.value);
 			}
 			busy = true;
 			fields.inert = true;

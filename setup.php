@@ -75,6 +75,9 @@ function plugin_init_ticketmailer(): void
         = 'PluginTicketmailerTimelineAction::getAnswerActions';
     $PLUGIN_HOOKS['timeline_actions']['ticketmailer']
         = 'PluginTicketmailerTimelineAction::displayActions';
+    $PLUGIN_HOOKS['pre_item_update']['ticketmailer'] = [
+        Ticket::class => 'PluginTicketmailerTicketDetails::suppressAssignmentNotification',
+    ];
     $PLUGIN_HOOKS['pre_item_add']['ticketmailer'] = [
         Ticket::class => 'PluginTicketmailerCreation::guard',
         ITILFollowup::class => 'plugin_ticketmailer_force_internal_note_private',

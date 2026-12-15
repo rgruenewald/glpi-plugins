@@ -85,7 +85,7 @@ ROOT=. bash scripts/verify/score.sh
 
 ## Manual ticket creation
 
-`PluginTicketmailerCreation` resolves `creation_<entity>_<profile>` in `plugin:ticketmailer` config, then profile 0 (entity default), then standard. Exclusive mode routes central creation to `front/new.php` and guards native form and Kanban adds. It is independent of reply policy. `PluginTicketmailerTicketDetails` resolves template constraints on display, refresh and submit. An assigned technician starts the ticket as assigned to avoid an extra native status update.
+`PluginTicketmailerCreation` resolves `creation_<entity>_<profile>` in `plugin:ticketmailer` config, then profile 0 (entity default), then standard. Exclusive mode routes central creation to `front/new.php` and guards native form and Kanban adds. It is independent of reply policy. `PluginTicketmailerTicketDetails` resolves template constraints on display, refresh and submit. An explicitly chosen technician starts the ticket as assigned. During composer creation only, a nested GLPI assignment update for that ticket inherits notification suppression without changing the status chosen by GLPI.
 
 ## Proactive email
 
