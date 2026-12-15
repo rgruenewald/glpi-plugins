@@ -92,9 +92,9 @@ def check(root=ROOT, tag=None):
     return meta
 
 
-def files(root):
+def files(root, paths=PACKAGE_PATHS):
     result = []
-    for name in PACKAGE_PATHS:
+    for name in paths:
         path = root / name
         if not path.exists() or path.is_symlink():
             raise ValueError("Missing or symlinked package path: " + name)
@@ -173,6 +173,31 @@ def write_checksums(out):
     (out / "SHA256SUMS").write_text("".join(hashlib.sha256((out / n).read_bytes()).hexdigest() + "  " + n + "\n" for n in names))
 
 
+def write_archive(archive, entries, epoch):
+    # USTAR, sorted paths, fixed metadata, no gzip filename or wall-clock timestamp.
+    with archive.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch, compresslevel=9) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+            for name, path in sorted(entries.items()):
+                data = path.read_bytes()
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                info.mtime = epoch
+                info.mode = 0o644
+                info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                tar.addfile(info, io.BytesIO(data))
+
+
+def check_archive(tar, members, expected):
+    if [m.name for m in members] != sorted(expected):
+        raise ValueError("Unexpected, duplicate, unsorted or missing archive members")
+    for member in members:
+        if not member.isfile() or member.mode != 0o644 or member.uid or member.gid:
+            raise ValueError("Unsafe archive entry")
+        if tar.extractfile(member).read() != expected[member.name].read_bytes():
+            raise ValueError("Archive content differs: " + member.name)
+
+
 def build(root, out, epoch):
     meta = check(root)
     if epoch < 0:
@@ -182,18 +207,7 @@ def build(root, out, epoch):
     if any(p.name not in expected or p.is_symlink() or not p.is_file() for p in out.iterdir()):
         raise ValueError("Output directory must be empty or contain only this release")
     archive = out / ("ticketmailer-" + meta["version"] + ".tar.gz")
-    # USTAR, sorted paths, fixed metadata, no gzip filename or wall-clock timestamp.
-    with archive.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch, compresslevel=9) as compressed:
-        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-            for name in files(root):
-                data = (root / name).read_bytes()
-                info = tarfile.TarInfo("ticketmailer/" + name)
-                info.size = len(data)
-                info.mtime = epoch
-                info.mode = 0o644
-                info.uid = info.gid = 0
-                info.uname = info.gname = ""
-                tar.addfile(info, io.BytesIO(data))
+    write_archive(archive, {"ticketmailer/" + n: root / n for n in files(root)}, epoch)
     (out / "ticketmailer.xml").write_bytes(catalog(meta))
     (out / "ticketmailer.spdx.json").write_bytes(sbom(root, meta, epoch))
     write_checksums(out)
@@ -217,13 +231,7 @@ def verify(root, out):
         members = tar.getmembers()
         if not members or (out / "ticketmailer.spdx.json").read_bytes() != sbom(root, meta, members[0].mtime):
             raise ValueError("SBOM differs from packaged runtime inventory")
-        if [m.name for m in members] != sorted(expected):
-            raise ValueError("Unexpected, duplicate, unsorted or missing archive members")
-        for member in members:
-            if not member.isfile() or member.mode != 0o644 or member.uid or member.gid:
-                raise ValueError("Unsafe archive entry")
-            if tar.extractfile(member).read() != expected[member.name].read_bytes():
-                raise ValueError("Archive content differs: " + member.name)
+        check_archive(tar, members, expected)
     return meta
 
 

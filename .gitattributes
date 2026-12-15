@@ -1,0 +1,2 @@
+# Keep root-based Ticketmailer source installs free of the sibling runtime.
+/plugins/superpowers export-ignore
