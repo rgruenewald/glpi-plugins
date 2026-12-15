@@ -46,7 +46,7 @@ may contact the configured package registries and advisory services.
 
 ## PHP analysis and run evidence
 
-PHPStan adds a separate PHP 8.2-targeted level-1 gate over runtime PHP. Its explicit
+PHPStan adds a separate PHP 8.3-targeted level-1 gate over runtime PHP. Its explicit
 baseline covers missing external GLPI symbols only; it is not PHP taint analysis.
 CI also records private commit/snapshot-bound reports, including the runtime
 package hashes. See [toolchain policy](toolchain.md) for pins, baseline limitations,
@@ -103,7 +103,7 @@ preserves its minimum severity policy, not identical advisory/diff coverage.
 
 ## Pipeline, pre-push and release
 
-`all` and `quick` both run dependency audits, CodeQL, the PHP 8.2-8.5 matrix,
+`all` and `quick` both run dependency audits, CodeQL, the PHP 8.3-8.5 matrix,
 contracts, package checks, JS/UI and performance checks. `all` additionally runs
 disposable packaged GLPI installation/migration/SMTP/browser integration. The
 pre-push hook invokes `scripts/ci all` and checks source cleanliness and HEAD

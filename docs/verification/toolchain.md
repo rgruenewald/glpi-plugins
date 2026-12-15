@@ -5,8 +5,8 @@
 Run `mise install` and `mise trust .mise.toml` after reviewing the project configuration.
 `./scripts/ci all` re-executes with the pinned Node and Python versions. npm 11.19.1
 is bundled with Node 24.22.1 and is checked explicitly. `packageManager` documents
-that version. `scripts/toolchain.env` pins Composer, the four PHP matrix images,
-and both GLPI archives. Dockerfiles pin base images; Compose uses matching digest-pinned
+that version. `scripts/toolchain.env` pins Composer, the three PHP matrix images,
+and the GLPI archive. Dockerfiles pin base images; Compose uses matching digest-pinned
 MariaDB and Mailpit images for development and packaged integration. OS package
 repositories are not snapshot-pinned, so these are controlled inputs, not a claim
 of bit-identical container rebuilds. Package archives remain deterministic for
@@ -14,12 +14,12 @@ the documented Python/zlib toolchain.
 
 Use `bash scripts/composer` rather than an arbitrary host Composer. Each PHP matrix
 image is built from the reviewed base and includes the project test extensions.
-PHPUnit 11 retains PHP 8.2 support; newer PHPUnit major versions require a separate
+PHPUnit 11 runs across this matrix; newer PHPUnit major versions require a separate
 PHP compatibility decision. `quick` omits integration, not network access or security.
 
 ## Static analysis
 
-PHPStan level 1 runs over all runtime PHP, targeting PHP 8.2 syntax. The explicit
+PHPStan level 1 runs over all runtime PHP, targeting PHP 8.3 syntax. The explicit
 path/count baseline covers missing external GLPI classes, functions and constants
 only. Two analysis-only GLPI base declarations allow inheritance to be resolved;
 they are never loaded at runtime. New findings and unmatched baseline entries fail.
@@ -46,10 +46,10 @@ Dependency updates are checked locally; this repository does not enable Dependab
 That includes Composer, npm, Docker inputs, the test Dockerfile and release Compose.
 Local checks also cover `toolchain.env`, mise pins, GLPI archive digests and the
 CodeQL lock. Review dependency changes together, compare upstream release digests,
-run policy tests and both packaged GLPI targets before merging.
+run policy tests and the packaged GLPI 12 tests before merging.
 The drift contracts reject inconsistent default GLPI versions and service images.
 
-GLPI 12 is primary; GLPI 11 remains supported. GLPI 10 is not supported. Historical
+Ticketmailer 3.x targets GLPI 12.0.x only. Historical
 measurements, media and released catalog compatibility remain historical facts.
 
 The project deliberately uses local CI. Hooks can be bypassed. Independent merge

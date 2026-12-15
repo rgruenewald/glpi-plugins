@@ -10,8 +10,7 @@ use Glpi\Application\View\TemplateRenderer;
  */
 class PluginTicketmailerLogTab extends CommonGLPI
 {
-    // Do not redeclare CommonGLPI::$rightname: it is untyped in GLPI 11
-    // and typed in GLPI 12. Ticket-read ACL is checked explicitly below.
+    // Inherit CommonGLPI::$rightname. Ticket-read ACL is checked explicitly below.
 
     public static function getTypeName($nb = 0): string
     {

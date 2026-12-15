@@ -4,7 +4,7 @@
 
 [Dokumentationsstart](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Home) · [English](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/User-Guide-EN) · [Installation und Administration](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Installation-DE)
 
-Mit Ticketmailer schreiben Sie E-Mails aus einem Ticket, beginnen eine neue Unterhaltung oder erfassen eine interne Notiz direkt in GLPI. Dieses Handbuch beschreibt den Code-Stand **2.9.0**. Unterstützte Laufzeit: GLPI 12.0.x (Hauptplattform) und GLPI 11.0.x (Kompatibilität); GLPI 10 wird nicht unterstützt. PHP 8.2 ist das Sprachminimum des Plugins; zusätzlich gelten die Anforderungen von GLPI. Pakettests zielen auf 12.0.3 und 11.0.14; tatsächliche Prüfläufe sind separat nachzuweisen. Die [Versionshinweise](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Versionshinweise-DE) helfen beim Vergleich mit Ihrer installierten Version.
+Mit Ticketmailer schreiben Sie E-Mails aus einem Ticket, beginnen eine neue Unterhaltung oder erfassen eine interne Notiz direkt in GLPI. Ticketmailer 3.x benötigt GLPI 12.0.x und PHP ab 8.3. Die [Versionshinweise](https://github.com/rgruenewald/glpi-ticket-email-client/wiki/Versionshinweise-DE) helfen beim Vergleich mit Ihrer installierten Version.
 
 Die Bilder stammen als Beispiele aus der Testinstanz zu Version 2.4.0 mit synthetischen Tickets und Empfängern unter example.test. Sichtbare Aktionen und Felder hängen von Ihren Rechten und der Konfiguration ab. Je nach GLPI-Sprache und Konfiguration heißt die E-Mail-Aktion auch **Antworten**.
 

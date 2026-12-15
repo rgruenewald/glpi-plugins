@@ -1,6 +1,7 @@
 <?php
 // Runs in a fresh PHP process so GLPI test doubles cannot leak between suites.
 define('ERROR', 1);
+define('INFO', 2);
 define('READ', 1);
 define('UPDATE', 2);
 function __(string $text, string $domain = ''): string { return $text; }
@@ -8,6 +9,7 @@ class Ticket {
     public static int $status = 1;
     public static array $updates = [];
     public static bool $allowed = true;
+    public const ASSIGNED = 2;
     public const SOLVED = 5;
     public const WAITING = 4;
     public function getField(string $name): int { return $name === 'status' ? self::$status : 42; }
@@ -76,24 +78,41 @@ class PluginTicketmailerTimeline {
             'followups_id'=>$GLOBALS['argv'][1] === 'timeline-failure' ? null : 9, 'error'=>'timeline unavailable'];
     }
 }
-class PluginTicketmailerProactive {
+class PluginTicketmailerActionstate {
     public static array $phases = [];
     public static function saveState(array $context, array $state): void { self::$phases[] = $state['phase']; }
 }
 require __DIR__ . '/../../inc/config.class.php';
 require __DIR__ . '/../../inc/recipients.class.php';
+require __DIR__ . '/../../inc/submission.class.php';
+require __DIR__ . '/../../inc/ticketupdate.class.php';
+require __DIR__ . '/../../inc/deliveryresult.class.php';
 require __DIR__ . '/../../inc/sendservice.class.php';
 $bcc = in_array($argv[1], ['recipient-limit', 'too-many-recipients'], true)
     ? array_map(static fn (int $n): string => "person$n@example.test", range(1, $argv[1] === 'recipient-limit' ? 49 : 50))
     : [];
 try {
-    $result = PluginTicketmailerSendservice::deliver(new Ticket(), [
+    $post = ['expected_status'=>1, 'body_html'=>'<p>Example</p>'];
+    if (str_contains($argv[1], 'status-') || str_contains($argv[1], 'during-smtp')) {
+        $post['set_waiting'] = 1;
+    }
+    $post += match ($argv[1]) {
+        'conflict' => ['set_waiting'=>1, 'set_solved'=>1],
+        'assigned-conflict' => ['set_assigned'=>1, 'set_solved'=>1],
+        'assigned' => ['set_assigned'=>1],
+        'save' => ['reply_action'=>'save'],
+        default => [],
+    };
+    $submission = PluginTicketmailerSubmission::fromPost($post, $argv[1] === 'create', true);
+    $result = PluginTicketmailerSendservice::deliver(new Ticket(), $submission, ['token'=>'synthetic'], [
         'subject'=>'Example', 'to'=>['customer@example.test'], 'cc'=>[], 'bcc'=>$bcc, 'body_html'=>'<p>Example</p>', 'body_text'=>'Example',
-    ], [], [], false, [], false, 0, str_contains($argv[1], 'status-') || str_contains($argv[1], 'during-smtp'), false, ['token'=>'synthetic']);
+        'attachments'=>[], 'inline_images'=>[],
+    ], false, []);
+    $result->report();
 } catch (PluginTicketmailerAuditException $e) {
     $result = ['audit_error'=>true, 'status'=>$e->smtpStatus];
-} catch (RuntimeException | InvalidArgumentException $e) { $result = ['error'=>$e->getMessage()]; }
+} catch (RuntimeException | LogicException $e) { $result = ['error'=>$e->getMessage()]; }
 echo json_encode(['result'=>$result, 'attempts'=>PluginTicketmailerMailer::$attempts,
     'audit'=>$DB->calls, 'timeline_ids'=>$DB->timelineIds, 'authors'=>PluginTicketmailerTimeline::$authors,
-    'phases'=>PluginTicketmailerProactive::$phases, 'updates'=>Ticket::$updates,
+    'phases'=>PluginTicketmailerActionstate::$phases, 'updates'=>Ticket::$updates,
     'ticket_status'=>Ticket::$status, 'messages'=>Session::$messages], JSON_THROW_ON_ERROR);

@@ -5,8 +5,8 @@
  * is loaded. Lifecycle callbacks live in `hook.php`.
  */
 
-define('PLUGIN_TICKETMAILER_VERSION', '2.11.0'); // x-release-please-version
-define('PLUGIN_TICKETMAILER_MIN_GLPI', '11.0.0');
+define('PLUGIN_TICKETMAILER_VERSION', '3.0.0'); // x-release-please-version
+define('PLUGIN_TICKETMAILER_MIN_GLPI', '12.0.0');
 define('PLUGIN_TICKETMAILER_MAX_GLPI', '12.0.99');
 
 /**
@@ -23,6 +23,7 @@ function plugin_version_ticketmailer(): array
         'license'         => 'GPL-3.0-or-later',
         'minGlpiVersion'  => PLUGIN_TICKETMAILER_MIN_GLPI,
         'requirements'    => [
+            'php' => ['min' => '8.3.0'],
             'glpi' => [
                 'min' => PLUGIN_TICKETMAILER_MIN_GLPI,
                 'max' => PLUGIN_TICKETMAILER_MAX_GLPI,
@@ -56,7 +57,7 @@ function plugin_init_ticketmailer(): void
     } elseif (in_array($page, ['ticket.form.php', 'compose.php', 'new.php', 'send.php', 'log_entry.php'], true)) {
         $PLUGIN_HOOKS['add_css']['ticketmailer'] = 'public/css/ticketmailer.css';
         if ($page !== 'log_entry.php') {
-            $scripts = ['public/js/composer.js', 'public/js/compose-workspace.js'];
+            $scripts = ['public/js/compose-attachments.js', 'public/js/composer.js', 'public/js/compose-workspace.js'];
             if (in_array($page, ['new.php', 'send.php'], true)) {
                 array_unshift($scripts, 'public/js/proactive-images.js');
             }
@@ -81,7 +82,7 @@ function plugin_init_ticketmailer(): void
     $PLUGIN_HOOKS['pre_item_add']['ticketmailer'] = [
         Ticket::class => 'PluginTicketmailerCreation::guard',
         ITILFollowup::class => 'plugin_ticketmailer_force_internal_note_private',
-        ITILSolution::class => 'PluginTicketmailerSendservice::prepareLinkedSolution',
+        ITILSolution::class => 'PluginTicketmailerTicketupdate::prepareLinkedSolution',
     ];
     // Business rules can change the target entity during prepareInputForAdd.
     $PLUGIN_HOOKS['post_prepareadd']['ticketmailer'] = [
@@ -106,10 +107,12 @@ function plugin_init_ticketmailer(): void
  */
 function plugin_ticketmailer_check_prerequisites(): bool
 {
-    if (version_compare(GLPI_VERSION, PLUGIN_TICKETMAILER_MIN_GLPI, 'lt')) {
+    if (version_compare(GLPI_VERSION, PLUGIN_TICKETMAILER_MIN_GLPI, 'lt')
+        || version_compare(GLPI_VERSION, PLUGIN_TICKETMAILER_MAX_GLPI, 'gt')) {
         echo sprintf(
-            'This plugin requires GLPI >= %1$s (you have %2$s).',
+            __('This plugin requires GLPI %1$s through %2$s (you have %3$s).', 'ticketmailer'),
             PLUGIN_TICKETMAILER_MIN_GLPI,
+            PLUGIN_TICKETMAILER_MAX_GLPI,
             GLPI_VERSION,
         );
         return false;

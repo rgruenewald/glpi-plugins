@@ -1,12 +1,14 @@
 # ticketmailer — project context
 
+This repository ships two independent plugins. The contract below applies to Ticketmailer at the repository root. [GLPI Superpowers](plugins/superpowers/README.md) is optional, GLPI 12 only, and packaged separately. Its queued agent notifications never deliver composed Ticketmailer messages.
+
 ## Identity
 
 - **Name:** `ticketmailer` (GLPI plugin directory / gettext domain)
-- **Type:** GLPI 12 plugin with GLPI 11 compatibility (`composer.json` type `glpi-plugin`)
-- **Runtime:** PHP ≥ 8.2 (plugin language floor), GLPI 12.0.x primary and GLPI 11.0.x supported. Each GLPI release also imposes its own PHP requirements. The packaged gate targets 12.0.3 and 11.0.14; run evidence is the verification record. GLPI 10 is not supported. GLPI is the external host runtime, not a Composer package dependency.
+- **Type:** GLPI 12 plugin (`composer.json` type `glpi-plugin`)
+- **Runtime:** GLPI 12.0.x only, PHP ≥ 8.3 within the GLPI host range. Packaged gate: 12.0.3. Actual verification requires run evidence. GLPI is the external host, not a Composer dependency.
 - **License:** GPL-3.0-or-later
-- **Version constant:** `PLUGIN_TICKETMAILER_VERSION` in `setup.php` (currently 2.11.0) <!-- x-release-please-version -->
+- **Version constant:** `PLUGIN_TICKETMAILER_VERSION` in `setup.php` (currently 3.0.0) <!-- x-release-please-version -->
 
 ## One-liner
 
@@ -48,14 +50,14 @@ ajax/*.php               validate, upload, forward_preview
 templates/*.html.twig    compose / forward / log_entry UI
 sql/                     install + versioned updates
 locales/                 ticketmailer.{pot,en.po,de.po}
-docker/ + compose        GLPI 12 (primary) / 11 + MariaDB; external SMTP via GLPI core config
+docker/ + compose        GLPI 12 + MariaDB; external SMTP via GLPI core config
 tests/                   PHPUnit acceptance
 ```
 
 **Canonical product contract:** `docs/specifications/glpi-ticket-email-client-v2/spec.md`
 **Historical (superseded on conflict):** `docs/archive/contracts/ticket-mailer/`
 **Local planning state:** `.agent/` is ignored and is not required to build or verify the project.
-**Locked decisions ADR:** `docs/adr/0001-v2-locked-product-decisions.md`; compatibility scope superseded by `docs/adr/0002-glpi-12-primary-compatibility.md`.
+**Locked decisions ADR:** `docs/adr/0001-v2-locked-product-decisions.md`; compatibility scope superseded by `docs/adr/0003-glpi-12-only.md`.
 
 ## Schema
 
@@ -83,10 +85,16 @@ ROOT=. bash scripts/verify/score.sh
 # optional: docker compose up -d --build → README smoke checks
 ```
 
+## Submission boundaries
+
+- `Submission` resolves one action (reply, create or public save) and at most one target status. Revalidate at the point of mutation.
+- `Actionstate` owns reply tokens, filesystem locks, persisted phases and expiry. `Proactive` owns sender selection and ticket creation.
+- `Ticketupdate` saves public entries transactionally and applies native status changes. Only `Sendservice` delivers email. `Deliveryresult` distinguishes acceptance, documentation and status change. Native private notes bypass both submission paths.
+
 ## Manual ticket creation
 
 `PluginTicketmailerCreation` resolves `creation_<entity>_<profile>` in `plugin:ticketmailer` config, then profile 0 (entity default), then standard. Exclusive mode routes central creation to `front/new.php` and guards native form and Kanban adds. It is independent of reply policy. `PluginTicketmailerTicketDetails` resolves template constraints on display, refresh and submit. An explicitly chosen technician starts the ticket as assigned. During composer creation only, a nested GLPI assignment update for that ticket inherits notification suppression without changing the status chosen by GLPI.
 
 ## Proactive email
 
-Central-interface users with ticket CREATE and UPDATE in the active entity can open **New email** under Assistance. Opening or cancelling creates no ticket. On send, To becomes requesters and CC becomes observers; BCC is delivery-only but remains visible in the audit and timeline. Existing unique active users are linked by email; otherwise GLPI email actors are used without creating accounts. The selected authorized sender entity determines the ticket entity and signature without changing the active GLPI entity. GLPI business rules and mandatory ticket-template fields remain effective; a mismatch between the created ticket and sender entity or missing post-create permission blocks delivery. The ticket description starts with a single period (`.`) and the sent email is the first message followup. Creation notifications are suppressed. A durable per-action state and filesystem lock prevent repeat ticket creation and SMTP retries. Interrupted creation is fail-closed and needs manual inspection. Temporary uploads expire after 24 hours and are cleaned on the next new-email visit; no draft body is stored. Replies and proactive messages share Sendservice. GLPI 12 is primary; GLPI 11 remains supported. GLPI 10 is not supported.
+Central-interface users with ticket CREATE and UPDATE in the active entity can open **New email** under Assistance. Opening or cancelling creates no ticket. On send, To becomes requesters and CC becomes observers; BCC is delivery-only but remains visible in the audit and timeline. Existing unique active users are linked by email; otherwise GLPI email actors are used without creating accounts. The selected authorized sender entity determines the ticket entity and signature without changing the active GLPI entity. GLPI business rules and mandatory ticket-template fields remain effective; a mismatch between the created ticket and sender entity or missing post-create permission blocks delivery. The ticket description starts with a single period (`.`) and the sent email is the first message followup. Creation notifications are suppressed. A durable per-action state and filesystem lock prevent repeat ticket creation and SMTP retries. Interrupted creation is fail-closed and needs manual inspection. Temporary uploads expire after 24 hours and are cleaned on the next new-email visit; no draft body is stored. Replies and proactive messages share Sendservice.

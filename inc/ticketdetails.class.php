@@ -18,7 +18,7 @@ final class PluginTicketmailerTicketDetails
     // a category or rule assigns an actor. Leave GLPI's status decision intact.
     public static function suppressAssignmentNotification(Ticket $update): void
     {
-        if (PluginTicketmailerSendservice::isSolutionUpdate($update)) {
+        if (PluginTicketmailerTicketupdate::isSolutionUpdate($update)) {
             $update->input['_disablenotif'] = true;
         }
         if (self::$creating !== null && !empty($update->input['_from_assignment'])
@@ -187,7 +187,7 @@ final class PluginTicketmailerTicketDetails
         if ($template && $template->getID() > 0) {
             $values[Ticket::getTemplateFormFieldName()] = $template->getID();
         }
-        return compact('fields', 'values', 'errors', 'open', 'blocked', 'readonly', 'predefined');
+        return compact('fields', 'values', 'errors', 'open', 'blocked');
     }
 
     public static function apply(Ticket $ticket, array $input, array $details): array
@@ -202,19 +202,6 @@ final class PluginTicketmailerTicketDetails
             $input['status'] = Ticket::ASSIGNED;
         }
         $input += $values;
-        if (method_exists($ticket, 'enforceReadonlyFields')) {
-            return $ticket->enforceReadonlyFields($input, true);
-        }
-        // GLPI 11.0.0/1: use the effective template resolved on POST. Match
-        // GLPI 11.0.2 add semantics, including fields without a predefined value.
-        $defaults = $details['predefined'] + $ticket->fields;
-        foreach ($details['readonly'] as $key => $_) {
-            if (array_key_exists($key, $defaults)) {
-                $input[$key] = $defaults[$key];
-            } else {
-                unset($input[$key]);
-            }
-        }
-        return $input;
+        return $ticket->enforceReadonlyFields($input, true);
     }
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.0.0]
+
+### Breaking change
+
+* Ticketmailer now requires GLPI 12.0.x and PHP 8.3 or later, within the PHP range supported by your GLPI release. Version 2.11.0 is the last package for GLPI 11.0.x.
+
+### Changes
+
+* Separate public saves, native ticket updates and outbound delivery. The reply dialog still switches between Save and Send based on recipients when combined replies are enabled. Private notes remain native to GLPI.
+* Report delivery, timeline and status outcomes separately. Do not resend a message accepted by the mail server if a later step fails.
+
+### Upgrade notes
+
+* Back up the database, configuration, plugin files and documents. On GLPI 11, deactivate Ticketmailer and upgrade GLPI and PHP first. Update the plugin in place, then activate it and check existing settings, delivery logs and attachment access. Do not uninstall: that removes plugin data. No new schema migration is required from 2.11.0.
+
 ## [2.11.0](https://github.com/rgruenewald/glpi-ticket-email-client/compare/v2.10.0...v2.11.0) (2026-12-15)
 
 ### Features

@@ -325,6 +325,7 @@ global.XMLHttpRequest = class {
 	}
 };
 
+require("../public/js/compose-attachments.js");
 require("../public/js/composer.js");
 const mountQueries = [];
 listeners["ticketmailer:compose-mounted"]({target: {
@@ -554,10 +555,9 @@ global.window.tinymce = global.tinymce = {
 	},
 	init() {},
 };
-const composerSource = require("node:fs").readFileSync(
-	require.resolve("../public/js/composer.js"),
-	"utf8",
-);
+const composerSource = ["../public/js/compose-attachments.js", "../public/js/composer.js"]
+	.map(path => require("node:fs").readFileSync(require.resolve(path), "utf8"))
+	.join("\n");
 const composerCss = require("node:fs").readFileSync(
 	require.resolve("../public/css/ticketmailer.css"),
 	"utf8",

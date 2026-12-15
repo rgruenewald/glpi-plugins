@@ -8,7 +8,8 @@
 | `sql/` (including `sql/install.sql`) | Database schema and migrations |
 | `locales/` | Translation sources and compiled catalogs |
 | `tests/`, `scripts/`, `docker/` | Automated verification, release tooling and disposable development environments |
-| `.github/` | CI, release automation and contribution templates |
+| `.github/` | Contribution template. CI runs locally via `scripts/ci`. |
+| `plugins/superpowers/`, `tests/superpowers/`, `scripts/release/superpowers.py` | Independent GLPI 12 plugin, test suite and package builder. Not part of the Ticketmailer archive. |
 | `docs/specifications/glpi-ticket-email-client-v2/` | Active behavior contract |
 | `scripts/verify/score.sh` | Structural CI gate |
 | `.agents/skills/`, `AGENTS.md`, `CONTEXT.md` | Maintained project guidance |

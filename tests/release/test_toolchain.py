@@ -30,7 +30,9 @@ class ToolchainTest(unittest.TestCase):
     def test_runtime_matrix_and_pins_agree(self):
         pins = dict(line.split('=', 1) for line in (ROOT / 'scripts/toolchain.env').read_text().splitlines() if line and not line.startswith('#'))
         self.assertEqual(pins['GLPI_PRIMARY'], '12.0.3')
-        self.assertEqual(pins['GLPI_SUPPORTED'], '11.0.14')
+        self.assertNotIn('GLPI_SUPPORTED', pins)
+        self.assertNotIn('PHP_IMAGE_82', pins)
+        self.assertEqual(json.loads((ROOT / 'composer.json').read_text())['require']['php'], '>=8.3')
         image = (ROOT / 'docker/glpi/Dockerfile').read_text()
         compose = (ROOT / 'scripts/release/compose.yml').read_text()
         for name in ('GLPI_PRIMARY', 'GLPI_PRIMARY_SHA256'):
@@ -43,7 +45,8 @@ class ToolchainTest(unittest.TestCase):
         ci = (ROOT / 'scripts/ci').read_text()
         self.assertIn('scripts/release/integration-matrix.py', ci)
         matrix = (ROOT / 'scripts/release/integration-matrix.py').read_text()
-        self.assertIn("('PRIMARY', 'SUPPORTED')", matrix)
+        self.assertIn("[(env['GLPI_PRIMARY'], env['GLPI_PRIMARY_SHA256'])]", matrix)
+        self.assertNotIn('GLPI_SUPPORTED', ci)
         self.assertIn('RELEASE_HTTP_PORT=str(ports[index * 2])', matrix)
         self.assertIn('mise which python3', ci)
         self.assertIn('Python 3.14.6', ci)
@@ -81,7 +84,7 @@ class ToolchainTest(unittest.TestCase):
         self.assertEqual(identifiers, {'class.notFound', 'function.notFound', 'constant.notFound'})
         config = (ROOT / 'phpstan.neon').read_text()
         self.assertIn('reportUnmatchedIgnoredErrors: true', config)
-        self.assertIn('phpVersion: 80200', config)
+        self.assertIn('phpVersion: 80300', config)
         self.assertIn('phpstan analyse', (ROOT / 'scripts/ci').read_text())
 
     def test_evidence_rejects_changed_source_and_failed_gate(self):

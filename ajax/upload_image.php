@@ -16,8 +16,8 @@ if (!empty($_POST['compose_token'])) {
         echo json_encode(['error' => __('Not allowed.', 'ticketmailer')]);
         exit;
     }
-    $context_lock = PluginTicketmailerProactive::lock($context);
-    if (PluginTicketmailerProactive::state($context)['phase'] !== 'open') {
+    $context_lock = PluginTicketmailerActionstate::lock($context);
+    if (PluginTicketmailerActionstate::state($context)['phase'] !== 'open') {
         http_response_code(409);
         echo json_encode(['error' => __('This message has already been submitted.', 'ticketmailer')]);
         exit;
@@ -44,7 +44,7 @@ if ((int) $_FILES['image']['size'] > $max) {
     exit;
 }
 
-$dest_dir = $context !== null ? PluginTicketmailerProactive::directory($context) . '/uploads' : GLPI_PLUGIN_DOC_DIR . '/ticketmailer/' . $tickets_id;
+$dest_dir = $context !== null ? PluginTicketmailerActionstate::directory($context) . '/uploads' : GLPI_PLUGIN_DOC_DIR . '/ticketmailer/' . $tickets_id;
 if (!is_dir($dest_dir)) {
     mkdir($dest_dir, 0o755, true);
 }

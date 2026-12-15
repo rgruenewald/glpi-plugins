@@ -33,10 +33,10 @@ for file in \
   setup.php hook.php \
   inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
   inc/audit.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/history.class.php inc/mailer.class.php \
-  inc/proactive.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
+  inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php front/download.php front/history_attachment.php front/log_entry.php \
   ajax/validate_recipients.php ajax/upload.php ajax/upload_image.php ajax/ticket_details.php \
   templates/compose.html.twig templates/ticket_details.html.twig templates/timeline_action.html.twig templates/log_entry.html.twig \
-  public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
+  public/js/compose-attachments.js public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
   locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po \
   tests/e2e/exclusive-creation.spec.js; do
   require_file "$file"
@@ -127,13 +127,13 @@ require_re "source_documents_id" inc/history.class.php "selected existing docume
 
 # 7. SMTP reuse, CSRF, and translations remain mandatory.
 require_re "smtp_host|Config::getConfigurationValue" inc/config.class.php "plugin reuses GLPI SMTP configuration"
-require_re "GLPIMailer" inc/mailer.class.php "plugin sends through GLPI 12/11 direct mailer"
+require_re "GLPIMailer" inc/mailer.class.php "plugin sends through GLPI 12 direct mailer"
 require_re "Session::checkLoginUser" front/send.php "send requires login"
 require_re "PluginTicketmailerTimelineAction::canUse" front/send.php "reply send uses the shared outbound permission check"
 require_re "PluginTicketmailerConfig::canSendOnTicket" inc/timelineaction.class.php "reply authorization checks the individual ticket"
 require_re "Session::haveRight.*ticket.*UPDATE" inc/config.class.php "sender authorization requires native ticket UPDATE"
 require_re '[$]ticket->can[(][$]tickets_id, UPDATE[)]' inc/config.class.php "outbound authorization requires item-level ticket UPDATE"
-require_re '[$]ticket->can[(]-1, CREATE, [$]create_input[)]' front/send.php "new outbound ticket requires native create authorization"
+require_re '[$]ticket->can[(]-1, CREATE, [$]create_input[)]' inc/proactive.class.php "new outbound ticket requires native create authorization"
 require_re "PluginTicketmailerTimeline::canAddFollowup" inc/timelineaction.class.php "reply authorization requires native followup permission"
 forbid_re 'Session::checkCSRF\(\$_POST\)' front/send.php "send relies on GLPI bootstrap CSRF validation"
 require_re "Html::hidden\('_glpi_csrf_token'" front/config.form.php "config form includes GLPI CSRF token"
@@ -160,7 +160,7 @@ if have php; then
   parse_failed=0
   for file in inc/replypolicy.class.php inc/recipients.class.php inc/mailboxguard.class.php \
               inc/audit.class.php inc/mailer.class.php inc/timeline.class.php inc/timelineaction.class.php inc/timelinereply.class.php inc/timelineforward.class.php \
-              inc/proactive.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php \
+              inc/proactive.class.php inc/actionstate.class.php inc/submission.class.php inc/ticketupdate.class.php inc/deliveryresult.class.php inc/sendservice.class.php inc/creation.class.php inc/ticketdetails.class.php front/new.php front/compose.php front/config.form.php front/send.php \
               front/download.php ajax/validate_recipients.php ajax/ticket_details.php; do
     if [ -f "$file" ] && ! php -l "$file" >/dev/null 2>&1; then
       fail "php syntax: $file"

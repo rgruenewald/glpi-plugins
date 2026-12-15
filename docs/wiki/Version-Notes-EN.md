@@ -4,7 +4,13 @@
 
 These notes explain the behavior relevant to users and administrators since the previous wiki, which described 2.4.0. They are not a replacement for release artifacts or the full changelog. Check your installed version before assuming an unreleased feature is available.
 
-## Unreleased: manual ticket creation
+## 3.0.0: GLPI 12 required
+
+Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0.
+
+Back up the database, configuration, plugin files and documents. On GLPI 11, deactivate Ticketmailer, upgrade GLPI and PHP first, then update the plugin in place. Do not uninstall it. Verify the settings, delivery history and attachment access after activation.
+
+## 2.11.0: manual ticket creation
 
 Administrators can route manual creation through Ticketmailer by entity and central profile. The default remains GLPI standard. The composer now includes ticket details and checks GLPI ticket templates. No schema migration is required.
 

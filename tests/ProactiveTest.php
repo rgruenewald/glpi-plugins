@@ -2,6 +2,7 @@
 use PHPUnit\Framework\TestCase;
 if (!defined('GLPI_PLUGIN_DOC_DIR')) { define('GLPI_PLUGIN_DOC_DIR', sys_get_temp_dir() . '/ticketmailer-unit-' . getmypid()); }
 if (!class_exists('User')) { class User { public static function getUsersIdByEmails(string $email, array $conditions): array { return $email === 'known@example.test' ? [12] : []; } } }
+require_once __DIR__ . '/../inc/actionstate.class.php';
 require_once __DIR__ . '/../inc/proactive.class.php';
 
 final class ProactiveTest extends TestCase
@@ -31,24 +32,24 @@ final class ProactiveTest extends TestCase
 
     public function testReplyTokenIsBoundToTicketAndUserAndCannotCreateTickets(): void
     {
-        $token = PluginTicketmailerProactive::replyToken(42, 7);
-        self::assertSame($token, PluginTicketmailerProactive::replyContext($token, 42, 7)['token']);
-        self::assertNull(PluginTicketmailerProactive::replyContext($token, 41, 7));
-        self::assertNull(PluginTicketmailerProactive::replyContext($token, 42, 8));
+        $token = PluginTicketmailerActionstate::replyToken(42, 7);
+        self::assertSame($token, PluginTicketmailerActionstate::replyContext($token, 42, 7)['token']);
+        self::assertNull(PluginTicketmailerActionstate::replyContext($token, 41, 7));
+        self::assertNull(PluginTicketmailerActionstate::replyContext($token, 42, 8));
         self::assertNull(PluginTicketmailerProactive::context($token, 7));
         $_SESSION['ticketmailer_replies'][$token]['expires'] = time() - 1;
-        self::assertNull(PluginTicketmailerProactive::replyContext($token, 42, 7));
-        PluginTicketmailerProactive::cleanup();
+        self::assertNull(PluginTicketmailerActionstate::replyContext($token, 42, 7));
+        PluginTicketmailerActionstate::cleanup();
         self::assertArrayNotHasKey($token, $_SESSION['ticketmailer_replies']);
     }
 
     public function testStateSurvivesReopeningAndDoesNotResend(): void
     {
         $context = PluginTicketmailerProactive::createContext(0, 7);
-        $lock = PluginTicketmailerProactive::lock($context);
-        PluginTicketmailerProactive::saveState($context, ['phase'=>'sending', 'tickets_id'=>42]);
-        self::assertSame('sending', PluginTicketmailerProactive::state($context)['phase']);
-        self::assertSame(42, PluginTicketmailerProactive::state($context)['tickets_id']);
+        $lock = PluginTicketmailerActionstate::lock($context);
+        PluginTicketmailerActionstate::saveState($context, ['phase'=>'sending', 'tickets_id'=>42]);
+        self::assertSame('sending', PluginTicketmailerActionstate::state($context)['phase']);
+        self::assertSame(42, PluginTicketmailerActionstate::state($context)['tickets_id']);
         flock($lock, LOCK_UN);
         fclose($lock);
     }
@@ -62,27 +63,27 @@ final class ProactiveTest extends TestCase
     public function testExpiredUploadsAreRemovedWithoutTheirOriginalSession(): void
     {
         $context = PluginTicketmailerProactive::createContext(0, 1);
-        $dir = PluginTicketmailerProactive::directory($context);
+        $dir = PluginTicketmailerActionstate::directory($context);
         mkdir($dir . '/uploads', 0700);
         file_put_contents($dir . '/uploads/proof.txt', 'private');
-        touch($dir, time() - PluginTicketmailerProactive::TTL - 60);
+        touch($dir, time() - PluginTicketmailerActionstate::TTL - 60);
         unset($_SESSION['ticketmailer_proactive']);
-        PluginTicketmailerProactive::cleanup();
+        PluginTicketmailerActionstate::cleanup();
         self::assertDirectoryDoesNotExist($dir);
     }
 
     public function testCleanupSkipsLockedContexts(): void
     {
         $context = PluginTicketmailerProactive::createContext(0, 1);
-        $lock = PluginTicketmailerProactive::lock($context);
-        $dir = PluginTicketmailerProactive::directory($context);
-        touch($dir, time() - PluginTicketmailerProactive::TTL - 60);
+        $lock = PluginTicketmailerActionstate::lock($context);
+        $dir = PluginTicketmailerActionstate::directory($context);
+        touch($dir, time() - PluginTicketmailerActionstate::TTL - 60);
         clearstatcache();
-        PluginTicketmailerProactive::cleanup();
+        PluginTicketmailerActionstate::cleanup();
         self::assertDirectoryExists($dir);
         flock($lock, LOCK_UN);
         fclose($lock);
-        PluginTicketmailerProactive::cleanup();
+        PluginTicketmailerActionstate::cleanup();
         self::assertDirectoryDoesNotExist($dir);
     }
 

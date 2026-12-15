@@ -78,9 +78,9 @@ class ReleaseTest(unittest.TestCase):
     def test_checked_in_versions_agree(self):
         meta = release.check(self.root)
         self.assertEqual(meta["version"], (ROOT / "VERSION").read_text().strip())
-        self.assertEqual(meta["min_glpi"], "11.0.0")
+        self.assertEqual(meta["min_glpi"], "12.0.0")
         self.assertEqual(meta["max_glpi"], "12.0.99")
-        self.assertEqual(meta["compatibility"], "~11.0.0 || ~12.0.0")
+        self.assertEqual(meta["compatibility"], "~12.0.0")
 
     def test_directory_compatibility_is_one_scalar_line_range(self):
         # Whole patch, minor and major lines, from the historical setup.php bounds.
@@ -193,7 +193,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue(version.findtext("download_url").endswith("/v" + release.check(ROOT)["version"] + "/ticketmailer-" + release.check(ROOT)["version"] + ".tar.gz"))
         compatibility = version.find("compatibility")
         self.assertEqual(list(compatibility), [])
-        self.assertEqual(compatibility.text, "~11.0.0 || ~12.0.0")
+        self.assertEqual(compatibility.text, "~12.0.0")
         self.assertEqual(compatibility.text, release.compatibility_text(compatibility.text))
 
     def test_publish_rechecks_candidate_after_ci_and_before_network(self):

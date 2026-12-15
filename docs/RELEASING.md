@@ -44,12 +44,10 @@ when this process was introduced. The baseline is not a historical published
 release. The next version follows new Conventional Commits. Never invent old tags.
 The bootstrap SHA is ignored after the first managed release.
 
-Runtime metadata advertises GLPI 11.0.0 through 12.0.99. GLPI 12.0.x is primary;
-GLPI 11.0.x remains supported. GLPI 10 is not supported (ADR 0002). The packaged
-integration matrix targets GLPI 12.0.3 and 11.0.14 / PHP 8.5 in separate disposable
-instances; unit CI covers PHP 8.2–8.5. A configured target is not proof of a
-completed test. Consult the private run evidence for actual results. PHP 8.2 is
-the plugin language minimum; GLPI host requirements also apply.
+Ticketmailer 3.x advertises GLPI 12.0.0 through 12.0.99 only (ADR 0003).
+Packaged integration targets GLPI 12.0.3 / PHP 8.5. Unit CI covers PHP 8.3–8.5.
+PHP 8.3 is the plugin minimum; GLPI host requirements also apply. Consult run
+evidence for actual verification.
 
 ## Local CI and repository protection
 
@@ -74,11 +72,10 @@ marketplace submission is authorized merely by running local checks.
 - Routine dependency maintenance covers npm, Composer and the reviewed
 dev/test image pins (PHP, Composer, MariaDB, Mailpit) plus the GLPI patch pins in
 `scripts/toolchain.env`. Patch releases stay inside the pinned GLPI minor series
-(12.0.x primary, 11.0.x supported) and require the official release archive hash,
-the upstream release notes and a successful packaged integration of both pinned
-versions. GLPI minor series, advertised range and compatibility matrix do not
+(12.0.x) and require the official release archive hash, release notes and a
+successful packaged integration of the pinned version. GLPI minor series, advertised range and compatibility matrix do not
 change as part of routine maintenance.
-- For development, run `make ci` or `./scripts/ci all` (PHP matrix 8.2–8.5,
+- For development, run `make ci` or `./scripts/ci all` (PHP matrix 8.3–8.5,
   dependency audits, local CodeQL, score.sh, UI performance, and disposable GLPI
   integration). Before a release dry-run, do not additionally run this identical
   full pipeline on the same candidate: the publisher already invokes it. The
@@ -169,18 +166,16 @@ and `TICKETMAILER_INTEGRATION_JOBS=1`.
 Security can finish after integration starts, but never after successful CI or
 publication: all three exit statuses remain mandatory.
 
-Both GLPI versions run concurrently, each partitioned into two isolated shards
-by default (four stacks, capped at four concurrent integration jobs). Each stack
-has its own Compose project, database, Mailpit, ports, screenshots and Playwright
+GLPI 12 runs in two isolated shards by default. Each stack has its own Compose project, database, Mailpit, ports, screenshots and Playwright
 reports. Tests within each stack remain serial because they mutate shared state. Dependencies are prepared before
-launching either target; integration does not concurrently reinstall node_modules.
+launching the shards; integration does not concurrently reinstall node_modules.
 Each stack writes `integration-VERSION-shard-N.log` in the evidence directory
 (or `integration-VERSION.log` with one shard). A failing
-target blocks the gate; the other target is allowed to finish and clean up.
+shard blocks the gate; the other shard is allowed to finish and clean up.
 On interruption, target process groups receive termination and execute cleanup.
 `TICKETMAILER_INTEGRATION_SHARDS` accepts `1` or `2` (default: `2`), and
 `TICKETMAILER_INTEGRATION_JOBS` caps concurrent stacks at `1` through `4`
-(default: `4`). Each GLPI version uses a separate stack for each shard.
+(default: `2`). At most two shards are scheduled.
 Playwright partitions individual tests with `--fully-parallel --workers=1`, so
 tests still execute serially inside each stack. No session state is cached.
 Before startup, JSON discovery checks that the shards are nonempty, disjoint
@@ -189,12 +184,9 @@ records this mapping. Reports and timings include the version and shard number.
 See [Playwright sharding](https://playwright.dev/docs/test-sharding) for partition
 semantics. More stacks require additional CPU and memory; no tests are omitted.
 
-The four-stack default was measured on 12 CPUs / 31 GiB RAM. For constrained
-machines or a controlled fully serial comparison, run
+For a serial run, use
 `TICKETMAILER_GATE_JOBS=1 TICKETMAILER_INTEGRATION_SHARDS=1 TICKETMAILER_INTEGRATION_JOBS=1 ./scripts/ci all`.
-To retain parallel GLPI versions with fewer stacks, use
-`TICKETMAILER_INTEGRATION_SHARDS=1 TICKETMAILER_INTEGRATION_JOBS=2 ./scripts/ci all`.
-All settings retain every gate and both target versions. Compare the same source snapshot,
+All settings retain every gate. Compare the same source snapshot,
 toolchain and warm cache without concurrent unrelated test workloads. No CI
 evidence is reused to bypass publication gates.
 
@@ -243,7 +235,7 @@ The package builder generates XML from the same setup.php compatibility constant
 and VERSION as the archive. `<compatibility>` is one scalar string per release,
 because the directory imports nested `<min>`/`<max>` children as empty text. The
 builder states the supported GLPI release lines as Composer-style tilde ranges,
-for example `~11.0.0 || ~12.0.0` for the current GLPI 11.0 and 12.0 support.
+for example `~12.0.0` for GLPI 12.0.x.
 `~X.Y.Z` covers `X.Y.Z` up to the end of that minor line, `~X.Y` covers the
 major line from `X.Y.0` onwards, and the `99` bounds in setup.php mark the end of
 a patch, minor or major line. Per endpoint major only a whole patch or minor line
@@ -251,10 +243,7 @@ can be stated; any other range, including exactly representable adjacent minor
 lines such as `11.0.0` to `11.1.99`, fails the build instead of being
 approximated.
 
-The scalar names the supported GLPI release lines, here 11.0.x and 12.0.x. It is
-not a claim about every version inside the numeric setup.php interval: 11.0.0
-through 12.0.99 also spans 11.1 up to 11.99, and those lines are not advertised
-as supported. Historical entries keep the lines they actually published with; see
+Historical entries keep the lines they actually published with; see
 the table below. The runtime compatibility in setup.php, the download URLs and
 the version numbers are not changed by this representation. Every XML points to
 that version's immutable GitHub asset URL. It follows the official example structure, but is not claimed
@@ -271,7 +260,7 @@ The script reads public stable releases only, downloads their XML and packages,
 and checks both against published SHA256SUMS. Invalid or missing assets fail the
 whole refresh without replacing the catalog. Historical compatibility is copied
 from the published assets, not current development constants. Existing 2.3.2 and
-2.4.0 entries therefore retain 11.0.0 through 11.99.99; current development targets GLPI 12.0.x primarily while retaining GLPI 11.0.x support.
+2.4.0 entries therefore retain 11.0.0 through 11.99.99; Ticketmailer 3.x targets GLPI 12.0.x only.
 Historical published entries are not rewritten.
 
 Published assets stay untouched. Their compatibility is only normalized into the
@@ -281,7 +270,7 @@ scalar directory field, keeping each version's actual GLPI line:
 | --- | --- | --- |
 | 2.3.2, 2.4.0 | 11.0.0 – 11.99.99 (all of GLPI 11) | `~11.0` |
 | 2.5.0 – 2.6.2 | 11.0.0 – 11.0.99 (GLPI 11.0 line) | `~11.0.0` |
-| 2.7.0 and later | 11.0.0 – 12.0.99 (GLPI 11.0 and 12.0) | `~11.0.0 \|\| ~12.0.0` |
+| 2.7.0 through 2.11.0 | 11.0.0 – 12.0.99 (GLPI 11.0 and 12.0) | `~11.0.0 \|\| ~12.0.0` |
 
 A wildcard bound is never turned into a narrower line such as `~11.99.0`, and a
 group of bounds is never widened. The offline test suite checks that the checked-in

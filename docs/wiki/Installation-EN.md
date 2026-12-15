@@ -4,7 +4,8 @@
 
 ## Requirements
 
-- GLPI **12.0.x** (primary) or **11.0.x** (compatibility). GLPI 10 is not supported. PHP **8.2 or later** is the plugin language floor; also meet the GLPI host requirements. Packaged integration targets 12.0.3 and 11.0.14; consult actual run evidence.
+- Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0.
+- Back up the database, configuration, plugin files and documents. On GLPI 11, deactivate Ticketmailer, upgrade GLPI and PHP first, then update the plugin in place. Do not uninstall it. Verify the settings, delivery history and attachment access after activation.
 - An operational GLPI installation with outbound SMTP configured by an administrator.
 - A backup of the GLPI database and plugin files before installation or upgrade.
 

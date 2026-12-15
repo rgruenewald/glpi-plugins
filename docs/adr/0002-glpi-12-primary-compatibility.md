@@ -1,6 +1,6 @@
 # ADR 0002: GLPI 12 primary, GLPI 11 supported
 
-- Status: Accepted by the project owner
+- Status: Superseded for Ticketmailer 3.x by [ADR 0003](0003-glpi-12-only.md). Accepted for 2.x by the project owner.
 - Supersedes: the GLPI 11-only compatibility scope in the v2 contract
 
 GLPI 12 is the primary runtime. GLPI 11 remains supported; GLPI 10 is not supported. The current advertised range is 11.0.0 through 12.0.99. Widening that range requires a separate decision. PHP 8.2 remains the plugin language floor; each GLPI release also imposes its own PHP requirements.

@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticketmailer 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-02 15:00:00+0000\n"
-"PO-Revision-Date: 2026-07-02 15:00:00+0000\n"
+"POT-Creation-Date: 2026-07-02 15:00+0000\n"
+"PO-Revision-Date: 2026-07-02 15:00+0000\n"
 "Last-Translator: ticketmailer contributors\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -618,10 +618,6 @@ msgstr "BCC is hidden in the email headers, but visible to everyone who can read
 msgid "Unable to send email."
 msgstr "Unable to send email."
 
-#: front/compose.php front/send.php inc/timelineaction.class.php
-msgid "Email reply"
-msgstr "Email reply"
-
 #: templates/compose_modal.html.twig
 msgid "Timeline"
 msgstr "Timeline"
@@ -867,3 +863,7 @@ msgstr "In progress"
 
 msgid "Visible on the ticket. No email will be sent."
 msgstr "Visible on the ticket. No email will be sent."
+
+#, php-format
+msgid "This plugin requires GLPI %1$s through %2$s (you have %3$s)."
+msgstr "This plugin requires GLPI %1$s through %2$s (you have %3$s)."

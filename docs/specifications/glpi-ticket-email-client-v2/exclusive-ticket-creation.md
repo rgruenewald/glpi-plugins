@@ -1,7 +1,7 @@
 # Exclusive manual ticket creation (A14 extension)
 
-Status: implemented, unreleased.
-This document does not change the shipped A14 contract. Applies to GLPI 12 and 11.
+Status: implemented in 2.11.0.
+This document does not change the shipped A14 contract. Ticketmailer 3.x targets GLPI 12 only. The dual-version evidence below describes 2.x.
 
 ## Feasibility and limits
 
@@ -104,7 +104,7 @@ fixture evidence, not automated in CI. Repeat them for release candidates.
   explicitly rather than silently dropping links or exposing the native form.
 - Existing ticket views, edits, global Kanban display, replies, self-service,
   collector, APIs and automated creation remain unchanged. Inventory additional
-  central manual paths on both versions before claiming exclusivity.
+  central manual paths on GLPI 12 before claiming exclusivity.
 
 ### C3. Ticket details and validation
 
@@ -136,7 +136,7 @@ fixture evidence, not automated in CI. Repeat them for release candidates.
 
 ## Verification before enabling exclusive mode
 
-1. On isolated GLPI 12 and 11 fixtures, prove C2 routing and POST isolation first.
+1. On isolated GLPI 12 fixtures, prove C2 routing and POST isolation first.
    Include subdirectory installs, session expiry, cached menus, profile switches,
    direct links, contextual creation and negative controls for noninteractive paths.
    If safe isolation fails, keep the option unavailable; do not ship menu-only enforcement.

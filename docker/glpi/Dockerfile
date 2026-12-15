@@ -1,4 +1,4 @@
-# docker/glpi/Dockerfile — GLPI 12 (primary) / 11 (supported) image with the
+# docker/glpi/Dockerfile — GLPI 12 image with the
 # ticketmailer plugin auto-installed. Pinned to a
 # specific minor version so updates don't drift.
 
@@ -35,7 +35,7 @@ RUN set -eux; \
     rm -f /tmp/glpi.tgz; \
     chown -R www-data:www-data /var/www/html
 
-# GLPI 12 and 11 require the public directory as Apache's document root. Legacy
+# GLPI 12 requires the public directory as Apache's document root. Legacy
 # plugin PHP controllers must reach GLPI's Symfony front controller so
 # Html::redirect() is converted into an HTTP response. Static plugin assets
 # remain directly exposed because they are outside GLPI's `/public` tree.

@@ -103,7 +103,7 @@ final class PluginTicketmailerCreation
             header('Location: ' . Ticket::getSearchURL(), true, 302);
             exit;
         }
-        // post_init precedes GLPI's RedirectException handler on both 11 and 12.
+        // post_init precedes GLPI's RedirectException handler.
         header('Location: ' . PluginTicketmailerConfig::getWebDir() . '/front/new.php', true, 302);
         exit;
     }
