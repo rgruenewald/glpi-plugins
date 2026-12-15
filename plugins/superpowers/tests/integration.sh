@@ -12,7 +12,7 @@ export RELEASE_HTTP_PORT=${SP_HTTP_PORT:-18763} RELEASE_MAIL_PORT=${SP_MAIL_PORT
 source scripts/toolchain.env
 export RELEASE_GLPI_VERSION="$GLPI_PRIMARY" RELEASE_GLPI_SHA256="$GLPI_PRIMARY_SHA256"
 dc() {
-    docker --context rootless compose --env-file /dev/null -p "superpowers-test-$$" \
+    docker --context "${RELEASE_DOCKER_CONTEXT:-${TICKETMAILER_DOCKER_CONTEXT:-rootless}}" compose --env-file /dev/null -p "superpowers-test-$$" \
         -f scripts/release/compose.yml -f plugins/superpowers/tests/compose.yml "$@"
 }
 cleanup() {
