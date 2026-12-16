@@ -13,13 +13,13 @@ python3 scripts/security/install-codeql.py
 ```
 
 The installer currently supports glibc Linux x86_64, downloads only the official
-CodeQL 2.27.4 bundle over HTTPS and checks its committed SHA-256 before extraction
+CodeQL 2.27.7 bundle over HTTPS and checks its committed SHA-256 before extraction
 or execution. Extraction copies only regular files/directories under `codeql/`,
 rejecting traversal, links and special files before writing, without the newer
 `tarfile` filter API. This preserves the Python 3.11+ contract, including 3.11.0.
 CLI and bundled queries are pinned together in
 `scripts/security/codeql-lock.json`. Installation is outside Git under
-`${XDG_CACHE_HOME:-$HOME/.cache}/ticketmailer/codeql/2.27.4`. An existing version
+`${XDG_CACHE_HOME:-$HOME/.cache}/ticketmailer/codeql/2.27.7`. An existing version
 is never overwritten. Installation is not automatic during a check: missing,
 wrong-version or unverified tools block the gate. Cache contents are trusted
 local user-owned tooling; the receipt is not protection against a malicious
@@ -56,7 +56,7 @@ report privacy, update responsibilities and independent-enforcement boundaries.
 
 The `javascript-code-scanning.qls` and `python-code-scanning.qls` default suites
 match the former GitHub default setup's suite family. The pinned bundle contains
-`codeql/javascript-queries` 2.5.0 and `codeql/python-queries` 1.9.0. JavaScript
+`codeql/javascript-queries` 2.5.2 and `codeql/python-queries` 1.9.2. JavaScript
 analysis also supports TypeScript. These are not security-extended suites.
 
 The former main rule required CodeQL security alerts at `high_or_higher`, with
@@ -103,7 +103,7 @@ preserves its minimum severity policy, not identical advisory/diff coverage.
 
 ## Pipeline, pre-push and release
 
-`all` and `quick` both run dependency audits, CodeQL, the PHP 8.3-8.5 matrix,
+`all` and `quick` both run dependency audits, CodeQL, the PHP 8.3-8.6 matrix,
 contracts, package checks, JS/UI and performance checks. `all` additionally runs
 disposable packaged GLPI installation/migration/SMTP/browser integration. The
 pre-push hook invokes `scripts/ci all` and checks source cleanliness and HEAD
@@ -156,6 +156,6 @@ and query-pack versions, followed by policy tests, real fixtures and full CI.
 - [CodeQL CLI and usage prerequisites](https://docs.github.com/en/code-security/codeql-cli/getting-started-with-the-codeql-cli/about-the-codeql-cli)
 - [CodeQL terms](https://github.com/github/codeql-cli-binaries/blob/main/LICENSE.md)
 - [Official bundle installation](https://docs.github.com/en/code-security/codeql-cli/getting-started-with-the-codeql-cli/setting-up-the-codeql-cli)
-- [Pinned release](https://github.com/github/codeql-action/releases/tag/codeql-bundle-v2.27.4)
+- [Pinned release](https://github.com/github/codeql-action/releases/tag/codeql-bundle-v2.27.7)
 - [CodeQL SARIF](https://docs.github.com/en/code-security/codeql-cli/using-the-advanced-functionality-of-the-codeql-cli/sarif-output)
 - [Alert severity](https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/about-code-scanning-alerts)

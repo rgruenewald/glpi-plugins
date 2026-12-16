@@ -3,9 +3,9 @@
 ## Entry points and pins
 
 Run `mise install` and `mise trust .mise.toml` after reviewing the project configuration.
-`./scripts/ci all` re-executes with the pinned Node and Python versions. npm 11.19.1
-is bundled with Node 24.22.1 and is checked explicitly. `packageManager` documents
-that version. `scripts/toolchain.env` pins Composer, the three PHP matrix images,
+`./scripts/ci all` re-executes with the pinned Node and Python versions. mise selects npm 12.2.3
+before the npm bundled with Node 26.15.0. CI checks both versions explicitly. `packageManager` documents
+that version. `scripts/toolchain.env` pins Composer, the four PHP matrix images,
 and the GLPI archive. Dockerfiles pin base images; Compose uses matching digest-pinned
 MariaDB and Mailpit images for development and packaged integration. OS package
 repositories are not snapshot-pinned, so these are controlled inputs, not a claim
@@ -14,8 +14,8 @@ the documented Python/zlib toolchain.
 
 Use `bash scripts/composer` rather than an arbitrary host Composer. Each PHP matrix
 image is built from the reviewed base and includes the project test extensions.
-PHPUnit 11 runs across this matrix; newer PHPUnit major versions require a separate
-PHP compatibility decision. `quick` omits integration, not network access or security.
+PHPUnit 12 supports the full PHP 8.3–8.6 matrix. PHPUnit 13 requires PHP 8.4.1
+or later and would drop the PHP 8.3 test path. `quick` omits integration, not network access or security.
 
 ## Static analysis
 
