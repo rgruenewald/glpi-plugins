@@ -1,6 +1,6 @@
 # Knowledge Base
 
-[English handbook](docs/wiki/Knowledgebase-EN.md) · [Deutsches Handbuch](docs/wiki/Knowledgebase-DE.md)
+[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-DE)
 
 Knowledge Base adjusts the reading view of articles and FAQs in GLPI **12.0.x**. If the article body contains an H1, the native title is hidden. Update information appears below the content. The plugin uses CSS only for these changes. It does not edit articles or grant access to them.
 
