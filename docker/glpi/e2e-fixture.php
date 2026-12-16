@@ -6,7 +6,7 @@ if (PHP_SAPI !== 'cli') {
 }
 require '/var/www/html/vendor/autoload.php';
 (new Glpi\Kernel\Kernel())->boot();
-if (getenv('TICKETMAILER_E2E') !== '1' || getenv('GLPI_SMTP_HOST') !== 'mailpit') {
+if (getenv('SUPERPOWERS_E2E') !== '1' || getenv('GLPI_SMTP_HOST') !== 'mailpit') {
     throw new RuntimeException('E2E fixtures require the local Mailpit stack');
 }
 global $DB;
@@ -45,8 +45,8 @@ function addDocument(int $item, string $type, string $marker): int {
 }
 if (($argv[1] ?? '') === 'policy') {
     echo json_encode([
-        'stored' => PluginTicketmailerReplyPolicy::resolveStored((int) $argv[2], (int) $argv[3]),
-        'effective' => PluginTicketmailerReplyPolicy::effectivePolicy((int) $argv[2], (int) $argv[3]),
+        'stored' => PluginSuperpowersReplyPolicy::resolveStored((int) $argv[2], (int) $argv[3]),
+        'effective' => PluginSuperpowersReplyPolicy::effectivePolicy((int) $argv[2], (int) $argv[3]),
     ], JSON_THROW_ON_ERROR) . PHP_EOL;
     exit;
 }
@@ -138,7 +138,7 @@ if (in_array($scenario, ['acl', 'status-required'], true)) {
         }
         $result['users'][$role] = ['login' => $login, 'profile' => (int) $profile];
     }
-    $DB->insert('glpi_plugin_ticketmailer_reply_policies', ['entities_id' => $entity, 'profiles_id' => null, 'mode' => 'available']);
+    $DB->insert('glpi_plugin_superpowers_reply_policies', ['entities_id' => $entity, 'profiles_id' => null, 'mode' => 'available']);
     if ($scenario === 'status-required') {
         $template = (new TicketTemplate())->add(['name'=>'E2E required location '.$suffix, 'entities_id'=>$entity]);
         $field = (new Ticket())->getSearchOptionIDByField('field', 'completename', 'glpi_locations');

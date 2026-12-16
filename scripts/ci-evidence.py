@@ -33,9 +33,9 @@ def main():
         report = {
             'status': 'running', 'mode': value,
             'started_monotonic_ns': time.monotonic_ns(),
-            'integration_jobs': int(os.environ.get('TICKETMAILER_INTEGRATION_JOBS', '2')),
-            'gate_jobs': int(os.environ.get('TICKETMAILER_GATE_JOBS', '3')),
-            'integration_shards': int(os.environ.get('TICKETMAILER_INTEGRATION_SHARDS', '2')),
+            'integration_jobs': int(os.environ.get('SUPERPOWERS_INTEGRATION_JOBS', '2')),
+            'gate_jobs': int(os.environ.get('SUPERPOWERS_GATE_JOBS', '3')),
+            'integration_shards': int(os.environ.get('SUPERPOWERS_INTEGRATION_SHARDS', '2')),
             'revision': command('git', 'rev-parse', 'HEAD'),
             'source_sha256': fingerprint(),
             'dirty': bool(command('git', 'status', '--porcelain')),
@@ -51,8 +51,6 @@ def main():
         report['timings'] = sorted((json.loads(item.read_text()) for item in (Path(destination) / 'timings').glob('*.json')), key=lambda item: item['step'])
         report['release_assets'] = {item.name: hashlib.sha256(item.read_bytes()).hexdigest()
                                     for item in sorted(Path(os.environ.get('RELEASE_ASSET_DIR', ROOT / 'dist')).glob('*')) if item.is_file()}
-        report['superpowers_assets'] = {str(item.relative_to(path.parent / 'superpowers')): hashlib.sha256(item.read_bytes()).hexdigest()
-                                        for item in sorted((path.parent / 'superpowers').glob('*/*')) if item.is_file()}
         report['source_unchanged'] = fingerprint() == report['source_sha256'] and command('git', 'rev-parse', 'HEAD') == report['revision']
         report['status'] = 'passed' if int(value) == 0 and report['source_unchanged'] else 'failed'
     else:

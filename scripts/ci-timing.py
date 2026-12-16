@@ -11,7 +11,7 @@ def main():
     name, started, code = sys.argv[1:]
     elapsed = (time.monotonic_ns() - int(started)) / 1_000_000_000
     print(f'TIMING {name}: {elapsed:.3f}s (exit {code})', file=sys.stderr, flush=True)
-    destination = os.environ.get('TICKETMAILER_EVIDENCE_DIR')
+    destination = os.environ.get('SUPERPOWERS_EVIDENCE_DIR')
     if destination:
         directory = Path(destination) / 'timings'
         directory.mkdir(exist_ok=True)

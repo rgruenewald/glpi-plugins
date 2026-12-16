@@ -1,5 +1,4 @@
-# docker/glpi/Dockerfile — GLPI 12 image with the
-# ticketmailer plugin auto-installed. Pinned to a
+# GLPI 12 image with explicit plugin lifecycle. Pinned to a
 # specific minor version so updates don't drift.
 
 FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff

@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/toolchain.env
-context=${TICKETMAILER_DOCKER_CONTEXT:-rootless}
+context=${SUPERPOWERS_DOCKER_CONTEXT:-rootless}
 exec docker --context "$context" run --rm -e COMPOSER_HOME=/tmp/composer -v "$PWD:/app" -w /app "$COMPOSER_IMAGE" "$@"

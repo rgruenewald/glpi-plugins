@@ -1,10 +1,10 @@
 # GLPI Superpowers
 
-[Product boundaries and offline transition](docs/plugin-strategy.md). The current plugins are:
+One GLPI 12.0.x plugin, identifier and translation domain `superpowers`. Source, tests, translations and product documentation live in [plugins/superpowers](plugins/superpowers/CONTEXT.md). Shared build tools, dependency locks, CI, packaging and Pages navigation live at the root.
 
-- [Ticketmailer](plugins/ticketmailer/CONTEXT.md): direct outgoing email with audit and timeline recording. Its v2 specification and ADRs apply only to this plugin.
-- [Ticket Workspace](plugins/ticketworkspace/CONTEXT.md): Customize ticket navigation, saved searches, the overview and ticket details.
-- [Agent Notifications](plugins/agentnotifications/CONTEXT.md): Notify agents about new tickets, replies and assignments through the GLPI queue.
-- [Knowledge Base](plugins/knowledgebase/CONTEXT.md): Simplify the reading view of knowledge base articles.
+- [Module boundaries](docs/plugin-strategy.md)
+- [Offline migration](plugins/superpowers/docs/migration.md)
+- [Repository layout](docs/repository-layout.md)
+- [Release procedure](docs/RELEASING.md)
 
-All target GLPI 12.0.x. Plugin identity, version, runtime, translations, tests and product documentation live under each plugin directory. Shared tooling, dependency locks, CI, release automation and the Pages site live at the repository root. See [repository layout](docs/repository-layout.md).
+The v2 Ticketmailer contract applies to direct email, not queued agent notifications. Preserve the historical Ticketmailer catalog; a new plugin identity is not a Marketplace update to the old key.

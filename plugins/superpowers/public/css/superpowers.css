@@ -1,0 +1,1273 @@
+/* public/css/superpowers.css — classic mail-client layout. */
+
+/* ── Panel frame ───────────────────────────────────────── */
+.superpowers-compose {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+
+.superpowers-mail-panel {
+	border: 1px solid var(--tblr-border-color);
+	border-radius: var(--tblr-border-radius);
+	background: var(--tblr-bg-surface);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.superpowers-mail-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.45rem 0.75rem;
+	background: #fff8db;
+	border-bottom: 1px solid #e8d58b;
+	color: #66520a;
+	font-weight: 600;
+}
+
+/* ── Row label + field ─────────────────────────────────── */
+.superpowers-mail-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.4rem 0.75rem;
+	border-bottom: 1px solid var(--tblr-border-color);
+	min-height: 2.5rem;
+}
+
+/* Editor / attach rows: no label, content fills row */
+.superpowers-mail-row--editor {
+	align-items: stretch;
+}
+
+.superpowers-mail-row--editor,
+.superpowers-mail-row--attach {
+	padding: 0.25rem 0.75rem;
+}
+
+.superpowers-mail-row--editor .superpowers-mail-field,
+.superpowers-mail-row--attach .superpowers-mail-field {
+	flex: 1 1 auto;
+	width: 100%;
+}
+
+.superpowers-mail-label {
+	flex: 0 0 4.5rem;
+	text-align: right;
+	font-weight: 600;
+}
+
+.superpowers-mail-row--followup-meta,
+[data-superpowers-panel="internal_note"] .superpowers-note-options > .row {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.4rem 0.75rem;
+}
+
+.superpowers-mail-row--followup-meta .superpowers-mail-field {
+	min-width: 0;
+}
+
+.superpowers-compose-tools .superpowers-mail-field .btn-group,
+[data-superpowers-panel="internal_note"] .superpowers-note-meta .btn-group {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	width: 100%;
+	min-width: 0;
+}
+
+.superpowers-compose-tools .btn-group .select2-container,
+[data-superpowers-panel="internal_note"] .superpowers-note-meta .btn-group .select2-container {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto !important;
+}
+
+.superpowers-compose-tools .btn-group > a.btn,
+.superpowers-compose-tools .btn-group > .btn,
+[data-superpowers-panel="internal_note"] .superpowers-note-meta .btn-group > .btn {
+	flex: 0 0 auto;
+}
+
+.superpowers-mail-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.superpowers-subject-marker {
+	flex: 0 0 auto;
+	font-weight: 600;
+}
+
+/* ── Text inputs ───────────────────────────────────────── */
+.superpowers-compose input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.45rem 0.6rem;
+	font-size: 14px;
+	border: 1px solid var(--tblr-border-color);
+	border-radius: 3px;
+	background: var(--tblr-bg-surface);
+}
+
+.superpowers-compose input[type="text"]:focus {
+	outline: none;
+	border-color: var(--tblr-primary);
+	box-shadow: 0 0 0 2px rgba(108, 142, 191, 0.2);
+}
+
+/* Followup template / source dropdowns fill the field */
+.superpowers-mail-field select {
+	width: 100%;
+}
+
+/* Native sender options need a matching color pair, also in dark themes. */
+.superpowers-compose select[name="sender_entity"],
+.superpowers-compose select[name="sender_entity"] option {
+	color: var(--tblr-body-color, #182433);
+	background-color: var(--tblr-bg-forms, #fff);
+}
+
+/* TinyMCE / GLPI editor sit under Message label */
+.superpowers-editor .tox-tinymce,
+.superpowers-editor textarea {
+	width: 100% !important;
+	min-height: 20rem !important;
+	box-sizing: border-box;
+}
+
+/* ── Attachment drop zone — full width, no centering ───── */
+.superpowers-attach {
+	border: 1px dashed var(--tblr-border-color);
+	border-radius: 3px;
+	padding: 0.6rem 0.75rem;
+	background: var(--tblr-body-bg);
+	text-align: center;
+}
+
+.superpowers-attach.is-dragover {
+	border-color: var(--tblr-primary);
+	background: rgba(var(--tblr-primary-rgb), .15);
+}
+
+.superpowers-attach ul {
+	margin: 0.4rem auto 0;
+	padding-left: 1.2em;
+	text-align: left;
+}
+
+.superpowers-help {
+	color: var(--tblr-secondary-color, var(--tblr-body-color));
+	font-size: 12px;
+	margin: 0.4em 0 0;
+}
+
+/* ── Error banner ───────────────────────────────────────── */
+.superpowers-errors {
+	background: rgba(var(--tblr-danger-rgb), .12);
+	border: 0;
+	border-bottom: 1px solid var(--tblr-danger);
+	color: var(--tblr-body-color);
+	padding: 0.5em 1em;
+	margin: 0;
+	border-radius: 0;
+}
+
+.superpowers-errors ul {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+/* ── Mailbox warning ───────────────────────────────────── */
+.superpowers-mailbox {
+	margin-top: 0.75rem;
+	padding: 0.5em 1em;
+	background: rgba(var(--tblr-warning-rgb), .13);
+	border: 1px solid var(--tblr-warning);
+	border-radius: 3px;
+}
+
+.superpowers-mailbox code {
+	font-size: 13px;
+	background: var(--tblr-bg-surface);
+	padding: 0.15em 0.35em;
+	border-radius: 2px;
+}
+
+/* ── Actions — right-aligned like classic mail client ──── */
+.superpowers-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	margin-top: 0.75rem;
+	padding-left: 0;
+}
+
+/* Native private-note form: match the email composer proportions/actions. */
+[data-superpowers-panel="internal_note"] .itilfollowup,
+[data-superpowers-panel="internal_note"] .itilfollowup > div,
+[data-superpowers-panel="internal_note"] form,
+[data-superpowers-panel="internal_note"] .superpowers-note-layout {
+	width: 100% !important;
+	max-width: none !important;
+}
+[data-superpowers-panel="internal_note"] .tox-tinymce,
+[data-superpowers-panel="internal_note"] textarea {
+	min-height: 20rem !important;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-options {
+	order: 0 !important;
+	width: 100% !important;
+	max-width: none !important;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-options > .row {
+	margin: 0 0 0.75rem;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-options
+	> .row
+	> :not(.form-field) {
+	display: none;
+}
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-options
+	.form-field {
+	width: auto;
+	margin: 0 !important;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-options
+	.superpowers-note-meta {
+	display: block;
+	min-width: 0;
+	order: 1;
+}
+[data-superpowers-panel="internal_note"] :is(.superpowers-note-template, .superpowers-note-solution-template, .superpowers-note-source) {
+	grid-row: 1;
+}
+[data-superpowers-panel="internal_note"] .superpowers-note-template {
+	grid-column: 1;
+}
+[data-superpowers-panel="internal_note"] .superpowers-note-solution-template {
+	grid-column: 2;
+}
+[data-superpowers-panel="internal_note"] .superpowers-note-source {
+	grid-column: 3;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-meta > label {
+	display: none;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-meta
+	> .field-container {
+	width: 100%;
+	max-width: none;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-knowledge {
+	grid-column: auto;
+	justify-self: end;
+	order: 2;
+	width: auto !important;
+	margin: 0 !important;
+}
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-knowledge
+	> label {
+	display: none;
+}
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-knowledge
+	> .field-container {
+	width: auto;
+	max-width: none;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-private,
+[data-superpowers-panel="internal_note"] .superpowers-note-save-knowledge {
+	display: none;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-editor {
+	order: 1 !important;
+	width: 100% !important;
+	max-width: none !important;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-knowledge-search {
+	width: auto;
+	min-height: 2.25rem;
+	margin-left: 0;
+	text-align: left;
+	white-space: nowrap;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-upload {
+	text-align: center;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-upload > b,
+[data-superpowers-panel="internal_note"] .superpowers-note-upload > .b,
+[data-superpowers-panel="internal_note"] .superpowers-note-upload > br {
+	display: none;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-actions {
+	display: flex !important;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: auto !important;
+	padding: 0.75rem 1.5rem;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-cancel {
+	margin-right: auto;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	> .input-group:empty {
+	display: none;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-private,
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-save-knowledge {
+	display: flex;
+	flex: 0 0 auto;
+	width: auto !important;
+	margin: 0 !important;
+	align-items: center;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-private {
+	margin-left: auto !important;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-private
+	> label:first-child,
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-save-knowledge
+	> label:first-child {
+	display: inline-flex;
+	width: auto;
+	padding: 0 0.5rem;
+	align-items: center;
+	gap: 0.5rem;
+	text-align: left !important;
+	font-size: 0;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-private
+	> label:first-child
+	i,
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.superpowers-note-save-knowledge
+	> label:first-child
+	i {
+	align-self: center;
+	margin: 0 !important;
+	font-size: 1rem;
+	line-height: 1;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.field-container {
+	width: auto;
+	padding: 0;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	.form-switch {
+	margin: 0 !important;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-status-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0 0.5rem;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-status-toggle > i {
+	align-self: center;
+	margin: 0 !important;
+	line-height: 1;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-toggle-label {
+	display: none;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	[id^="pending-reasons-control-"] {
+	display: inline-flex;
+	width: auto;
+	max-width: max-content;
+	margin-left: 0;
+	padding: 0;
+	border: 0;
+	background: transparent !important;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	[id^="pending-reasons-control-"]
+	.collapse {
+	flex: 0 0 auto !important;
+}
+
+[data-superpowers-panel="internal_note"] .superpowers-note-actions > .btn,
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	> .input-group
+	> .btn {
+	min-width: 7rem;
+	justify-content: center;
+}
+
+[data-superpowers-panel="internal_note"]
+	.superpowers-note-actions
+	> button[name="add"] {
+	min-width: 8.5rem;
+}
+
+#modal_search_knowbaseitem .list-group-item .col-auto {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+#modal_search_knowbaseitem .list-group-item .use-knowbaseitem,
+#modal_search_knowbaseitem .list-group-item .view-knowbaseitem {
+	min-width: 2.5rem;
+	min-height: 2.5rem;
+	padding: 0.45rem;
+	justify-content: center;
+}
+
+#modal_search_knowbaseitem .list-group-item .use-knowbaseitem {
+	color: var(--tblr-body-color) !important;
+	background: var(--tblr-warning-lt) !important;
+	border: 1px solid var(--tblr-warning);
+}
+
+#modal_search_knowbaseitem .list-group-item .use-knowbaseitem i,
+#modal_search_knowbaseitem .list-group-item .use-knowbaseitem span {
+	color: var(--tblr-body-color) !important;
+}
+
+#modal_search_knowbaseitem .list-group-item .view-knowbaseitem {
+	color: var(--tblr-secondary);
+	border: 1px solid var(--tblr-secondary);
+}
+.superpowers-actions > .superpowers-status {
+	margin-left: auto;
+}
+/* ── Recipient control ──────────────────────────────────── */
+.superpowers-recipient-control {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	min-height: 2.4rem;
+	padding: 0.3rem 0.45rem;
+	border: 1px solid var(--tblr-border-color);
+	border-radius: 3px;
+	background: var(--tblr-bg-surface);
+	cursor: text;
+}
+
+.superpowers-recipient-control:focus-within {
+	border-color: var(--tblr-primary);
+	box-shadow: 0 0 0 2px rgba(108, 142, 191, 0.2);
+}
+
+.superpowers-recipient-chips {
+	display: contents;
+}
+
+.superpowers-recipient-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	max-width: 100%;
+	padding: 0.2rem 0.35rem 0.2rem 0.5rem;
+	border: 1px solid var(--tblr-border-color);
+	border-radius: 3px;
+	background: var(--tblr-body-bg);
+	color: var(--tblr-body-color);
+}
+
+.superpowers-recipient-chip--mailbox {
+	background: #fff3cd;
+	border-color: #e0a800;
+	color: #664d03;
+}
+
+.superpowers-recipient-warning {
+	color: #b26a00;
+}
+
+.superpowers-recipient-remove {
+	border: 0;
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.superpowers-recipient-clear {
+	align-self: center;
+	border: 0;
+	padding: 0.15rem;
+	background: transparent;
+	color: var(--tblr-secondary-color, var(--tblr-body-color));
+	cursor: pointer;
+}
+
+.superpowers-compose input.superpowers-recipient-input {
+	flex: 1 1 9rem;
+	width: auto;
+	min-width: min(9rem, 100%);
+	padding: 0.15rem;
+	border: 0;
+	box-shadow: none;
+}
+
+.superpowers-recipient-suggestions {
+	position: absolute;
+	z-index: 1050;
+	top: calc(100% + 0.2rem);
+	right: 0;
+	left: 0;
+	max-height: 15rem;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0.25rem;
+	border: 1px solid var(--tblr-border-color);
+	border-radius: 3px;
+	background: var(--tblr-bg-surface);
+	box-shadow: 0 0.35rem 0.8rem rgba(15, 23, 42, 0.16);
+	list-style: none;
+}
+
+.superpowers-recipient-suggestion {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	padding: 0.35rem 0.5rem;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.superpowers-recipient-suggestion:hover,
+.superpowers-recipient-suggestion.is-active {
+	background: rgba(var(--tblr-primary-rgb), .15);
+}
+
+.superpowers-recipient-suggestion-email {
+	color: var(--tblr-secondary-color, var(--tblr-body-color));
+	font-size: 0.85em;
+}
+
+/* ── Email action buttons ───────────────────────────────── */
+
+/* Do not stretch actions to the height of the stacked timeline tools.
+   Keep the native button sizing, matching the Save button. */
+.timeline-buttons,
+.timeline-buttons ul.legacy-timeline-actions {
+	align-items: flex-start;
+}
+
+/* Keep GLPI's native Answer/dropdown split as one seamless button group.
+   Without this, GLPI's palette can insert a gap between the "Answer"
+   button and its dropdown toggle. Target the split group directly (no
+   :has()) so it works regardless of browser :has() support. */
+.timeline-buttons .main-actions {
+	gap: 0 !important;
+}
+
+.timeline-buttons .main-actions > .answer-action,
+.timeline-buttons .main-actions > .btn:first-child {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.timeline-buttons .main-actions > .dropdown-toggle-split,
+.timeline-buttons .main-actions > .btn:not(:first-child) {
+	margin-left: -1px !important;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+ul.legacy-timeline-actions li:has(> .superpowers-timeline-action) {
+	padding: 0;
+	border-radius: 0;
+}
+
+ul.legacy-timeline-actions li .superpowers-timeline-action i {
+	padding-right: 0;
+}
+
+/* ── Log entries ─────────────────────────────────────────── */
+.superpowers-attachments ul,
+.superpowers-inline-images ul {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+.superpowers-attachment-open {
+	margin-left: 0.25rem;
+}
+
+.superpowers-error pre {
+	background: rgba(var(--tblr-danger-rgb), .12);
+	color: var(--tblr-body-color);
+	padding: 0.5em;
+	border-radius: 3px;
+	white-space: pre-wrap;
+}
+
+.superpowers-upload-error {
+	color: var(--tblr-danger);
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+	[data-superpowers-panel="internal_note"] form > .row.mx-n3 {
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+	}
+
+	.superpowers-mail-row--followup-meta,
+	[data-superpowers-panel="internal_note"] .superpowers-note-options > .row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	[data-superpowers-panel="internal_note"] :is(.superpowers-note-template, .superpowers-note-solution-template, .superpowers-note-source) {
+		grid-column: 1;
+		grid-row: auto;
+	}
+
+	[data-superpowers-panel="internal_note"] .superpowers-note-options .superpowers-note-source {
+		order: 2;
+	}
+
+	[data-superpowers-panel="internal_note"] .superpowers-note-knowledge {
+		order: 3;
+	}
+
+	.superpowers-compose .superpowers-mail-row:not(.superpowers-mail-row--followup-meta) {
+		flex-wrap: wrap;
+		gap: .35rem;
+	}
+
+	.superpowers-mail-row:not(.superpowers-mail-row--followup-meta)
+		.superpowers-mail-label {
+		flex: none;
+		text-align: left;
+	}
+}
+
+/* Compact mobile-first action group: one primary action plus a dropdown. */
+.superpowers-timeline-action {
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+}
+.superpowers-action-dropdown {
+    max-width: 100%;
+}
+.superpowers-action-dropdown > .superpowers-action-reply {
+    white-space: nowrap;
+}
+.superpowers-action-dropdown > .dropdown-toggle-split {
+    margin-inline-start: -1px;
+}
+.superpowers-action-menu {
+    min-width: 12rem;
+    padding: .25rem;
+}
+.superpowers-action-menu .dropdown-item,
+.superpowers-action-menu .dropdown-item-text {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    border-radius: var(--tblr-border-radius, .25rem);
+}
+.superpowers-action-menu .dropdown-item:focus,
+.superpowers-action-menu .dropdown-item:focus-visible,
+.superpowers-action-menu .dropdown-item:hover {
+    outline: 2px solid var(--tblr-primary, #206bc4);
+    outline-offset: -2px;
+}
+/* Keep the native hidden state stronger than the component display rule. */
+.superpowers-timeline-action[hidden] {
+    display: none !important;
+}
+
+/* Hide only the plugin action group while its compose panel is open. */
+body.superpowers-compose-active .superpowers-timeline-action {
+    display: none !important;
+}
+
+/* Keep the plugin group clear of GLPI's fixed save/navigation controls. */
+@media (max-width: 1600px) {
+    .timeline-buttons:has(.superpowers-timeline-action) {
+        flex-wrap: wrap;
+        row-gap: .5rem;
+        min-width: 0;
+    }
+    .timeline-buttons > .legacy-timeline-actions:has(.superpowers-timeline-action) {
+        flex-basis: 100%;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .superpowers-timeline-action {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .superpowers-action-dropdown {
+        display: flex;
+        width: 100%;
+    }
+    .superpowers-action-dropdown > .superpowers-action-reply {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .superpowers-action-menu {
+        width: min(100vw - 2rem, 20rem);
+        max-width: calc(100vw - 2rem);
+    }
+    .superpowers-action-menu .dropdown-item,
+    .superpowers-action-menu .dropdown-item-text {
+        min-height: 3rem;
+    }
+}
+
+/* Scope the temporary layout to the dock without changing GLPI preferences. */
+.superpowers-docking .sidebar.navbar-vertical :is(#navbar-menu, .navbar-toggler),
+.superpowers-docking .skip-links a[href="#navbar-menu"],
+.superpowers-dock-tabs > :is(#tabspanel, #tabspanel-select),
+#itil-object-container:has(> .itil-object > .superpowers-dock-open) > .itil-footer,
+#itil-object-container > .itil-object:has(> .superpowers-dock-open) > .itil-right-side {
+    display: none !important;
+}
+
+/* Below lg, the sidebar is GLPI's top bar; only its navigation is hidden. */
+@media (min-width: 992px) {
+    .superpowers-docking .sidebar.navbar-vertical {
+        display: none !important;
+    }
+
+    .superpowers-docking .sidebar.navbar-vertical ~ :is(.navbar, .page-wrapper) {
+        margin-inline-start: 0 !important;
+    }
+}
+
+.superpowers-dock-tabs > .tab-content {
+    min-width: 0;
+}
+
+/* Anchor the history after the layout snaps to its final width, not mid-transition. */
+.superpowers-dock-layout-change :is(.sidebar.navbar-vertical, .sidebar.navbar-vertical ~ .navbar, .page-wrapper, .itil-left-side) {
+    transition: none !important;
+}
+
+.superpowers-docking #navigationheader {
+    scroll-margin-top: 4rem;
+}
+
+/* The tracks use the actual available width of the dock, not the viewport. */
+#itil-object-container > .itil-object > .superpowers-dock-open {
+    --superpowers-dock-height: clamp(24rem, 68dvh, 56rem);
+
+    @media (max-height: 36rem) {
+        --superpowers-dock-height: clamp(12rem, 68dvh, 24rem);
+    }
+    container: superpowers-workspace / inline-size;
+    /* Override GLPI's Bootstrap width and display utilities. */
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+    transition: none;
+}
+
+.superpowers-docking #navigationheader a:has(> .ti-list-search) {
+    display: none !important;
+}
+
+/* GLPI's invisible pagination controls still occupy space above and below the title. */
+.superpowers-docking:not(.superpowers-dock-two-panes) #navigationheader > :is(.pagination-left, .pagination-right) > .bs-invisible {
+    display: none;
+}
+
+.superpowers-docking:not(.superpowers-dock-two-panes) #navigationheader > .navigationheader-title {
+    margin-block-end: 0;
+}
+
+/* In stacked and single-pane workspaces GLPI must not size or scroll the ticket column. */
+.superpowers-docking:not(.superpowers-dock-two-panes) #itil-object-container > .itil-object:has(> .superpowers-dock-open) {
+    height: auto;
+    margin-bottom: 0;
+}
+
+.superpowers-docking:not(.superpowers-dock-two-panes) #itil-object-container .superpowers-dock-open {
+    height: auto;
+    overflow: visible;
+}
+
+/* Replace GLPI's reserved native footer space at its desktop breakpoint. */
+.superpowers-dock-desktop #itil-object-container > .itil-object:has(> .superpowers-dock-open) {
+    height: max(12rem, calc(100dvh - var(--superpowers-dock-top) - 1.5rem));
+}
+
+.superpowers-dock-desktop .superpowers-dock-open {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.itil-left-side.superpowers-dock-open > .itil-timeline {
+    min-width: 0;
+    height: var(--superpowers-dock-height);
+    max-height: var(--superpowers-dock-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: .25rem;
+}
+
+@container superpowers-workspace (width >= 37.5rem) {
+    .itil-left-side.superpowers-dock-open > .itil-timeline {
+        padding: .5rem;
+        border: 1px solid var(--tblr-border-color, #d9dbde);
+        border-radius: var(--tblr-border-radius, .375rem);
+        background: color-mix(in srgb, var(--tblr-body-bg, #f5f7fb), var(--tblr-border-color, #d9dbde) 35%);
+    }
+}
+
+.superpowers-dock {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: var(--superpowers-dock-height);
+    max-height: var(--superpowers-dock-height);
+    overflow: hidden;
+    border: 1px solid var(--tblr-border-color, #d9dbde);
+    border-radius: var(--tblr-border-radius, .375rem);
+    background: var(--tblr-bg-surface, #fff);
+    container: superpowers-draft / inline-size;
+}
+
+.superpowers-dock-desktop .superpowers-dock-open > :is(.itil-timeline, .superpowers-dock) {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+}
+
+.superpowers-dock-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .5rem .5rem .5rem .75rem;
+    border-bottom: 1px solid var(--tblr-border-color, #d9dbde);
+}
+
+.superpowers-dock-header > .btn-close {
+    display: var(--superpowers-dock-header-close-display, block);
+}
+
+.superpowers-timeline-action .superpowers-dock-return-focus:focus {
+    /* GLPI suppresses the button outline when the outer document last saw a pointer. */
+    outline: 2px solid var(--tblr-primary, #206bc4) !important;
+    outline-offset: 2px;
+}
+
+.superpowers-dock-title {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: .9375rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.superpowers-dock-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .75rem .75rem 1rem;
+}
+
+.superpowers-dock-switch {
+    display: none;
+    align-items: stretch;
+    gap: .25rem;
+}
+
+.superpowers-dock-switch > [data-panel] {
+    flex: 1 1 0;
+    min-height: 2.5rem;
+}
+
+.superpowers-dock-switch > .btn-close {
+    flex: 0 0 2.5rem;
+    box-sizing: border-box;
+    height: auto;
+}
+
+@container superpowers-draft (max-width: 29rem) {
+    [data-superpowers-panel="internal_note"] .superpowers-note-options > .row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-superpowers-panel="internal_note"] .superpowers-note-options > .row > .form-field {
+        grid-column: auto;
+        grid-row: auto;
+    }
+}
+
+@container superpowers-workspace (width < 68.75rem) {
+    .itil-left-side.superpowers-dock-open > .superpowers-dock,
+    .superpowers-dock-body {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
+    }
+}
+
+@container superpowers-workspace (width < 37.5rem) {
+    .superpowers-dock .superpowers-dock-header { display: none; }
+    .superpowers-dock-switch {
+        position: sticky;
+        top: var(--superpowers-dock-sticky-top, 0px);
+        z-index: 10;
+        display: flex;
+        padding-block: .25rem;
+        background: var(--tblr-bg-surface, #fff);
+    }
+
+    .itil-left-side.superpowers-dock-open > .itil-timeline {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
+    }
+
+    /* Resolve workspace width on the grid item, before the nested draft container. */
+    .itil-left-side.superpowers-dock-open > .superpowers-dock {
+        --superpowers-dock-header-close-display: none;
+    }
+
+    .itil-left-side.superpowers-dock-open[data-superpowers-dock-panel="history"] .superpowers-dock,
+    .itil-left-side.superpowers-dock-open[data-superpowers-dock-panel="draft"] > .itil-timeline {
+        display: none !important;
+    }
+}
+
+.superpowers-dock-two-panes #itil-object-container > .itil-object > .superpowers-dock-open {
+    grid-template-columns: minmax(20rem, var(--superpowers-split, 40fr)) 1.5rem minmax(30rem, var(--superpowers-draft, 60fr));
+    column-gap: 0;
+}
+
+.superpowers-dock-splitter {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--tblr-secondary, #626976);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+}
+
+@container superpowers-workspace (width >= 68.75rem) {
+    .superpowers-dock-splitter {
+        display: flex;
+    }
+}
+
+.superpowers-dock-splitter:is(:hover, :active, :focus-visible) {
+    background: var(--tblr-bg-surface-secondary, var(--tblr-body-bg));
+    color: var(--tblr-primary, #206bc4);
+}
+
+.superpowers-dock-splitter:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+/* Compact mail workspace. Keep GLPI's editor and status form controls mounted. */
+[data-superpowers-delivery] [hidden],
+[data-superpowers-delivery] .superpowers-status-source {
+    display: none !important;
+}
+.superpowers-delivery-mode {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: .2rem .35rem .45rem auto;
+    padding: .15rem;
+    gap: .1rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: .5rem;
+    background: var(--tblr-body-bg);
+}
+.superpowers-delivery-mode label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .65rem;
+    border-radius: .4rem;
+    color: var(--tblr-secondary);
+    cursor: pointer;
+}
+.superpowers-delivery-mode label input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+}
+.superpowers-delivery-mode label:has(:checked) {
+    background: #e9f1fb;
+    color: #15569e;
+    font-weight: 600;
+}
+.superpowers-delivery-mode label:has([value=internal_note]:checked) {
+    background: #fff3cd;
+    color: #664d03;
+}
+.superpowers-delivery-mode label:focus-within {
+    outline: 2px solid var(--tblr-primary, #206bc4);
+    outline-offset: 1px;
+}
+.superpowers-compose-tools {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35rem;
+    padding: .1rem .35rem .35rem;
+}
+.superpowers-compose-tools > details {
+    min-width: 0;
+}
+.superpowers-compose summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius, .375rem);
+    background: var(--tblr-bg-surface);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    list-style: none;
+    cursor: pointer;
+}
+.superpowers-compose summary::-webkit-details-marker { display: none; }
+.superpowers-compose summary::after {
+    content: "";
+    inline-size: .4rem;
+    block-size: .4rem;
+    margin-block-start: -.15rem;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    opacity: .65;
+}
+.superpowers-compose details[open] > summary {
+    border-color: var(--tblr-primary);
+    background: #e9f1fb;
+    color: #15569e;
+}
+.superpowers-compose details[open] > summary::after { transform: rotate(225deg); }
+.superpowers-compose summary:focus-visible {
+    outline: 2px solid currentColor;
+}
+.superpowers-compose-tools > details[open] > :not(summary) {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + .3rem);
+    z-index: 5;
+    width: 100%;
+    padding: .55rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius, .375rem);
+    background: var(--tblr-bg-surface);
+    box-shadow: 0 .5rem 1rem rgba(15, 23, 42, .16);
+}
+.superpowers-compose-tools > .superpowers-options[open] > div {
+    max-width: 32rem;
+    padding: .875rem;
+}
+.superpowers-compose-tools > details[open] > .superpowers-mail-row--followup-meta {
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    padding: .4rem .75rem;
+}
+.superpowers-attach .superpowers-history { flex-basis: 100%; }
+.superpowers-attach:not(:has([name=include_history]:checked)) .superpowers-history { display: none; }
+.superpowers-attach .superpowers-help { margin: 0; }
+.superpowers-attach [data-history-preview] { margin-top: .35rem; }
+.superpowers-options[open] [data-routing-warning] { display: none; }
+.superpowers-options [data-routing-warning] { color: var(--tblr-danger); }
+.superpowers-compose .superpowers-attach {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .375rem;
+    text-align: start;
+}
+.superpowers-attach :is([open], ul:not(:empty)) { flex-basis: 100%; }
+.superpowers-attach [data-uploads]:not(:has(li)) { display: none; }
+.superpowers-attachments, .superpowers-recipient-chip { overflow-wrap: anywhere; }
+[data-history-preview] [role=status] {
+    max-block-size: 14rem;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.superpowers-actions, [data-superpowers-panel] .superpowers-note-actions {
+    flex-wrap: wrap;
+    background: var(--tblr-bg-surface);
+    border-block-start: 1px solid var(--tblr-border-color);
+    margin-block-start: 0;
+    padding: .5rem;
+}
+.superpowers-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    white-space: nowrap;
+}
+.superpowers-status .form-select { width: auto; }
+.superpowers-actions [type=submit] { margin-inline-start: auto; }
+.superpowers-actions .superpowers-status + [type=submit] { margin-inline-start: 0; }
+.superpowers-dock-body { padding: .35rem .5rem 0; }
+.superpowers-dock .superpowers-mail-panel { border: 0; }
+.superpowers-dock .superpowers-mail-row { padding-inline: .35rem; }
+.superpowers-dock .superpowers-mail-label { flex-basis: 3.75rem; }
+.superpowers-dock .superpowers-note-options > .row { margin-inline: 0; }
+@media (min-height: 36rem) and (min-width: 641px) {
+    .superpowers-dock :is(.superpowers-actions, .superpowers-note-actions) {
+        position: sticky;
+        inset-block-end: 0;
+        z-index: 4;
+    }
+    .superpowers-dock-body { scroll-padding-block-end: 8rem; }
+}
+@container superpowers-draft (width < 44rem) {
+    .superpowers-dock [data-superpowers-panel] .superpowers-note-options > .row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .superpowers-dock [data-superpowers-panel] .superpowers-note-options > .row > .form-field {
+        grid-column: auto;
+        grid-row: auto;
+    }
+    .superpowers-dock .superpowers-actions { gap: .3rem; }
+}
+/* Stacked work areas scroll as one page; keep actions in normal flow. */
+@container superpowers-workspace (width >= 37.5rem) and (width < 68.75rem) {
+    .superpowers-dock .superpowers-actions,
+    .superpowers-dock .superpowers-note-actions {
+        position: static;
+    }
+
+    .itil-left-side.superpowers-dock-open > .itil-timeline {
+        height: auto;
+        max-height: min(38dvh, 24rem);
+        overscroll-behavior: auto;
+    }
+
+    .itil-left-side.superpowers-dock-open > .itil-timeline > .timeline-item,
+    .itil-left-side.superpowers-dock-open > .itil-timeline > .timeline-item > .row {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .superpowers-compose-tools [data-superpowers-email-knowledge] span { display: none; }
+    .superpowers-compose-tools [data-superpowers-email-knowledge] i { margin: 0; }
+    .superpowers-compose input[name=subject] { flex-basis: 12rem; }
+    .superpowers-compose input.superpowers-recipient-input { flex-basis: 7rem; min-width: 6rem; }
+    .superpowers-compose .superpowers-recipient-control { padding-block: 0; }
+    .superpowers-delivery-mode label, .superpowers-compose :is(button, summary, select),
+    .superpowers-note-actions :is(button, select) { min-height: 44px; }
+    .superpowers-compose :is(button, .superpowers-attachment-open) { min-width: 44px; }
+    .superpowers-dock :is(.superpowers-actions, .superpowers-note-actions) {
+        justify-content: space-between;
+        align-items: end;
+        padding: .5rem 0;
+        gap: .5rem;
+    }
+    .superpowers-dock .superpowers-status {
+        margin-inline: 0;
+        flex-direction: column;
+        gap: .1rem;
+        align-items: start;
+    }
+    .superpowers-dock :is([data-discard], [data-superpowers-dock-cancel], .superpowers-note-cancel) {
+        order: 2;
+        margin-inline: 0;
+    }
+    .superpowers-dock :is(.superpowers-actions, .superpowers-note-actions) .btn {
+        padding-inline: .5rem;
+        white-space: normal;
+    }
+    .superpowers-dock .superpowers-mail-row .superpowers-mail-label { flex: 0 0 auto; }
+    .superpowers-dock .superpowers-compose .superpowers-recipient-control { flex-basis: 12rem; }
+    .superpowers-compose .superpowers-delivery-mode { flex-wrap: wrap; }
+}

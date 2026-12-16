@@ -58,10 +58,10 @@ Only plugin runtime directories and entry files receive ACLs. Git metadata,
 ACLs on runtime directories cover new files. Rerun `scripts/dev prepare` after restrictive editor
 file replacements.
 
-Direct `scripts/dev` commands default to `ticketmailer`. Make defaults to `all`.
-Use the same selection for every command, including stop and restart. Without a
-project override, the shared projects are `ticketmailer` (Ticketmailer only),
-`glpi-<identifier>` (one other plugin) and `glpi-all` (all plugins).
+Use one Compose project for GLPI Superpowers. A fresh activation leaves all
+modules off. For manual checks enable Ticketmailer in the plugin configuration
+before opening the ticket dock. Test Agent Notifications separately with an
+isolated queue. Keep the same project name for stop and restart.
 Starting another worktree for the same project
 switches the source mount while preserving the database and encryption key. Run
 tests serially. Use this recipe's Compose file: older worktrees may restore older
@@ -157,22 +157,11 @@ browser separately from unit probes and untested expectations.
 
 ## Persistence and reset
 
-`make stop PLUGIN=all` preserves volumes. Restart with `make dev PLUGIN=all`.
-For one plugin use `PLUGIN=<identifier>` consistently.
+`make stop` preserves volumes. Restart with `make dev`.
 Keep the database and GLPI config volumes together: config contains the encryption key.
-
-To deliberately discard **all** data in a standard local stack, stop it first.
-Check the project, containers and volumes before running the matching command.
-Never run a bare `compose down --volumes`: it can select the wrong database.
-Do not use these examples for a bootstrap worktree or a custom project name.
-
-| Selection | Inspect | Destructive reset | Restart |
-| --- | --- | --- | --- |
-| All | `make status PLUGIN=all` | `docker --context rootless compose -p glpi-all -f docker-compose.yml -f docker/compose.ticketworkspace.yml -f docker/compose.agentnotifications.yml -f docker/compose.knowledgebase.yml down --volumes` | `make dev PLUGIN=all` |
-| Ticketmailer | `make status PLUGIN=ticketmailer` | `docker --context rootless compose -p ticketmailer -f docker-compose.yml down --volumes` | `make dev PLUGIN=ticketmailer` |
-| Ticket Workspace | `make status PLUGIN=ticketworkspace` | `docker --context rootless compose -p glpi-ticketworkspace -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.ticketworkspace.yml down --volumes` | `make dev PLUGIN=ticketworkspace` |
-| Agent Notifications | `make status PLUGIN=agentnotifications` | `docker --context rootless compose -p glpi-agentnotifications -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.agentnotifications.yml down --volumes` | `make dev PLUGIN=agentnotifications` |
-| Knowledge Base | `make status PLUGIN=knowledgebase` | `docker --context rootless compose -p glpi-knowledgebase -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.knowledgebase.yml down --volumes` | `make dev PLUGIN=knowledgebase` |
+Before discarding any data, confirm the project, containers and volumes with
+`make status` and inspect the Compose configuration. Never run a bare
+`compose down --volumes`: it can select the wrong database.
 
 ## Interactive development
 
@@ -190,14 +179,14 @@ uses its own disposable stack and ports; no CI workflow is changed.
 Do not start another worktree against the shared stack during the session.
 Code is bind-mounted. Before GLPI starts, interactive mode reads the persisted
 plugin version and blocks downgrades. Required installations/updates first back up
-the database and config/files under ~/.local/state/ticketmailer-backups (outside
+the database and config/files under ~/.local/state/superpowers-backups (outside
 Git), then run the GLPI installation/update command and activate the plugin.
 READY is printed only after the mounted version is installed and active.
 Schema-relevant changes (SQL files, hook.php and inc/hook.class.php) are hashed.
 A new or changed fingerprint triggers backup and a forced run of the existing
 GLPI install/migration hook, even at the same product version. Only successful
 application and activation record the fingerprint under
-~/.local/state/ticketmailer-schema, keyed to the DB volume and plugin-table
+~/.local/state/superpowers-schema, keyed to the DB volume and plugin-table
 creation identity rather than the worktree. Missing state causes safe reapplication.
 No tracked version file is modified. This is not a schema downgrade mechanism;
 older same-version branches may need a matching database backup or fresh database.

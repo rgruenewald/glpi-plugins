@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# scripts/ci — Purely local CI pipeline for ticketmailer.
+# scripts/ci — Purely local CI pipeline for superpowers.
 # Replaces GitHub Actions: PHP matrix, dependency audits, contracts, UI performance,
 # and disposable packaged GLPI integration. Fail closed on any gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-context=${TICKETMAILER_DOCKER_CONTEXT:-}
+context=${SUPERPOWERS_DOCKER_CONTEXT:-}
 if [ -z "$context" ]; then
   if docker context inspect rootless >/dev/null 2>&1; then
     context=rootless
@@ -19,8 +19,8 @@ source scripts/ci-timing.sh
 PHP_MATRIX=("8.3" "8.4" "8.5" "8.6")
 
 # Pin host tools without changing the user-wide environment.
-if [ "${TICKETMAILER_PINNED_TOOLS:-0}" != 1 ]; then
-  export TICKETMAILER_PINNED_TOOLS=1
+if [ "${SUPERPOWERS_PINNED_TOOLS:-0}" != 1 ]; then
+  export SUPERPOWERS_PINNED_TOOLS=1
   exec mise exec -- bash "$0" "$@"
 fi
 # Some mise installations resolve Python commands but omit its bin directory
@@ -36,39 +36,38 @@ test "$(npm --version)" = 12.2.3 || { echo "Use the npm version pinned by mise."
 if [ "${1:-}" != _worker ]; then
   # Private, persistent evidence; Playwright must not clean this directory.
   mkdir -p .cache/ci
-  TICKETMAILER_EVIDENCE_DIR=$(mktemp -d "$PWD/.cache/ci/run-XXXXXX")
-  export TICKETMAILER_EVIDENCE_DIR
-  chmod 700 "$TICKETMAILER_EVIDENCE_DIR"
-  export RELEASE_ASSET_DIR="$TICKETMAILER_EVIDENCE_DIR/package"
-  export SUPERPOWERS_ASSET_DIR="$TICKETMAILER_EVIDENCE_DIR/superpowers"
+  SUPERPOWERS_EVIDENCE_DIR=$(mktemp -d "$PWD/.cache/ci/run-XXXXXX")
+  export SUPERPOWERS_EVIDENCE_DIR
+  chmod 700 "$SUPERPOWERS_EVIDENCE_DIR"
+  export RELEASE_ASSET_DIR="$SUPERPOWERS_EVIDENCE_DIR/package"
   # The publisher captures only the successful run directory on stdout.
   print_run=false
   if [[ ${2:-} == --print-run ]]; then
     print_run=true
     exec 3>&1 1>&2
   fi
-  python3 scripts/ci-evidence.py start "$TICKETMAILER_EVIDENCE_DIR" "${1:-all}"
+  python3 scripts/ci-evidence.py start "$SUPERPOWERS_EVIDENCE_DIR" "${1:-all}"
   finish() {
     result=$?
     trap - EXIT
     if [[ $result == 0 && $mode =~ ^(all|quick|package|integration)$ ]]; then
-      sha256sum --check "$TICKETMAILER_EVIDENCE_DIR/archives.sha256" || result=1
+      sha256sum --check "$SUPERPOWERS_EVIDENCE_DIR/archives.sha256" || result=1
     fi
-    python3 scripts/ci-evidence.py finish "$TICKETMAILER_EVIDENCE_DIR" "$result" || result=1
-    echo "CI evidence: $TICKETMAILER_EVIDENCE_DIR"
+    python3 scripts/ci-evidence.py finish "$SUPERPOWERS_EVIDENCE_DIR" "$result" || result=1
+    echo "CI evidence: $SUPERPOWERS_EVIDENCE_DIR"
     if [[ $result == 0 && $print_run == true ]]; then
-      echo "$TICKETMAILER_EVIDENCE_DIR" >&3 || result=1
+      echo "$SUPERPOWERS_EVIDENCE_DIR" >&3 || result=1
     fi
     exit "$result"
   }
   trap finish EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  exec > >(tee "$TICKETMAILER_EVIDENCE_DIR/ci.log") 2>&1
+  exec > >(tee "$SUPERPOWERS_EVIDENCE_DIR/ci.log") 2>&1
 fi
 
 composer_cmd() {
-  TICKETMAILER_DOCKER_CONTEXT="$context" bash scripts/composer "$@"
+  SUPERPOWERS_DOCKER_CONTEXT="$context" bash scripts/composer "$@"
 }
 
 php_image() {
@@ -78,13 +77,13 @@ php_image() {
 
 build_php_test() {
   docker --context "$context" build --build-arg "PHP_IMAGE=$(php_image "$1")" \
-    -t "ticketmailer/test-php:$1" docker/test
+    -t "superpowers/test-php:$1" docker/test
 }
 
 run_php_lint() {
   local ver="$1"
   echo "--- PHP $ver Syntax Lint ---"
-  docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app "ticketmailer/test-php:$ver" sh -c \
+  docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app "superpowers/test-php:$ver" sh -c \
     "find plugins -name '*.php' -print0 | xargs -0 -n1 php -l"
 }
 
@@ -92,7 +91,7 @@ run_php_unit() {
   local ver="$1"
   echo "--- PHP $ver Unit Tests (PHPUnit) ---"
   docker --context "$context" run --rm -v "$PWD:/app:ro" \
-    -v "$TICKETMAILER_EVIDENCE_DIR:/evidence" -w /app "ticketmailer/test-php:$ver" \
+    -v "$SUPERPOWERS_EVIDENCE_DIR:/evidence" -w /app "superpowers/test-php:$ver" \
     php vendor/bin/phpunit --fail-on-warning --do-not-cache-result --log-junit "/evidence/phpunit-$ver.xml"
 }
 
@@ -111,10 +110,10 @@ gate_security() {
   echo "=== Gate: Local CodeQL Security Analysis ==="
   timed codeql python3 scripts/security/scan.py
   # Docker cannot create a nested mountpoint inside the read-only source mount.
-  mkdir -p .cache/phpstan "$TICKETMAILER_EVIDENCE_DIR/phpstan-cache"
+  mkdir -p .cache/phpstan "$SUPERPOWERS_EVIDENCE_DIR/phpstan-cache"
   timed phpstan docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app \
-    -v "$TICKETMAILER_EVIDENCE_DIR/phpstan-cache:/app/.cache/phpstan" "$COMPOSER_IMAGE" \
-    php vendor/bin/phpstan analyse --no-progress --error-format=json --memory-limit=512M > "$TICKETMAILER_EVIDENCE_DIR/phpstan.json"
+    -v "$SUPERPOWERS_EVIDENCE_DIR/phpstan-cache:/app/.cache/phpstan" "$COMPOSER_IMAGE" \
+    php vendor/bin/phpstan analyse --no-progress --error-format=json --memory-limit=512M > "$SUPERPOWERS_EVIDENCE_DIR/phpstan.json"
 }
 
 gate_php_matrix() {
@@ -123,26 +122,24 @@ gate_php_matrix() {
     timed "php-$ver-build" build_php_test "$ver"
     timed "php-$ver-lint" run_php_lint "$ver"
     timed "php-$ver-unit" run_php_unit "$ver"
-    for test in ticketworkspace/tests/board agentnotifications/tests/notifications knowledgebase/tests/knowledge; do
+    for test in board notifications knowledge modules legacy-migration; do
       timed "php-$ver-${test##*/}" docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app \
-        "ticketmailer/test-php:$ver" php "plugins/$test.php"
+        "superpowers/test-php:$ver" php "plugins/superpowers/tests/$test.php"
     done
   done
 }
 
 build_packages() {
-  timed superpowers-build python3 scripts/release/plugins.py build --out "$SUPERPOWERS_ASSET_DIR"
-  timed superpowers-verify python3 scripts/release/plugins.py verify --out "$SUPERPOWERS_ASSET_DIR"
   timed package-build python3 scripts/release/release.py build --out "$RELEASE_ASSET_DIR"
   timed package-verify python3 scripts/release/release.py verify --out "$RELEASE_ASSET_DIR"
-  sha256sum "$RELEASE_ASSET_DIR"/*.tar.gz "$SUPERPOWERS_ASSET_DIR"/*/*.tar.gz | tee "$TICKETMAILER_EVIDENCE_DIR/archives.sha256"
+  sha256sum "$RELEASE_ASSET_DIR"/*.tar.gz | tee "$SUPERPOWERS_EVIDENCE_DIR/archives.sha256"
 }
 
 gate_package_and_contracts() {
   echo "=== Gate: Package, Contracts, UI & Performance ==="
   timed wiki-links bash scripts/sync-wiki --dry-run
-  timed superpowers-ui node --test plugins/ticketworkspace/tests/*.test.mjs
-  timed release-contracts python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
+  timed superpowers-ui node --test plugins/superpowers/tests/*.test.mjs
+  timed release-contracts python3 -m unittest discover -s plugins/superpowers/tests/release -v
   build_packages
   ROOT=. timed score bash scripts/verify/score.sh
   timed ui-contracts npm run test:ui
@@ -164,7 +161,7 @@ gate_integration() {
     prepare_browser
   fi
   export RELEASE_DOCKER_CONTEXT="$context" RELEASE_E2E_ALL=1
-  export RELEASE_ARCHIVE_HASHES="$TICKETMAILER_EVIDENCE_DIR/archives.sha256"
+  export RELEASE_ARCHIVE_HASHES="$SUPERPOWERS_EVIDENCE_DIR/archives.sha256"
   test -s "$RELEASE_ARCHIVE_HASHES"
   export GLPI_PRIMARY GLPI_PRIMARY_SHA256
   timed integration-matrix python3 scripts/release/integration-matrix.py
@@ -178,9 +175,8 @@ preflight() {
 mode=${1:-all}
 case "$mode" in
   _worker)
-    test -f "${TICKETMAILER_EVIDENCE_DIR:?parent evidence is required}/summary.json"
+    test -f "${SUPERPOWERS_EVIDENCE_DIR:?parent evidence is required}/summary.json"
     test -d "${RELEASE_ASSET_DIR:?verified parent package is required}"
-    test -d "${SUPERPOWERS_ASSET_DIR:?verified plugin directory is required}"
     case "${2:-}" in
       security) timed security gate_security ;;
       php-matrix) timed php-matrix gate_php_matrix ;;

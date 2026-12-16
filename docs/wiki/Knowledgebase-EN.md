@@ -1,8 +1,8 @@
 # Knowledge Base
 
-## Enable the reading view
+[Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Knowledgebase-DE) · [GLPI Superpowers](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN)
 
-Install and activate Knowledge Base on GLPI 12.0.x. Activation alone does not change articles. With permission to update GLPI configuration, open **Setup → Plugins → Knowledge Base**, turn on the reading option and select **Save**. Reload the article or FAQ page.
+Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. Enable **Knowledge Base**, save and reload the article or FAQ page.
 
 ## Check the result
 
@@ -10,4 +10,4 @@ Install and activate Knowledge Base on GLPI 12.0.x. Activation alone does not ch
 - The update information appears below the content. Author links remain available.
 - Editing, stored content and article permissions stay unchanged.
 
-To restore the original layout, turn off the option, save and reload. Deactivating the plugin keeps the option for later. Uninstalling removes the setting, not the articles.
+To restore the original layout, turn off the option, save and reload. Articles are preserved.

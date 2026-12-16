@@ -19,7 +19,7 @@ esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/pages"
-for source in docs/handbook plugins/{ticketmailer,ticketworkspace,agentnotifications,knowledgebase}/docs/wiki; do
+for source in docs/handbook plugins/superpowers/docs/wiki; do
   [[ -d "$source" ]] || exit 1
   for entry in "$source"/*; do
     [[ -e "$entry" ]] || continue
@@ -44,8 +44,8 @@ elif ! diff -qr "$tmp/pages" docs/wiki; then
 fi
 
 python3 scripts/verify/wiki_links.py
-test -f plugins/ticketmailer/tests/release/test_wiki_links.py
-python3 -m unittest discover -s plugins/ticketmailer/tests/release -p test_wiki_links.py -v
+test -f plugins/superpowers/tests/release/test_wiki_links.py
+python3 -m unittest discover -s plugins/superpowers/tests/release -p test_wiki_links.py -v
 if [[ "$mode" != --publish ]]; then
   echo 'Pages copy and wiki links verified. Nothing published.'
   exit 0

@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def validate_config(jobs, shards):
     if jobs not in (1, 2, 3, 4):
-        raise ValueError('TICKETMAILER_INTEGRATION_JOBS must be between 1 and 4')
+        raise ValueError('SUPERPOWERS_INTEGRATION_JOBS must be between 1 and 4')
     if shards not in (1, 2):
-        raise ValueError('TICKETMAILER_INTEGRATION_SHARDS must be 1 or 2')
+        raise ValueError('SUPERPOWERS_INTEGRATION_SHARDS must be 1 or 2')
 
 def test_ids(report):
     if report.get('errors'):
@@ -53,7 +53,7 @@ def verify_inventory(shards, environment):
     full = discover([])
     parts = [discover(['--shard=' + str(i) + '/' + str(shards)]) for i in range(1, shards + 1)] if shards > 1 else [full]
     validate_partitions(full, parts)
-    destination = environment.get('TICKETMAILER_EVIDENCE_DIR')
+    destination = environment.get('SUPERPOWERS_EVIDENCE_DIR')
     if destination:
         (Path(destination) / 'e2e-inventory.json').write_text(json.dumps({'all':sorted(full), 'shards':[sorted(p) for p in parts]}, indent=2) + '\n')
     print('E2E inventory: ' + str(len(full)) + ' tests; exhaustive disjoint shards ' + str([len(p) for p in parts]), flush=True)
@@ -91,8 +91,8 @@ def run_matrix(jobs, targets, environment, command=None, shards=1):
                 sockets[index * 2 + 1].close()
                 suffix = '-shard-' + str(shard) if shards > 1 else ''
                 stream = None
-                if env.get('TICKETMAILER_EVIDENCE_DIR'):
-                    stream = (Path(env['TICKETMAILER_EVIDENCE_DIR']) / ('integration-' + version + suffix + '.log')).open('w')
+                if env.get('SUPERPOWERS_EVIDENCE_DIR'):
+                    stream = (Path(env['SUPERPOWERS_EVIDENCE_DIR']) / ('integration-' + version + suffix + '.log')).open('w')
                 print('Starting GLPI ' + version + suffix, flush=True)
                 try:
                     process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=stream,
@@ -121,8 +121,8 @@ def run_matrix(jobs, targets, environment, command=None, shards=1):
 
 def main():
     env = dict(os.environ)
-    jobs = int(env.get('TICKETMAILER_INTEGRATION_JOBS', '2'))
-    shards = int(env.get('TICKETMAILER_INTEGRATION_SHARDS', '2'))
+    jobs = int(env.get('SUPERPOWERS_INTEGRATION_JOBS', '2'))
+    shards = int(env.get('SUPERPOWERS_INTEGRATION_SHARDS', '2'))
     validate_config(jobs, shards)
     verify_inventory(shards, env)
     targets = [(env['GLPI_PRIMARY'], env['GLPI_PRIMARY_SHA256'])]

@@ -4,12 +4,7 @@ require '/var/www/html/vendor/autoload.php';
 (new Glpi\Kernel\Kernel())->boot();
 global $DB;
 
-$tables = [
-    'ticketmailer' => ['logs', 'configs', 'reply_policies'],
-    'agentnotifications' => ['preferences'],
-    'ticketworkspace' => [],
-    'knowledgebase' => [],
-];
+$tables = ['superpowers' => ['logs', 'configs', 'reply_policies', 'notification_preferences']];
 if ($argc < 2) {
     throw new InvalidArgumentException('Lifecycle expectations required');
 }

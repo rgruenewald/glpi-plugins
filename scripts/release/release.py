@@ -15,10 +15,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = "https://github.com/rgruenewald/glpi-superpowers"
-PLUGIN = "plugins/ticketmailer"
+PLUGIN = "plugins/superpowers"
 RAW_PLUGIN = "https://raw.githubusercontent.com/rgruenewald/glpi-superpowers/main/" + PLUGIN
 LOGO_URL = RAW_PLUGIN + "/public/img/logo.png"
-PACKAGE_PATHS = ("setup.php", "hook.php", "inc", "front", "ajax", "templates", "locales", "public", "sql", "README.md", "composer.json")
+PACKAGE_PATHS = ("setup.php", "hook.php", "src", "bin/migrate.php", "inc", "front", "ajax", "templates", "locales", "public", "sql", "README.md", "composer.json")
 SHARED_PATHS = ("LICENSE", "SECURITY.md")
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
 # One Composer-style range term as used in the GLPI directory compatibility field.
@@ -75,9 +75,11 @@ def check(root=ROOT, tag=None):
     if not re.fullmatch(SEMVER, version):
         raise ValueError("Only stable X.Y.Z releases are supported")
     setup = (plugin / "setup.php").read_text()
+    if "function plugin_version_superpowers(" not in setup:
+        raise ValueError("Wrong plugin identity")
     meta = {"version": version}
     for key, constant in (("version", "VERSION"), ("min_glpi", "MIN_GLPI"), ("max_glpi", "MAX_GLPI")):
-        match = re.search(r"define\('PLUGIN_TICKETMAILER_" + constant + r"', '([^']+)'\)", setup)
+        match = re.search(r"define\('PLUGIN_SUPERPOWERS_" + constant + r"', '([^']+)'\)", setup)
         if not match or not re.fullmatch(SEMVER, match[1]):
             raise ValueError("Missing or invalid plugin constant: " + constant)
         if key == "version" and match[1] != version:
@@ -85,14 +87,19 @@ def check(root=ROOT, tag=None):
         meta[key] = match[1]
     meta["compatibility"] = directory_compatibility(meta["min_glpi"], meta["max_glpi"])
     manifest = json.loads((root / ".release-please-manifest.json").read_text())
-    if manifest.get(PLUGIN) != version:
+    if manifest != {PLUGIN: version}:
         raise ValueError("Release Please manifest and VERSION disagree")
     if tag is not None and tag != "v" + version:
         raise ValueError("Tag must match v" + version)
     composer = plugin / "composer.json"
     if composer.exists() and any(not (name == "php" or name.startswith("ext-")) for name in json.loads(composer.read_text()).get("require", {})):
         raise ValueError("Runtime Composer dependencies require an explicit packaging design")
-    package_files(root)  # Reject symlinks, missing paths and non-regular runtime content.
+    packaged = package_files(root)
+    required = {"src/Modules.php", "src/LegacyMigration.php", "public/css/superpowers.css",
+                "locales/superpowers.pot", "locales/superpowers.de.po", "locales/superpowers.en.po",
+                "locales/superpowers.de.mo", "locales/superpowers.en.mo"}
+    if missing := required - packaged.keys():
+        raise ValueError("Missing runtime files: " + ", ".join(sorted(missing)))
     return meta
 
 
@@ -102,7 +109,7 @@ def files(root, paths):
     result = []
     for name in paths:
         path = root / name
-        if not path.exists() or path.is_symlink():
+        if not path.exists() or path.is_symlink() or path.parent.is_symlink():
             raise ValueError("Missing or symlinked package path: " + name)
         candidates = [path] if path.is_file() else sorted(path.rglob("*"))
         for item in candidates:
@@ -129,13 +136,13 @@ def catalog(meta):
         element = ET.SubElement(parent, key, attrs)
         element.text = value
         return element
-    add(root, "name", "GLPI Ticket Email Client")
-    add(root, "key", "ticketmailer")
+    add(root, "name", "GLPI Superpowers")
+    add(root, "key", "superpowers")
     add(root, "state", "stable")
     add(root, "logo", LOGO_URL)
     desc = ET.SubElement(root, "description")
-    add(ET.SubElement(desc, "short"), "en", "Compose and send ticket emails through GLPI SMTP.")
-    add(ET.SubElement(desc, "long"), "en", "Ticket email composer with recipients, attachments, an audit trail and timeline integration. Uses the existing GLPI SMTP configuration.")
+    add(ET.SubElement(desc, "short"), "en", "Optional ticket mail, workspace, agent notifications and knowledge base features.")
+    add(ET.SubElement(desc, "long"), "en", "Enable modules individually for audited ticket emails via GLPI SMTP, ticket workspace customization, queued agent notifications and a simpler knowledge base reading view. All modules are off by default.")
     langs = ET.SubElement(root, "langs")
     for lang in ("en_GB", "de_DE"):
         add(langs, "lang", lang)
@@ -146,7 +153,7 @@ def catalog(meta):
     add(version, "num", meta["version"])
     # A scalar field only: the directory imports nested min/max children as empty text.
     add(version, "compatibility", meta["compatibility"])
-    add(version, "download_url", REPOSITORY + "/releases/download/v" + meta["version"] + "/ticketmailer-" + meta["version"] + ".tar.gz")
+    add(version, "download_url", REPOSITORY + "/releases/download/v" + meta["version"] + "/superpowers-" + meta["version"] + ".tar.gz")
     add(root, "license", "GPL v3+")
     tags = ET.SubElement(ET.SubElement(root, "tags"), "en")
     for tag in ("email", "ticket", "SMTP"):
@@ -158,25 +165,25 @@ def catalog(meta):
 def sbom(root, meta, epoch):
     """SPDX 2.3 runtime file inventory, not a scan of GLPI or dev packages."""
     inventory = []
-    relationships = [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-ticketmailer"}]
+    relationships = [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-superpowers"}]
     # The creation timestamp is part of the document identity, too.
     digest = hashlib.sha256(str(epoch).encode())
     for index, (name, source) in enumerate(sorted(package_files(root).items())):
         checksum = hashlib.sha256(source.read_bytes()).hexdigest()
         digest.update((name + "\0" + checksum + "\n").encode())
         identifier = "SPDXRef-File-" + str(index)
-        inventory.append({"SPDXID": identifier, "fileName": "./ticketmailer/" + name,
+        inventory.append({"SPDXID": identifier, "fileName": "./superpowers/" + name,
                           "checksums": [{"algorithm": "SHA256", "checksumValue": checksum}],
                           "licenseConcluded": "NOASSERTION", "copyrightText": "NOASSERTION"})
-        relationships.append({"spdxElementId": "SPDXRef-ticketmailer", "relationshipType": "CONTAINS", "relatedSpdxElement": identifier})
+        relationships.append({"spdxElementId": "SPDXRef-superpowers", "relationshipType": "CONTAINS", "relatedSpdxElement": identifier})
     document = {
         "spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0", "SPDXID": "SPDXRef-DOCUMENT",
-        "name": "ticketmailer-" + meta["version"],
+        "name": "superpowers-" + meta["version"],
         "documentNamespace": REPOSITORY + "/spdx/" + meta["version"] + "/" + digest.hexdigest(),
-        "creationInfo": {"creators": ["Tool: ticketmailer-release.py"],
+        "creationInfo": {"creators": ["Tool: superpowers-release.py"],
                          "created": datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
-        "packages": [{"SPDXID": "SPDXRef-ticketmailer", "name": "ticketmailer", "versionInfo": meta["version"],
-                      "downloadLocation": REPOSITORY + "/releases/download/v" + meta["version"] + "/ticketmailer-" + meta["version"] + ".tar.gz",
+        "packages": [{"SPDXID": "SPDXRef-superpowers", "name": "superpowers", "versionInfo": meta["version"],
+                      "downloadLocation": REPOSITORY + "/releases/download/v" + meta["version"] + "/superpowers-" + meta["version"] + ".tar.gz",
                       "filesAnalyzed": False, "licenseDeclared": "GPL-3.0-or-later", "licenseConcluded": "NOASSERTION",
                       "copyrightText": "NOASSERTION"}],
         "files": inventory, "relationships": relationships,
@@ -216,7 +223,7 @@ def check_archive(tar, members, expected):
 
 def prepare_output(out, version):
     out.mkdir(parents=True, exist_ok=True)
-    expected = {"ticketmailer-" + version + ".tar.gz", "ticketmailer.xml", "ticketmailer.spdx.json", "SHA256SUMS"}
+    expected = {"superpowers-" + version + ".tar.gz", "superpowers.xml", "superpowers.spdx.json", "SHA256SUMS"}
     if any(p.name not in expected or p.is_symlink() or not p.is_file() for p in out.iterdir()):
         raise ValueError("Output directory must be empty or contain only this release")
 
@@ -226,10 +233,10 @@ def build(root, out, epoch):
     if epoch < 0:
         raise ValueError("SOURCE_DATE_EPOCH must be non-negative")
     prepare_output(out, meta["version"])
-    archive = out / ("ticketmailer-" + meta["version"] + ".tar.gz")
-    write_archive(archive, {"ticketmailer/" + n: source for n, source in package_files(root).items()}, epoch)
-    (out / "ticketmailer.xml").write_bytes(catalog(meta))
-    (out / "ticketmailer.spdx.json").write_bytes(sbom(root, meta, epoch))
+    archive = out / ("superpowers-" + meta["version"] + ".tar.gz")
+    write_archive(archive, {"superpowers/" + n: source for n, source in package_files(root).items()}, epoch)
+    (out / "superpowers.xml").write_bytes(catalog(meta))
+    (out / "superpowers.spdx.json").write_bytes(sbom(root, meta, epoch))
     write_checksums(out)
     verify(root, out)
     return archive
@@ -237,19 +244,19 @@ def build(root, out, epoch):
 
 def verify(root, out):
     meta = check(root)
-    archive = out / ("ticketmailer-" + meta["version"] + ".tar.gz")
-    expected_names = {archive.name, "ticketmailer.xml", "ticketmailer.spdx.json", "SHA256SUMS"}
+    archive = out / ("superpowers-" + meta["version"] + ".tar.gz")
+    expected_names = {archive.name, "superpowers.xml", "superpowers.spdx.json", "SHA256SUMS"}
     if {p.name for p in out.iterdir()} != expected_names:
         raise ValueError("Unexpected or missing release assets")
     checksums = "".join(hashlib.sha256((out / n).read_bytes()).hexdigest() + "  " + n + "\n" for n in sorted(expected_names - {"SHA256SUMS"}))
     if (out / "SHA256SUMS").read_text() != checksums:
         raise ValueError("Release checksum mismatch")
-    if (out / "ticketmailer.xml").read_bytes() != catalog(meta):
+    if (out / "superpowers.xml").read_bytes() != catalog(meta):
         raise ValueError("Catalog differs from current release metadata")
-    expected = {"ticketmailer/" + n: source for n, source in package_files(root).items()}
+    expected = {"superpowers/" + n: source for n, source in package_files(root).items()}
     with tarfile.open(archive, "r:gz") as tar:
         members = tar.getmembers()
-        if not members or (out / "ticketmailer.spdx.json").read_bytes() != sbom(root, meta, members[0].mtime):
+        if not members or (out / "superpowers.spdx.json").read_bytes() != sbom(root, meta, members[0].mtime):
             raise ValueError("SBOM differs from packaged runtime inventory")
         check_archive(tar, members, expected)
     return meta

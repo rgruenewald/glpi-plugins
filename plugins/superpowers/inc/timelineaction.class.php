@@ -1,0 +1,429 @@
+<?php
+/**
+ * Ticket-timeline action for composing email inline.
+ *
+ * GLPI 12 renders TIMELINE_ANSWER_ACTIONS in the same collapsible answer
+ * region as its native form. TIMELINE_ACTIONS supplies an always-visible
+ * button beside the native Answer control.
+ */
+
+use Glpi\Application\View\TemplateRenderer;
+
+class PluginSuperpowersTimelineAction
+{
+    private const REPLY = 'reply';
+    private static bool $readingNativeActions = false;
+
+    public function __construct()
+    {
+    }
+
+    private static function currentUserId(): int
+    {
+        return (int) Session::getLoginUserID();
+    }
+
+    /** Authorize read-only composer AJAX against exactly one send context. */
+    public static function recipientContextEntity(array $input): ?int
+    {
+        $token = $input['compose_token'] ?? '';
+        if ($token !== '') {
+            $context = is_string($token)
+                ? PluginSuperpowersProactive::context($token, self::currentUserId())
+                : null;
+            if ($context === null || !PluginSuperpowersProactive::canUse((int) $context['entities_id'])) {
+                return null;
+            }
+            $entity = filter_var($input['sender_entity'] ?? $context['entities_id'], FILTER_VALIDATE_INT);
+            return $entity !== false && PluginSuperpowersProactive::canUse($entity) ? $entity : null;
+        }
+
+        $id = filter_var($input['tickets_id'] ?? 0, FILTER_VALIDATE_INT);
+        $ticket = new Ticket();
+        return $id > 0 && $ticket->getFromDB($id) && self::canUse($ticket)
+            ? (int) $ticket->getField('entities_id')
+            : null;
+    }
+
+    public static function renderReply(Ticket $ticket, bool $inline = true): string
+    {
+        return (new self())->renderForm($ticket, $inline);
+    }
+
+    public static function workspace(Ticket $ticket): string
+    {
+        return TemplateRenderer::getInstance()->render('@superpowers/compose_entry.html.twig', [
+            'entry_id' => self::entryId($ticket),
+            'title' => self::label(),
+            'url' => PluginSuperpowersConfig::getWebDir() . '/front/compose.php?tickets_id=' . (int) $ticket->getField('id'),
+        ]);
+    }
+
+    /**
+     * @param array{item?: mixed} $params
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getAnswerActions(array $params): array
+    {
+        $ticket = $params['item'] ?? null;
+        if (self::$readingNativeActions || !$ticket instanceof Ticket || !self::canUse($ticket)) {
+            return [];
+        }
+
+        $actions = [
+            'superpowers_email_reply' => self::action(),
+        ];
+        $preferences = PluginSuperpowersConfig::forEntity(0);
+        if ($preferences['show_action_reply']) {
+            $actions['answer'] = self::nativeAnswerAction($ticket);
+        }
+        $native = self::nativeActions($ticket);
+        foreach (['task', 'document'] as $key) {
+            if ($preferences['show_action_' . $key] && isset($native[$key]) && empty($native[$key]['hide_in_menu'])) {
+                $actions[$key] = $native[$key];
+                $actions[$key]['hide_in_menu'] = true;
+            }
+        }
+        return $actions;
+    }
+
+    /**
+     * @param array{item?: mixed} $params
+     */
+    public static function displayActions(array $params): void
+    {
+        $ticket = $params['item'] ?? null;
+        if (!$ticket instanceof Ticket || !self::canUse($ticket)) {
+            return;
+        }
+
+        $preferences = PluginSuperpowersConfig::forEntity((int) $ticket->getField('entities_id'));
+        $native = self::nativeActions($ticket);
+        $buttons = [
+            'reply' => [__('Answer', 'superpowers'), 'ti ti-mail', 'email'],
+            'internal_note' => [__('Internal note', 'superpowers'), 'ti ti-note', 'internal_note'],
+            'task' => [__('Task', 'superpowers'), 'ti ti-checkbox', null],
+            'document' => [__('Document', 'superpowers'), 'ti ti-paperclip', null],
+        ];
+        $main = '';
+        $menu = '';
+        foreach ($buttons as $key => [$label, $icon, $mode]) {
+            if (!$preferences['show_action_' . $key]
+                || ($mode === null && (!isset($native[$key]) || !empty($native[$key]['hide_in_menu'])))) {
+                continue;
+            }
+            if ($mode !== null) {
+                $attrs = ' data-superpowers-compose-target="'
+                    . htmlspecialchars(self::entryId($ticket), ENT_QUOTES, 'UTF-8') . '" data-compose-mode="' . $mode . '"';
+            } else {
+                $attrs = ' data-bs-toggle="collapse" data-bs-target="#new-'
+                    . htmlspecialchars($native[$key]['class'], ENT_QUOTES, 'UTF-8') . '-block"';
+            }
+            $button = '<button type="button" class="dropdown-item superpowers-action-' . $key . '"'
+                . $attrs . '><i class="' . $icon . ' me-2" aria-hidden="true"></i>'
+                . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</button>';
+            if ($key === 'internal_note') {
+                $main .= str_replace('dropdown-item', 'btn btn-outline-secondary', $button);
+            } elseif ($key === 'reply') {
+                $main = '<button type="button" class="btn btn-primary superpowers-action-reply"'
+                    . $attrs . '><i class="' . $icon . ' me-1" aria-hidden="true"></i>'
+                    . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</button>';
+            } else {
+                $menu .= $button;
+            }
+        }
+        if ($main !== '' || $menu !== '') {
+            $has_reply = $main !== '';
+            $group_label = htmlspecialchars(__('Ticket actions', 'superpowers'), ENT_QUOTES, 'UTF-8');
+            $more_label = htmlspecialchars(__('More ticket actions', 'superpowers'), ENT_QUOTES, 'UTF-8');
+            if (!$has_reply) {
+                $main = '<button type="button" class="btn btn-primary dropdown-toggle superpowers-action-more"'
+                    . ' data-bs-toggle="dropdown" aria-expanded="false" aria-label="' . $more_label . '">'
+                    . $group_label . '</button>';
+            }
+            $dropdown = '<div class="dropdown btn-group superpowers-action-dropdown" data-ticket-actions="compact" role="group" aria-label="'
+                . $group_label . '">' . $main;
+            if ($has_reply && $menu !== '') {
+                $dropdown .= '<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="'
+                    . $more_label . '"></button>';
+            }
+            if ($menu !== '') {
+                $dropdown .= '<div class="dropdown-menu dropdown-menu-end superpowers-action-menu">' . $menu . '</div>';
+            }
+            $dropdown .= '</div>';
+            echo '<div class="superpowers-timeline-action me-2">' . $dropdown . '</div>';
+        }
+    }
+
+    /** Query native descriptors and ACL without recursively invoking our hook. */
+    public static function nativeActions(Ticket $ticket): array
+    {
+        self::$readingNativeActions = true;
+        try {
+            return $ticket->getTimelineItemtypes();
+        } finally {
+            self::$readingNativeActions = false;
+        }
+    }
+
+    public static function canUse(Ticket $ticket): bool
+    {
+        if (!PluginSuperpowersConfig::canSendOnTicket($ticket) || !PluginSuperpowersTimeline::canAddFollowup($ticket)) {
+            return false;
+        }
+
+        $profiles_id = isset($_SESSION['glpiactiveprofile']['id'])
+            ? (int) $_SESSION['glpiactiveprofile']['id']
+            : null;
+        return PluginSuperpowersReplyPolicy::isEmailReplyAvailable(
+            (int) $ticket->getField('entities_id'),
+            $profiles_id,
+        );
+    }
+
+    public function renderForm(Ticket $ticket, bool $inline = true): string
+    {
+        if (!self::canUse($ticket)) {
+            return '';
+        }
+
+        return $this->renderReplyForm($ticket, $inline);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function action(): array
+    {
+        return [
+            'type' => self::actionClass(),
+            'class' => self::actionClass(),
+            'icon' => 'ti ti-mail',
+            'label' => self::label(),
+            'short_label' => __('Reply', 'superpowers'),
+            'template' => '@superpowers/timeline_action.html.twig',
+            'item' => new self(),
+            // The direct legacy action below keeps this control next to
+            // Answer even when GLPI uses its merged action-button layout.
+            'hide_in_menu' => true,
+        ];
+    }
+
+    /**
+     * GLPI descriptor keys: x27answerx27 x27typex27 x27classx27 x27labelx27
+     * x27short_labelx27 x27itemx27.
+     *
+     * @return array<string, mixed>
+     */
+    private static function nativeAnswerAction(Ticket $ticket): array
+    {
+        $followup = new ITILFollowup();
+        $followup->getEmpty();
+        $followup->fields['itemtype'] = Ticket::class;
+        $followup->fields['items_id'] = (int) $ticket->getField('id');
+
+        return [
+            'type' => ITILFollowup::class,
+            'class' => ITILFollowup::class,
+            'icon' => ITILFollowup::getIcon(),
+            'label' => _x('button', 'Answer'),
+            'short_label' => _x('button', 'Answer'),
+            'template' => 'components/itilobject/timeline/form_followup.html.twig',
+            'item' => $followup,
+            'hide_in_menu' => true,
+        ];
+    }
+
+    private function renderReplyForm(Ticket $ticket, bool $inline): string
+    {
+        $recipients_to = self::actorEmails($ticket, CommonITILActor::REQUESTER);
+        $recipients_cc = self::actorEmails($ticket, CommonITILActor::OBSERVER);
+        $tickets_id = (int) $ticket->getField('id');
+        $editor_id = 'superpowers-body-html-' . self::REPLY . '-' . $tickets_id . '-' . ($inline ? 'inline' : 'page') . '-' . bin2hex(random_bytes(4));
+        $content = PluginSuperpowersConfig::contentForTicket($ticket);
+        $initial_mode = (string) ($_POST['initial_mode'] ?? $_GET['initial_mode'] ?? 'email');
+        return PluginSuperpowersComposeform::reply($ticket, [
+            'reply_token' => PluginSuperpowersActionstate::replyToken($tickets_id, self::currentUserId()),
+            'recipients_to' => $recipients_to,
+            'recipients_cc' => $recipients_cc,
+            'subject' => $content['subject'],
+            'body_html' => self::entitySignature($ticket, $content),
+            'editor_id' => $editor_id,
+            'set_waiting' => PluginSuperpowersConfig::setWaitingAfterSend($ticket),
+            'initial_mode' => $initial_mode === 'internal_note' ? 'internal_note' : 'email',
+            'inline' => $inline,
+            'form_id' => $editor_id . '-form',
+            'close_target' => $inline ? self::collapseTarget() : '',
+        ]);
+    }
+
+    public static function nativeFollowupForm(Ticket $ticket): string
+    {
+        $had_private_default = array_key_exists('glpifollowup_private', $_SESSION);
+        $private_default = $_SESSION['glpifollowup_private'] ?? null;
+        $_SESSION['glpifollowup_private'] = 1;
+
+        $buffer_level = ob_get_level();
+        try {
+            ob_start();
+            (new ITILFollowup())->showForm(0, ['parent' => $ticket]);
+            $form = (string) ob_get_clean();
+            $form = preg_replace('/<input\b[^>]*\bname=["\']add_reopen["\'][^>]*>/i', '', $form);
+            $form = preg_replace_callback(
+                '/<input\b[^>]*>/i',
+                static function (array $match): string {
+                    if (preg_match('/\bname=["\']is_private["\']/i', $match[0]) !== 1) {
+                        return $match[0];
+                    }
+                    if (preg_match('/\btype=["\']hidden["\']/i', $match[0]) === 1) {
+                        return (string) preg_replace(
+                            '/\bvalue=["\'][^"\']*["\']/i',
+                            'value="1"',
+                            $match[0],
+                            1,
+                        );
+                    }
+                    if (preg_match('/\btype=["\']checkbox["\']/i', $match[0]) === 1
+                        && preg_match('/\bdisabled\b/i', $match[0]) !== 1) {
+                        return (string) preg_replace('/\s*\/?>$/', ' disabled$0', $match[0], 1);
+                    }
+                    return $match[0];
+                },
+                $form,
+            );
+            $form = preg_replace(
+                '/(<form\b[^>]*>)/',
+                '$1<input type="hidden" name="_superpowers_internal_note" value="1">'
+                    . '<input type="hidden" name="_superpowers_expected_status" value="' . (int) $ticket->getField('status') . '">',
+                (string) $form,
+                1,
+                $form_count,
+            );
+            if ($form_count !== 1) {
+                throw new UnexpectedValueException('Native private followup form is incompatible.');
+            }
+            return (string) $form;
+        } catch (Throwable $error) {
+            if (ob_get_level() > $buffer_level) {
+                ob_end_clean();
+            }
+            throw $error;
+        } finally {
+            if ($had_private_default) {
+                $_SESSION['glpifollowup_private'] = $private_default;
+            } else {
+                unset($_SESSION['glpifollowup_private']);
+            }
+        }
+    }
+
+    public static function followupTemplateDropdown(): string
+    {
+        return (string) Dropdown::show('ITILFollowupTemplate', [
+            'name' => 'itilfollowuptemplates_id',
+            'display' => false,
+            'addicon' => true,
+            'emptylabel' => __('Answer templates', 'superpowers'),
+        ]);
+    }
+
+    public static function solutionTemplateDropdown(): string
+    {
+        return (string) Dropdown::show('SolutionTemplate', [
+            'name' => 'solutiontemplates_id',
+            'display' => false,
+            'addicon' => true,
+            'emptylabel' => __('Solution templates', 'superpowers'),
+        ]);
+    }
+
+    public static function followupSourceDropdown(?int $selected = null): string
+    {
+        ob_start();
+        RequestType::dropdown([
+            'name'      => 'requesttypes_id',
+            'value'     => $selected ?? RequestType::getDefault('followup'),
+            'condition' => ['is_active' => 1, 'is_itilfollowup' => 1],
+        ]);
+        return (string) ob_get_clean();
+    }
+
+    public static function followupTemplateUrl(): string
+    {
+        global $CFG_GLPI;
+        return (string) $CFG_GLPI['root_doc'] . '/ajax/itilfollowup.php';
+    }
+
+    public static function solutionTemplateUrl(): string
+    {
+        global $CFG_GLPI;
+        return (string) $CFG_GLPI['root_doc'] . '/ajax/solution.php';
+    }
+
+    /** @return list<string> */
+    private static function actorEmails(Ticket $ticket, int $actorType): array
+    {
+        $emails = [];
+        foreach ($ticket->getUsers($actorType) as $link) {
+            $email = trim((string) ($link['alternative_email'] ?? ''));
+            if ($email === '' && !empty($link['users_id'])) {
+                $user = new User();
+                if ($user->getFromDB((int) $link['users_id'])) {
+                    $email = (string) $user->getDefaultEmail();
+                }
+            }
+            if ($email !== '') {
+                $emails[] = $email;
+            }
+        }
+        return $emails;
+    }
+
+    /**
+     * Return the ticket entity's rendered notification-template signature
+     * as the editable HTML block shown in the compose body.
+     *
+     * @param array{subject:string, signature:string, native_template_selected:bool}|null $content
+     */
+    private static function entitySignature(Ticket $ticket, ?array $content = null): string
+    {
+        $content ??= PluginSuperpowersConfig::contentForTicket($ticket);
+        $sig = trim($content['signature']);
+        if ($content['native_template_selected'] && $sig === '') {
+            return '';
+        }
+        if ($sig === '') {
+            $sig = trim((string) Notification::getMailingSignature(
+                (int) $ticket->getField('entities_id'),
+            ));
+            if ($sig === '') {
+                return '';
+            }
+        }
+        $html = preg_match('/<[a-z][\s\S]*>/i', $sig)
+            ? PluginSuperpowersTimeline::sanitizeHtml($sig)
+            : nl2br(htmlspecialchars($sig, ENT_QUOTES, 'UTF-8'));
+
+        return '<div class="superpowers-signature">' . $html . '</div>';
+    }
+
+    private static function entryId(Ticket $ticket): string
+    {
+        return 'superpowersEmailReply' . (int) $ticket->getField('id');
+    }
+
+    private static function actionClass(): string
+    {
+        return 'PluginSuperpowersTimelineReply';
+    }
+
+    private static function collapseTarget(): string
+    {
+        return '#new-' . self::actionClass() . '-block';
+    }
+
+    private static function label(): string
+    {
+        return __('Email reply', 'superpowers');
+    }
+}

@@ -5,12 +5,14 @@ parameters:
     level: 1
     phpVersion: 80300
     scanFiles:
-        - plugins/ticketmailer/tests/static/glpi.stub
+        - plugins/superpowers/tests/static/glpi.stub
     paths:
-        - plugins/ticketmailer/inc
-        - plugins/ticketmailer/front
-        - plugins/ticketmailer/ajax
-        - plugins/ticketmailer/setup.php
-        - plugins/ticketmailer/hook.php
+        - plugins/superpowers/src
+        - plugins/superpowers/bin
+        - plugins/superpowers/inc
+        - plugins/superpowers/front
+        - plugins/superpowers/ajax
+        - plugins/superpowers/setup.php
+        - plugins/superpowers/hook.php
     tmpDir: .cache/phpstan
     reportUnmatchedIgnoredErrors: true

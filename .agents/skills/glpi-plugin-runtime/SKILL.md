@@ -1,11 +1,11 @@
 ---
 name: glpi-plugin-runtime
-description: GLPI 12.0.x plugin bootstrap, hooks, install/migrate, class map, and docker mount for ticketmailer.
+description: GLPI 12.0.x plugin bootstrap, hooks, install/migrate, class map, and docker mount for GLPI Superpowers.
 ---
 
 # Skill: glpi-plugin-runtime
 
-Product paths are relative to `plugins/ticketmailer/`. Run shared tools at the repository root.
+Product paths are relative to `plugins/superpowers/`. Run shared tools at the repository root.
 
 ## When to use
 
@@ -18,38 +18,45 @@ Product paths are relative to `plugins/ticketmailer/`. Run shared tools at the r
 
 | Item | Value |
 | --- | --- |
-| Directory name | `ticketmailer` (must match GLPI plugins path) |
-| Version defines | `PLUGIN_TICKETMAILER_VERSION`, `MIN/MAX_GLPI` in `setup.php` |
-| Gettext domain | `ticketmailer` |
+| Directory name | `superpowers` (must match GLPI plugins path) |
+| Version defines | `PLUGIN_SUPERPOWERS_VERSION`, `MIN/MAX_GLPI` in `setup.php` |
+| Gettext domain | `superpowers` |
 | Composer | shared repository-root toolchain |
 
 ## Bootstrap rules
 
-- GLPI loads `setup.php` inside a closure → register `$PLUGIN_HOOKS` **inside** `plugin_init_ticketmailer()`, not at file top-level.
+- GLPI loads `setup.php` inside a closure → register `$PLUGIN_HOOKS` **inside** `plugin_init_superpowers()`, not at file top-level.
 - Lifecycle install/uninstall/check live in `hook.php` (and helpers), not scattered.
-- Mark CSRF compliance via `$PLUGIN_HOOKS['csrf_compliant']['ticketmailer'] = true`; still validate tokens on POST handlers.
+- Mark CSRF compliance via `$PLUGIN_HOOKS['csrf_compliant']['superpowers'] = true`; still validate tokens on POST handlers.
 - Assets: `add_css` / `add_javascript` hooks point at `css/` and `js/`.
-- Tabs and late registration: `post_init` → `plugin_ticketmailer_post_init`.
+- Tabs and late registration: `post_init` → `plugin_superpowers_post_init`.
 - Ticket purge cascade: `item_purge` on `Ticket`.
+
+## Modules (src/)
+
+- Modules owns the six opt-in switches and predecessor conflict detection. Keep administrative access available with everything disabled. A module must also guard direct endpoints.
+- Navigation owns logo, shortcuts and landing. Board owns workspace views. Share profile scope and saved searches, not feature activation.
+- Notifications owns the GLPI queue. Compose colliding callbacks with the mailer explicitly in setup.php and hook.php. Verify all 64 combinations with tests/modules.php.
+- LegacyMigration is an explicit CLI-only offline copy, never an install hook.
 
 ## Class map (inc/)
 
 | Class | Role |
 | --- | --- |
-| `PluginTicketmailer` | descriptor |
-| `PluginTicketmailerConfig` | read GLPI `smtp_*` |
-| `PluginTicketmailerMailer` | PHPMailer send |
-| `PluginTicketmailerComposer` | compose payload / HTML→text |
-| `PluginTicketmailerForwarder` | full-history forward body |
-| `PluginTicketmailerAudit` | audit CRUD / intent |
-| `PluginTicketmailerRecipients` | parse/validate To/CC/BCC |
-| `PluginTicketmailerMailboxGuard` | collector login collision |
-| `PluginTicketmailerReplyPolicy` | entity/profile modes |
-| `PluginTicketmailerTimeline` | `ITILFollowup` write |
-| `PluginTicketmailerTicketTab` / `LogTab` | ticket UI tabs |
-| `PluginTicketmailerHook` | lifecycle helpers |
+| `PluginSuperpowers` | descriptor |
+| `PluginSuperpowersConfig` | read GLPI `smtp_*` |
+| `PluginSuperpowersMailer` | PHPMailer send |
+| `PluginSuperpowersComposer` | compose payload / HTML→text |
+| `PluginSuperpowersForwarder` | full-history forward body |
+| `PluginSuperpowersAudit` | audit CRUD / intent |
+| `PluginSuperpowersRecipients` | parse/validate To/CC/BCC |
+| `PluginSuperpowersMailboxGuard` | collector login collision |
+| `PluginSuperpowersReplyPolicy` | entity/profile modes |
+| `PluginSuperpowersTimeline` | `ITILFollowup` write |
+| `PluginSuperpowersTicketTab` / `LogTab` | ticket UI tabs |
+| `PluginSuperpowersHook` | lifecycle helpers |
 
-Naming: GLPI plugin style `PluginTicketmailer*`, files `inc/<name>.class.php`.
+Naming: GLPI plugin style `PluginSuperpowers*`, files `inc/<name>.class.php`.
 
 ## Schema / migrate
 
@@ -57,23 +64,23 @@ Naming: GLPI plugin style `PluginTicketmailer*`, files `inc/<name>.class.php`.
 - Upgrade: GLPI Migration API in the lifecycle helper; versioned SQL records historical schema changes.
 - Uninstall: GLPI Migration API.
 - Install path must leave schema equivalent to latest `install.sql`.
-- Table prefix pattern: `glpi_plugin_ticketmailer_*`.
+- Table prefix pattern: `glpi_plugin_superpowers_*`.
 
 ## Local runtime
 
 ```bash
 docker compose up -d --build
 # GLPI http://localhost:8080  (glpi/glpi)
-# plugin mounted at /var/www/html/plugins/ticketmailer
+# plugin mounted at /var/www/html/plugins/superpowers
 ```
 
-Host install into an existing GLPI:
+Fresh install only. For existing plugins follow plugins/superpowers/docs/migration.md before activating anything:
 
 ```bash
-cp -R plugins/ticketmailer /var/www/glpi/plugins/ticketmailer
+cp -R plugins/superpowers /var/www/glpi/plugins/superpowers
 cd /var/www/glpi
-php bin/console plugin:install ticketmailer
-php bin/console plugin:enable ticketmailer
+php bin/console plugin:install superpowers
+php bin/console plugin:activate superpowers
 ```
 
 SMTP for the plugin always comes from GLPI core config. Use Mailpit for development; see `docs/verification/docker-e2e.md` at the repository root.

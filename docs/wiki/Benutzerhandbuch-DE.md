@@ -1,10 +1,10 @@
 <!-- markdownlint-disable MD013 -->
 
-# Benutzerhandbuch: GLPI Ticket Email Client
+# Benutzerhandbuch: Ticketmailer (GLPI Superpowers)
 
 [Dokumentationsstart](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [English](https://github.com/rgruenewald/glpi-superpowers/wiki/User-Guide-EN) · [Installation und Administration](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE)
 
-Mit Ticketmailer schreiben Sie E-Mails aus einem Ticket, beginnen eine neue Unterhaltung oder erfassen eine interne Notiz direkt in GLPI. Ticketmailer 3.x benötigt GLPI 12.0.x und PHP ab 8.3. Die [Versionshinweise](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE) helfen beim Vergleich mit Ihrer installierten Version.
+Mit Ticketmailer schreiben Sie E-Mails aus einem Ticket, beginnen eine neue Unterhaltung oder erfassen eine interne Notiz direkt in GLPI. Das Modul Ticketmailer muss aktiviert sein. GLPI Superpowers 3.x benötigt GLPI 12.0.x und PHP ab 8.3. Die [Versionshinweise](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE) helfen beim Vergleich mit Ihrer installierten Version.
 
 Die Bilder stammen als Beispiele aus der Testinstanz zu Version 2.4.0 mit synthetischen Tickets und Empfängern unter example.test. Sichtbare Aktionen und Felder hängen von Ihren Rechten und der Konfiguration ab. Je nach GLPI-Sprache und Konfiguration heißt die E-Mail-Aktion auch **Antworten**.
 

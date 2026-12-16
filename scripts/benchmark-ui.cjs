@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// NODE_PATH=/tmp/ticketmailer-ui-bench/node_modules node scripts/benchmark-ui.cjs ROOT OUTPUT
-// Dependencies: npm install --prefix /tmp/ticketmailer-ui-bench playwright pngjs jquery@3.7.1
+// NODE_PATH=/tmp/superpowers-ui-bench/node_modules node scripts/benchmark-ui.cjs ROOT OUTPUT
+// Dependencies: npm install --prefix /tmp/superpowers-ui-bench playwright pngjs jquery@3.7.1
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const root = path.resolve(process.argv[2] || 'plugins/ticketmailer');
+const root = path.resolve(process.argv[2] || 'plugins/superpowers');
 const output = path.resolve(process.argv[3] || '/tmp/ui-benchmark.json');
 const repetitions = Number(process.env.REPETITIONS || 9);
 assert.ok(Number.isInteger(repetitions) && repetitions >= 1, 'valid repetition count');
 function fixture() {
- return '<!doctype html><html><head></head><body><div id="itil-footer"><div class="main-actions"><button class="answer-action">Reply</button><button class="dropdown-toggle-split">More</button></div></div><div id="right-actions"></div><ul class="legacy-timeline-actions"><li><button class="ticketmailer-timeline-action">Email</button></li></ul><div id="new-itilobject-form"><div class="collapse" id="native"></div><div class="collapse show" id="plugin"><form class="ticketmailer-compose"><div class="ticketmailer-mail-panel"><div class="ticketmailer-mail-header">Email</div><div class="ticketmailer-mail-row"><label class="ticketmailer-mail-label">To</label><div class="ticketmailer-mail-field"><div class="ticketmailer-recipient-control"><div class="ticketmailer-recipient-chip"><span>Test</span><button>×</button></div><input class="ticketmailer-recipient-input" value="example@example.test"></div></div></div><div class="ticketmailer-mail-row ticketmailer-mail-row--editor"><div class="ticketmailer-mail-field"><div class="ticketmailer-editor" contenteditable="true">Message</div></div></div><div class="ticketmailer-forward-toolbar"><button class="ticketmailer-mode-button">Forward</button></div><div class="ticketmailer-send-row"><button class="btn">Send</button></div></div></form></div></div><div data-ticketmailer-panel="internal_note"><form><div class="ticketmailer-note-options"><div class="row"><div class="ticketmailer-note-meta"><label>Source</label><br><select><option>Phone</option></select></div></div></div><div class="ticketmailer-note-actions"><button>Cancel</button><div class="ticketmailer-note-private"><label><input type="checkbox">Private</label></div><button>Save</button></div></form></div><div id="noise">' + '<div class="noise">Timeline item</div>'.repeat(1500) + '</div></body></html>';
+ return '<!doctype html><html><head></head><body><div id="itil-footer"><div class="main-actions"><button class="answer-action">Reply</button><button class="dropdown-toggle-split">More</button></div></div><div id="right-actions"></div><ul class="legacy-timeline-actions"><li><button class="superpowers-timeline-action">Email</button></li></ul><div id="new-itilobject-form"><div class="collapse" id="native"></div><div class="collapse show" id="plugin"><form class="superpowers-compose"><div class="superpowers-mail-panel"><div class="superpowers-mail-header">Email</div><div class="superpowers-mail-row"><label class="superpowers-mail-label">To</label><div class="superpowers-mail-field"><div class="superpowers-recipient-control"><div class="superpowers-recipient-chip"><span>Test</span><button>×</button></div><input class="superpowers-recipient-input" value="example@example.test"></div></div></div><div class="superpowers-mail-row superpowers-mail-row--editor"><div class="superpowers-mail-field"><div class="superpowers-editor" contenteditable="true">Message</div></div></div><div class="superpowers-forward-toolbar"><button class="superpowers-mode-button">Forward</button></div><div class="superpowers-send-row"><button class="btn">Send</button></div></div></form></div></div><div data-superpowers-panel="internal_note"><form><div class="superpowers-note-options"><div class="row"><div class="superpowers-note-meta"><label>Source</label><br><select><option>Phone</option></select></div></div></div><div class="superpowers-note-actions"><button>Cancel</button><div class="superpowers-note-private"><label><input type="checkbox">Private</label></div><button>Save</button></div></form></div><div id="noise">' + '<div class="noise">Timeline item</div>'.repeat(1500) + '</div></body></html>';
 }
 async function main() {
  fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -23,7 +23,7 @@ async function main() {
  async function metrics() { return Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value])); }
  async function setup() {
   await page.goto('about:blank'); await page.setContent(fixture());
-  await page.addStyleTag({path:process.env.UI_STYLESHEET || path.join(root,'public/css/ticketmailer.css')});
+  await page.addStyleTag({path:process.env.UI_STYLESHEET || path.join(root,'public/css/superpowers.css')});
   await page.addScriptTag({path:require.resolve('jquery')});
   await page.evaluate(() => {
    window.uiCounts={queries:0,toggles:0};
@@ -67,54 +67,54 @@ async function main() {
  }
  // Interaction and dynamically inserted native/plugin forms, including unwrapped forms.
  await setup();
- async function state() {if(process.env.OBSERVER_CHECKS !== '1') await page.evaluate(()=>window.ajaxComplete()); await page.waitForTimeout(400); return page.evaluate(()=>({compose:document.body.classList.contains('ticketmailer-compose-active'),hidden:document.querySelector('.ticketmailer-timeline-action').hidden}));}
+ async function state() {if(process.env.OBSERVER_CHECKS !== '1') await page.evaluate(()=>window.ajaxComplete()); await page.waitForTimeout(400); return page.evaluate(()=>({compose:document.body.classList.contains('superpowers-compose-active'),hidden:document.querySelector('.superpowers-timeline-action').hidden}));}
  assert.deepEqual(await state(),{compose:true,hidden:false});
  await page.evaluate(()=>document.querySelector('#native').classList.add('show'));
  assert.deepEqual(await state(),{compose:true,hidden:true});
  await page.evaluate(()=>{document.querySelector('#native').classList.remove('show');document.querySelector('#plugin').classList.remove('show');});
  assert.deepEqual(await state(),{compose:false,hidden:false});
- await page.evaluate(()=>{const f=document.createElement('form');f.className='ticketmailer-compose';f.id='standalone';f.textContent='Open';document.body.append(f);});
+ await page.evaluate(()=>{const f=document.createElement('form');f.className='superpowers-compose';f.id='standalone';f.textContent='Open';document.body.append(f);});
  assert.deepEqual(await state(),{compose:true,hidden:false});
  await page.evaluate(()=>document.querySelector('#standalone').remove());
  assert.deepEqual(await state(),{compose:false,hidden:false});
  // A visibility wrapper outside .collapse must also be observed.
- await page.evaluate(()=>{const w=document.createElement('div');w.id='wrapper';w.innerHTML='<form class="ticketmailer-compose">Open</form>';document.body.append(w);});
+ await page.evaluate(()=>{const w=document.createElement('div');w.id='wrapper';w.innerHTML='<form class="superpowers-compose">Open</form>';document.body.append(w);});
  assert.equal((await state()).compose,true);
  await page.evaluate(()=>document.querySelector('#wrapper').style.display='none');
  assert.equal((await state()).compose,false);
  await page.evaluate(()=>document.querySelector('#wrapper').remove());
- await page.evaluate(()=>{const f=document.createElement('form');f.id='renamed';f.className='ticketmailer-compose';f.textContent='Visible';document.body.append(f);});
+ await page.evaluate(()=>{const f=document.createElement('form');f.id='renamed';f.className='superpowers-compose';f.textContent='Visible';document.body.append(f);});
  assert.equal((await state()).compose,true);
- await page.evaluate(()=>document.querySelector('#renamed').classList.remove('ticketmailer-compose'));
+ await page.evaluate(()=>document.querySelector('#renamed').classList.remove('superpowers-compose'));
  await page.waitForTimeout(400);
- if(process.env.BASELINE !== '1') assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),false);
+ if(process.env.BASELINE !== '1') assert.equal(await page.evaluate(()=>document.body.classList.contains('superpowers-compose-active')),false);
  if(process.env.OBSERVER_CHECKS === '1') {
   await page.evaluate(()=>document.querySelector('#native').classList.add('show'));
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.querySelector('.ticketmailer-timeline-action').hidden),true);
+  assert.equal(await page.evaluate(()=>document.querySelector('.superpowers-timeline-action').hidden),true);
   await page.evaluate(()=>document.querySelector('#native').classList.remove('collapse'));
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.querySelector('.ticketmailer-timeline-action').hidden),false);
+  assert.equal(await page.evaluate(()=>document.querySelector('.superpowers-timeline-action').hidden),false);
   await page.evaluate(()=>document.querySelector('#native').remove());
   await page.evaluate(()=>{const n=document.createElement('div');n.className='collapse show';document.querySelector('#new-itilobject-form').append(n);});
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.querySelector('.ticketmailer-timeline-action').hidden),true);
+  assert.equal(await page.evaluate(()=>document.querySelector('.superpowers-timeline-action').hidden),true);
   await page.evaluate(()=>document.querySelector('#new-itilobject-form > .collapse:last-child').remove());
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.querySelector('.ticketmailer-timeline-action').hidden),false);
+  assert.equal(await page.evaluate(()=>document.querySelector('.superpowers-timeline-action').hidden),false);
 
-  await page.evaluate(()=>{const w=document.createElement('div');w.id='observed';w.innerHTML='<form class="ticketmailer-compose">Visible</form>';document.body.append(w);});
+  await page.evaluate(()=>{const w=document.createElement('div');w.id='observed';w.innerHTML='<form class="superpowers-compose">Visible</form>';document.body.append(w);});
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),true);
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('superpowers-compose-active')),true);
   await page.evaluate(()=>document.querySelector('#observed').hidden=true);
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),false);
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('superpowers-compose-active')),false);
   await page.evaluate(()=>document.querySelector('#observed').hidden=false);
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),true);
-  await page.evaluate(()=>document.querySelector('#observed form').classList.remove('ticketmailer-compose'));
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('superpowers-compose-active')),true);
+  await page.evaluate(()=>document.querySelector('#observed form').classList.remove('superpowers-compose'));
   await page.waitForTimeout(80);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),false);
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('superpowers-compose-active')),false);
   await page.evaluate(()=>document.querySelector('#observed').remove());
 
  }
@@ -122,19 +122,19 @@ async function main() {
   // A mounted or hidden dock must not suppress GLPI's native controls.
   await page.evaluate(() => {
    const host = document.createElement('main');
-   host.innerHTML = '<div id="itil-object-container"><aside class="ticketmailer-dock"><form class="ticketmailer-compose">Message</form></aside></div>';
+   host.innerHTML = '<div id="itil-object-container"><aside class="superpowers-dock"><form class="superpowers-compose">Message</form></aside></div>';
    document.body.append(host);
    window.ajaxComplete();
   });
   for (const hidden of [false, true, false]) {
    await page.evaluate(state => {
-    const dock = document.querySelector('#itil-object-container .ticketmailer-dock');
+    const dock = document.querySelector('#itil-object-container .superpowers-dock');
     dock.hidden = state;
-    dock.dispatchEvent(new Event('ticketmailer:compose-mounted', { bubbles: true }));
+    dock.dispatchEvent(new Event('superpowers:compose-mounted', { bubbles: true }));
     return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
    }, hidden);
-   assert.equal(await page.evaluate(() => document.body.classList.contains('ticketmailer-compose-active')), false);
-   assert.equal(await page.evaluate(() => document.querySelector('.ticketmailer-timeline-action').hidden), false);
+   assert.equal(await page.evaluate(() => document.body.classList.contains('superpowers-compose-active')), false);
+   assert.equal(await page.evaluate(() => document.querySelector('.superpowers-timeline-action').hidden), false);
   }
  }
  await setup();

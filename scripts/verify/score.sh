@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# score.sh — deterministic structural verifier for GLPI Ticket Email Client v2.
+# score.sh — deterministic structural verifier for GLPI Superpowers v2.
 # Run: ROOT=. bash scripts/verify/score.sh
 # Runtime GLPI/Mailpit checks live in docs/specifications/glpi-ticket-email-client-v2/spec.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-cd "$ROOT/plugins/ticketmailer"
+cd "$ROOT/plugins/superpowers"
 
 PASS=0
 FAIL=0
@@ -25,7 +25,7 @@ forbid_re() {
   if [ ! -f "$file" ] || ! grep -Eq "$pattern" "$file"; then ok "$label"; else fail "$label"; fi
 }
 
-printf '%s\n' '== GLPI Ticket Email Client v2 verifier =='
+printf '%s\n' '== GLPI Superpowers v2 verifier =='
 printf '  root: %s\n' "$ROOT"
 
 # 1. Required v2 implementation surfaces.
@@ -37,7 +37,7 @@ for file in \
   ajax/validate_recipients.php ajax/upload.php ajax/upload_image.php ajax/ticket_details.php \
   templates/compose.html.twig templates/ticket_details.html.twig templates/timeline_action.html.twig templates/log_entry.html.twig \
   public/js/compose-attachments.js public/js/compose-recipients.js public/js/composer.js sql/install.sql sql/update-1.1.0.sql sql/uninstall.sql \
-  locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po \
+  locales/superpowers.pot locales/superpowers.en.po locales/superpowers.de.po \
   tests/e2e/exclusive-creation.spec.js; do
   require_file "$file"
 done
@@ -56,7 +56,7 @@ require_re "available.*promoted.*hide_native" inc/replypolicy.class.php "reply p
 
 # 3. Ticket-context entry and actor defaults.
 require_re "E-Mail antworten|Email reply" inc/timelineaction.class.php "ticket UI exposes E-Mail antworten"
-forbid_re "Forward ticket|renderForward|ticketmailer_email_forward" inc/timelineaction.class.php "ticket UI does not expose a forwarding action"
+forbid_re "Forward ticket|renderForward|superpowers_email_forward" inc/timelineaction.class.php "ticket UI does not expose a forwarding action"
 require_re "timeline_answer_actions" setup.php "timeline actions use GLPI's native collapse extension point"
 require_re "timeline_actions" setup.php "timeline action buttons register beside native Answer"
 require_re "renderReply" inc/timelinereply.class.php "reply timeline wrapper delegates rendering"
@@ -97,8 +97,8 @@ require_re "applyTemplate" public/js/composer.js "template selection renders thr
 require_re "ajaxComplete" public/js/composer.js "forms initialize after GLPI loads the ticket timeline"
 require_re "X-Glpi-Csrf-Token" public/js/composer.js "template selection sends GLPI's CSRF header"
 require_re "tinymce.get" public/js/composer.js "template selection updates the active TinyMCE editor"
-require_re "ticketmailerSending|spinner-border" public/js/composer.js "send submit disables duplicate requests with a spinner"
-require_re "ticketmailer-actions.*disabled|cancel\\.classList\\.add\\('disabled'\\)" public/js/composer.js "send submit disables cancellation"
+require_re "superpowersSending|spinner-border" public/js/composer.js "send submit disables duplicate requests with a spinner"
+require_re "superpowers-actions.*disabled|cancel\\.classList\\.add\\('disabled'\\)" public/js/composer.js "send submit disables cancellation"
 
 # 5. Timeline integration: standard followup but no notification delivery call.
 require_re "ITILFollowup" inc/timeline.class.php "timeline integration uses ITILFollowup"
@@ -129,17 +129,17 @@ require_re "source_documents_id" inc/history.class.php "selected existing docume
 require_re "smtp_host|Config::getConfigurationValue" inc/config.class.php "plugin reuses GLPI SMTP configuration"
 require_re "GLPIMailer" inc/mailer.class.php "plugin sends through GLPI 12 direct mailer"
 require_re "Session::checkLoginUser" front/send.php "send requires login"
-require_re "PluginTicketmailerTimelineAction::canUse" front/send.php "reply send uses the shared outbound permission check"
-require_re "PluginTicketmailerConfig::canSendOnTicket" inc/timelineaction.class.php "reply authorization checks the individual ticket"
+require_re "PluginSuperpowersTimelineAction::canUse" front/send.php "reply send uses the shared outbound permission check"
+require_re "PluginSuperpowersConfig::canSendOnTicket" inc/timelineaction.class.php "reply authorization checks the individual ticket"
 require_re "Session::haveRight.*ticket.*UPDATE" inc/config.class.php "sender authorization requires native ticket UPDATE"
 require_re '[$]ticket->can[(][$]tickets_id, UPDATE[)]' inc/config.class.php "outbound authorization requires item-level ticket UPDATE"
 require_re '[$]ticket->can[(]-1, CREATE, [$]create_input[)]' inc/proactive.class.php "new outbound ticket requires native create authorization"
-require_re "PluginTicketmailerTimeline::canAddFollowup" inc/timelineaction.class.php "reply authorization requires native followup permission"
+require_re "PluginSuperpowersTimeline::canAddFollowup" inc/timelineaction.class.php "reply authorization requires native followup permission"
 forbid_re 'Session::checkCSRF\(\$_POST\)' front/send.php "send relies on GLPI bootstrap CSRF validation"
 require_re "Html::hidden\('_glpi_csrf_token'" front/config.form.php "config form includes GLPI CSRF token"
 forbid_re 'Session::checkCSRF\(\$_POST\)' front/config.form.php "config relies on GLPI bootstrap CSRF validation"
 require_re "csrf" templates/compose.html.twig "compose contains CSRF protection"
-for locale in locales/ticketmailer.pot locales/ticketmailer.en.po locales/ticketmailer.de.po; do
+for locale in locales/superpowers.pot locales/superpowers.en.po locales/superpowers.de.po; do
   require_re "mailbox|BCC|reply" "$locale" "locale contains v2 recipient/policy text: $locale"
 done
 
