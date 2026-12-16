@@ -225,7 +225,7 @@ parameters:
 		-
 			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 4
+			count: 1
 			path: plugins/superpowers/front/config.form.php
 
 		-
@@ -315,7 +315,7 @@ parameters:
 		-
 			message: '#^Constant INFO not found\.$#'
 			identifier: constant.notFound
-			count: 3
+			count: 1
 			path: plugins/superpowers/front/config.form.php
 
 		-
@@ -327,7 +327,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 42
+			count: 45
 			path: plugins/superpowers/front/config.form.php
 
 		-
@@ -405,7 +405,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 42
+			count: 47
 			path: plugins/superpowers/front/config.php
 
 		-
@@ -2511,13 +2511,13 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 16
+			count: 18
 			path: plugins/superpowers/src/PreferenceTab.php
 
 		-
 			message: '#^Function htmlescape not found\.$#'
 			identifier: function.notFound
-			count: 13
+			count: 15
 			path: plugins/superpowers/src/PreferenceTab.php
 
 		-
