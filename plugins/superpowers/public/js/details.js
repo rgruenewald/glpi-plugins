@@ -11,6 +11,12 @@
     return node;
   }
 
+  function icon(name) {
+    const node = element('i', 'ti ti-' + name);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+
   function button(label, classes) {
     const control = element('button', classes, label);
     control.type = 'button';
@@ -46,7 +52,8 @@
     const list = element('div', 'dropdown-menu dropdown-menu-end');
     wrapper.append(toggle, list);
     header.append(wrapper);
-    const back = button(t('‹ Back to ticket', '‹ Zum Ticket'), 'btn btn-sm btn-outline-secondary sp-back');
+    const back = button(t('Back to ticket', 'Zum Ticket'), 'btn btn-sm btn-outline-secondary sp-back');
+    back.prepend(icon('arrow-left'));
     back.addEventListener('click', () => main.click());
     wrapper.before(back);
     const current = () => main.classList.contains('active');
@@ -74,10 +81,13 @@
           /^(date|requesttypes_id|urgency|impact|locations_id|actiontime|externalid)$/.test(input.name));
       });
       if (fields.length) {
-        const details = button(t('More details', 'Weitere Angaben'), 'btn btn-sm btn-link sp-fields-toggle');
+        const details = button(t('More details', 'Weitere Angaben'), 'btn btn-sm btn-outline-secondary sp-fields-toggle');
+        const chevron = icon('chevron-right');
+        details.prepend(chevron);
         details.setAttribute('aria-controls', panel.id);
         fields.forEach(field => field.classList.add('sp-secondary-field'));
         const show = expanded => {
+          chevron.className = expanded ? 'ti ti-chevron-down' : 'ti ti-chevron-right';
           details.setAttribute('aria-expanded', String(expanded));
           panel.classList.toggle('sp-fields-compact', !expanded);
         };

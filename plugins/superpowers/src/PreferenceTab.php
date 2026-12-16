@@ -37,7 +37,8 @@ final class PreferenceTab extends CommonGLPI
             'notify_assignment' => __('Assignments to me', 'superpowers'),
         ];
         $url = $CFG_GLPI['root_doc'] . '/plugins/superpowers/front/preferences.php';
-        echo '<form method="post" action="' . htmlescape($url) . '">';
+        echo '<form data-sp-preferences data-discard="' . htmlescape(__('Discard unsaved changes?', 'superpowers'))
+            . '" method="post" action="' . htmlescape($url) . '">';
         echo '<p>' . htmlescape(__('Changes apply to child entities unless overridden. All notifications are on by default.', 'superpowers'))
             . ' ' . htmlescape(__('Reset removes your own setting when you save.', 'superpowers')) . '</p>';
         echo '<table class="table align-middle"><thead><tr class="d-none d-lg-table-row">';
@@ -55,7 +56,7 @@ final class PreferenceTab extends CommonGLPI
                 default => __('Inherited', 'superpowers'),
             };
             echo '<tr class="d-block d-lg-table-row"><th scope="row" class="d-block d-lg-table-cell text-wrap text-break">'
-                . htmlescape($name) . '<small class="d-block text-muted">' . htmlescape($origin) . '</small></th>';
+                . htmlescape($name) . '<small class="d-block text-secondary fw-normal">' . htmlescape($origin) . '</small></th>';
             foreach ($labels as $key => $label) {
                 echo '<td class="d-block d-lg-table-cell text-lg-center"><label class="d-flex align-items-center gap-2 justify-content-lg-center p-1">'
                     . '<input class="form-check-input m-0 flex-shrink-0" type="checkbox" name="prefs[' . $id . '][' . $key . ']" value="1"'
@@ -65,16 +66,18 @@ final class PreferenceTab extends CommonGLPI
             echo $source === $id ? '<td class="d-block d-lg-table-cell">' : '<td class="d-none d-lg-table-cell">';
             if ($source === $id) {
                 echo '<input type="hidden" disabled name="prefs[' . $id . '][inherit]" value="1">'
-                    . '<span role="status" class="d-block"><span hidden>' . htmlescape(__('Reset on save', 'superpowers')) . '</span></span>'
-                    . '<button type="button" class="btn btn-outline-secondary text-wrap" data-superpowers-reset>'
+                    . '<span role="status" class="d-block fw-semibold"><span hidden>' . htmlescape(__('Reset on save', 'superpowers')) . '</span></span>'
+                    . '<button type="button" class="btn btn-sm btn-outline-secondary text-wrap" data-superpowers-reset>'
                     . '<span>' . htmlescape(__('Reset', 'superpowers')) . '</span>'
                     . '<span hidden>' . htmlescape(__('Undo reset', 'superpowers')) . '</span>'
                     . '<span class="visually-hidden">: ' . htmlescape($name) . '</span></button>';
             }
             echo '<input type="hidden" name="prefs[' . $id . '][complete]" value="1"></td></tr>';
         }
-        echo '</tbody></table><button type="submit" class="btn btn-primary">'
-            . htmlescape(__('Save preferences', 'superpowers')) . '</button></form>';
+        echo '</tbody></table><div class="card-footer sticky-bottom bg-body d-flex align-items-center gap-3 flex-wrap">'
+            . '<button type="submit" class="btn btn-primary">'
+            . htmlescape(__('Save preferences', 'superpowers')) . '</button>'
+            . '<span role="status" data-unsaved hidden>' . htmlescape(__('Unsaved changes', 'superpowers')) . '</span></div></form>';
         return true;
     }
 }

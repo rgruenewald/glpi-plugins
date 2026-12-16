@@ -4,7 +4,7 @@
 
 ## Module einrichten
 
-Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Aktivieren Sie die benötigten Module und öffnen Sie die zugehörigen Optionen. Navigation und Ticket Workspace teilen sich die Technikerprofile und die gespeicherten Suchen. Die Empfängerprofile für Benachrichtigungen wählen Sie separat. Speichern Sie alle Änderungen gemeinsam. Bei einem Eingabefehler bleiben die übrigen Angaben im Formular erhalten. Laden Sie offene Seiten neu.
+Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Aktivieren Sie die benötigten Module und öffnen Sie die zugehörigen Optionen. Navigation und Ticket Workspace teilen sich die Agentenprofile und die gespeicherten Suchen. Die Empfängerprofile für Benachrichtigungen wählen Sie separat. Der Status zeigt die aktuelle Auswahl im Formular. „Unvollständig“ weist auf fehlende Optionen oder Profile hin. „Blockiert“ bedeutet, dass GLPI-E-Mail-Regeln den Versand der Agentenbenachrichtigungen verhindern. Speichern Sie alle Moduländerungen gemeinsam. Bei einem Eingabefehler bleiben die übrigen Angaben im Formular erhalten. Laden Sie offene Seiten neu.
 
 **Navigation:** Wählen Sie als Ziel für das Logo die Ticketliste oder den GLPI-Standard. Ausgewählte zentrale Agentenprofile erhalten zusätzliche Verknüpfungen. Für diese Profile können Sie die Ticketliste einmal pro Sitzung als Startseite öffnen. Direktlinks mit Abfrageparametern bleiben erhalten.
 
@@ -34,7 +34,7 @@ Ein Wechsel der Absendereinheit lädt entitätsspezifische Vorgaben neu. Eingege
 
 Öffnen Sie die Plugin-Konfiguration über die GLPI-Pluginverwaltung. Speichern Sie Änderungen an **Antworten und Ticketverlauf**, Ticketaktionen und E-Mail-Editor mit **Global speichern**. Unter **Vorlage je Einheit** speichern Sie jede Zuordnung einzeln. Mit **Von übergeordneter Einheit erben** übernehmen Sie die Vorlage der übergeordneten Einheit.
 
-**Bearbeiten und speichern Sie jeweils nur einen Bereich.** Beim Speichern gehen ungespeicherte Änderungen in anderen Bereichen verloren.
+**Speichern Sie jeden Bereich einzeln.** Mit JavaScript bleiben Änderungen in den anderen Bereichen auf der geöffneten Seite erhalten. Speichern Sie diese ebenfalls, bevor Sie die Seite verlassen. Ohne JavaScript bearbeiten und speichern Sie jeweils nur einen Bereich.
 
 | Einstellung | Zweck |
 | --- | --- |

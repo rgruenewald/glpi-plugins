@@ -359,7 +359,7 @@
       'button[aria-pressed]:has(.ti-trash)', 'button[name="export"]', 'button[name="export"] + .dropdown-menu',
     ].join(', ');
     if (![...tools.children].every(child => child.matches(known))) return;
-    const more = button(t('More', 'Weitere'), 'btn btn-sm btn-ghost-secondary dropdown-toggle sp-more');
+    const more = button(t('More', 'Weitere'), 'btn btn-sm btn-outline-secondary dropdown-toggle sp-more');
     more.dataset.bsToggle = 'dropdown';
     more.dataset.bsAutoClose = 'outside';
     more.dataset.bsPopperConfig = JSON.stringify({strategy: 'fixed'});

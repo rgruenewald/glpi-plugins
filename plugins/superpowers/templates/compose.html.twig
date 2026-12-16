@@ -128,7 +128,7 @@
                 <input type="text" id="{{ form_id }}-recipients_to-input"
                        {% if proactive %}aria-describedby="{{ form_id }}-to-help"{% endif %} class="superpowers-recipient-input"
                        placeholder="{{ __('user@example.org, …', 'superpowers') }}" autocomplete="off">
-                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear To', 'superpowers') }}">
                     <i class="ti ti-x" aria-hidden="true"></i>
                 </button>
                 <input type="hidden" id="{{ form_id }}-recipients_to" name="recipients_to"
@@ -147,7 +147,7 @@
                 <div class="superpowers-recipient-chips"></div>
                 <input type="text" id="{{ form_id }}-recipients_cc-input"
                        {% if proactive %}aria-describedby="{{ form_id }}-cc-help"{% endif %} class="superpowers-recipient-input" autocomplete="off">
-                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear CC', 'superpowers') }}">
                     <i class="ti ti-x" aria-hidden="true"></i>
                 </button>
                 <input type="hidden" id="{{ form_id }}-recipients_cc" name="recipients_cc"
@@ -161,7 +161,7 @@
             <div class="superpowers-mail-field superpowers-recipient-control" data-recipient-control>
                 <div class="superpowers-recipient-chips"></div>
                 <input type="text" id="{{ form_id }}-recipients_bcc-input" class="superpowers-recipient-input" autocomplete="off" aria-describedby="{{ form_id }}-bcc-visibility">
-                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear BCC', 'superpowers') }}">
                     <i class="ti ti-x" aria-hidden="true"></i>
                 </button>
                 <input type="hidden" id="{{ form_id }}-recipients_bcc" name="recipients_bcc"

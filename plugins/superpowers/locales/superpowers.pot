@@ -1144,3 +1144,60 @@ msgstr ""
 
 msgid "No destination or shortcuts selected"
 msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Agent notifications"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Notify selected profiles about ticket activity via the GLPI queue."
+msgstr ""
+
+msgid "Back to modules"
+msgstr ""
+
+msgid "Save could not be confirmed. Check the settings before trying again."
+msgstr ""
+
+msgid "Refresh after saving all changes to see the effective template."
+msgstr ""
+
+msgid "Clear To"
+msgstr ""
+
+msgid "Clear CC"
+msgstr ""
+
+msgid "Clear BCC"
+msgstr ""
+
+msgid "Select agent profiles"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr ""
+
+msgid "Tickets at sign-in"
+msgstr ""
+
+msgid "Choose a destination or shortcuts"
+msgstr ""
+
+msgid "Select a ticket view"
+msgstr ""
+
+msgid "Select recipient profiles"
+msgstr ""
+
+msgid "Incomplete"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Discard unsaved changes?"
+msgstr ""

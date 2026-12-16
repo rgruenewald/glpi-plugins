@@ -173,8 +173,8 @@ summary.sp-heading {
   white-space: nowrap;
 }
 .sp-query[data-active] input {
-  border-color: #4876ba;
-  background: color-mix(in srgb, #4876ba 8%, var(--tblr-bg-surface, white));
+  border-color: var(--tblr-primary);
+  background: color-mix(in srgb, var(--tblr-primary) 8%, var(--tblr-bg-surface, white));
 }
 @container (max-width: 760px) {
   .sp-query {
@@ -231,13 +231,8 @@ summary.sp-heading {
   padding: .15rem .45rem;
   border-radius: .35rem;
   font-size: .82rem;
-  background: color-mix(in srgb, var(--status-color, #64748b) 14%, transparent);
+  background: color-mix(in srgb, var(--tblr-secondary) 14%, transparent);
 }
-.sp-status:has(.new) { --status-color: #247acb; }
-.sp-status:has(.assigned, .planned) { --status-color: #149553; }
-.sp-status:has(.waiting) { --status-color: #ef9500; }
-.sp-status:has(.solved) { --status-color: #8c58db; }
-.sp-status .itilstatus { color: var(--status-color, #64748b) !important; }
 @media (max-width: 575px) {
   .search-card > .search-header:has(.sp-more) {
     height: auto !important;
