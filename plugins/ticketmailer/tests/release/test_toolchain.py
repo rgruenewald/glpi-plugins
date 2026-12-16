@@ -49,7 +49,7 @@ class ToolchainTest(unittest.TestCase):
         self.assertNotIn('GLPI_SUPPORTED', ci)
         self.assertIn('RELEASE_HTTP_PORT=str(ports[index * 2])', matrix)
         self.assertIn('mise which python3', ci)
-        self.assertIn('Python 3.14.6', ci)
+        self.assertIn('Python 3.15.3', ci)
         self.assertNotIn('HOST_PHP', ci)
         integration = (ROOT / 'scripts/release/integration.sh').read_text()
         self.assertIn('exec -T --user www-data glpi php bin/console --version', integration)
@@ -70,7 +70,8 @@ class ToolchainTest(unittest.TestCase):
         ci = (ROOT / "scripts/ci").read_text()
         self.assertIn("Python " + tools["python"], ci)
         self.assertIn("v" + tools["node"], ci)
-        self.assertIn(package["packageManager"].split("@")[1], ci)
+        self.assertEqual(package["packageManager"], "npm@" + tools["npm:npm"])
+        self.assertIn(tools["npm:npm"], ci)
 
     def test_local_update_policy_and_reports(self):
         self.assertFalse((ROOT / '.github/dependabot.yml').exists())

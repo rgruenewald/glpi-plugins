@@ -16,7 +16,7 @@ fi
 
 source scripts/toolchain.env
 source scripts/ci-timing.sh
-PHP_MATRIX=("8.3" "8.4" "8.5")
+PHP_MATRIX=("8.3" "8.4" "8.5" "8.6")
 
 # Pin host tools without changing the user-wide environment.
 if [ "${TICKETMAILER_PINNED_TOOLS:-0}" != 1 ]; then
@@ -28,9 +28,9 @@ fi
 python_bin=$(mise which python3)
 PATH="$(dirname "$python_bin"):$PATH"
 export PATH
-test "$(python3 --version)" = "Python 3.14.6" || { echo "Pinned Python is required." >&2; exit 1; }
-test "$(node --version)" = v24.22.1 || { echo "Pinned Node is required." >&2; exit 1; }
-test "$(npm --version)" = 11.19.1 || { echo "Use the npm bundled with the pinned Node version." >&2; exit 1; }
+test "$(python3 --version)" = "Python 3.15.3" || { echo "Pinned Python is required." >&2; exit 1; }
+test "$(node --version)" = v26.15.0 || { echo "Pinned Node is required." >&2; exit 1; }
+test "$(npm --version)" = 12.2.3 || { echo "Use the npm version pinned by mise." >&2; exit 1; }
 
 # Workers share the parent evidence directory and never initialize/finalize it.
 if [ "${1:-}" != _worker ]; then
@@ -230,7 +230,7 @@ case "$mode" in
     echo "  quick       Run all non-integration gates (network access required)"
     echo "  deps        Validate composer, npm, and run security audits"
     echo "  security    Run pinned local CodeQL default suites for JS/TS and Python"
-    echo "  matrix      Run syntax lint and PHPUnit on PHP 8.3, 8.4, 8.5"
+    echo "  matrix      Run syntax lint and PHPUnit on PHP 8.3, 8.4, 8.5, 8.6"
     echo "  package     Run score.sh, contract tests, UI tests, and performance benchmarks"
     echo "  integration Run disposable packaged GLPI Docker E2E and migration tests"
     exit 0

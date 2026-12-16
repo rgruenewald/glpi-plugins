@@ -2,7 +2,7 @@
 name: ticketmailer
 services:
   db:
-    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: glpi
@@ -73,7 +73,10 @@ services:
     command: sh -c "composer install --no-interaction --prefer-dist && vendor/bin/phpunit"
 volumes:
   db_data:
+    name: ${COMPOSE_PROJECT_NAME}_db_data_mariadb13
   glpi_config:
+    name: ${COMPOSE_PROJECT_NAME}_glpi_config_mariadb13
   glpi_files:
+    name: ${COMPOSE_PROJECT_NAME}_glpi_files_mariadb13
   test_vendor:
   test_phpunit_cache:

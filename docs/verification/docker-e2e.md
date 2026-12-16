@@ -2,7 +2,12 @@
 
 ## Scope and safety
 
-Disposable development instance: GLPI 12.0.3, PHP 8.5, MariaDB 10.11 and Mailpit.
+Disposable development instance: GLPI 12.0.3, PHP 8.6, MariaDB 13.1 and Mailpit.
+
+Development starts with fresh database, configuration and file volumes suffixed
+`_mariadb13`. Existing MariaDB 10.11 volumes are not migrated or deleted. Do not
+mount them directly in MariaDB 13. Use a logical export and restore into a fresh
+instance if you need to transfer synthetic fixtures.
 The packaged CI targets the same GLPI release. Target versions are not proof of completed tests; consult run evidence. GLPI listens on
 http://127.0.0.1:8080 and Mailpit on http://127.0.0.1:8025. No database or SMTP
 port is published. No SMTP relay or forwarding is configured.

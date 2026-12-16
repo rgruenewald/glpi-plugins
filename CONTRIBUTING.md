@@ -39,7 +39,7 @@ a remote ref needs no tests. No success cache or automatic skipping is used.
 Prerequisites: Docker (rootless context by default), mise with the versions in
 `.mise.toml` installed/trusted, PHP for standalone local checks, Playwright Chromium system libraries and the pinned
 local CodeQL bundle (`python3 scripts/security/install-codeql.py`). CI always uses the pinned Composer container and builds extension-complete PHP
-8.3–8.5 test images; it does not substitute host PHP or Composer. `scripts/composer`
+8.3–8.6 test images; it does not substitute host PHP or Composer. `scripts/composer`
 provides the same Composer entrypoint for standalone commands. Set
 `TICKETMAILER_DOCKER_CONTEXT` to select another Docker context. Allow several
 minutes plus image downloads on the first run. The isolated test stack uses
@@ -47,7 +47,7 @@ dynamically selected loopback ports (stable across service restarts) and removes
 Never use production data or an external SMTP server.
 
 Git hooks and local CI are developer guardrails: `make ci` or `./scripts/ci all`
-executes the full gate matrix locally (PHP 8.3–8.5 lint and PHPUnit, security audits,
+executes the full gate matrix locally (PHP 8.3–8.6 lint and PHPUnit, security audits,
 contracts, UI performance, and disposable packaged integration). Local CI runs
 completely independent of external CI services. Both all and quick include
 fail-closed local CodeQL JS/TS and Python analysis; quick omits packaged
