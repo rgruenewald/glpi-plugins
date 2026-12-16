@@ -181,25 +181,7 @@ parameters:
 			path: plugins/superpowers/ajax/validate_recipients.php
 
 		-
-			message: '#^Access to constant NOTACTIVATED on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/bin/migrate.php
-
-		-
-			message: '#^Call to static method isPluginActive\(\) on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/bin/migrate.php
-
-		-
 			message: '#^Instantiated class Glpi\\Kernel\\Kernel not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/bin/migrate.php
-
-		-
-			message: '#^Instantiated class Plugin not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/superpowers/bin/migrate.php
@@ -230,12 +212,6 @@ parameters:
 
 		-
 			message: '#^Instantiated class Glpi\\Exception\\Http\\AccessDeniedHttpException not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/front/compose.php
-
-		-
-			message: '#^Instantiated class Plugin not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/superpowers/front/compose.php
@@ -404,12 +380,6 @@ parameters:
 
 		-
 			message: '#^Call to static method hidden\(\) on an unknown class Html\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/front/config.php
-
-		-
-			message: '#^Call to static method isPluginActive\(\) on an unknown class Plugin\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/superpowers/front/config.php
@@ -811,12 +781,6 @@ parameters:
 			path: plugins/superpowers/hook.php
 
 		-
-			message: '#^Call to static method registerClass\(\) on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/hook.php
-
-		-
 			message: '#^Class Ticket not found\.$#'
 			identifier: class.notFound
 			count: 2
@@ -1078,12 +1042,6 @@ parameters:
 			message: '#^Call to static method getTable\(\) on an unknown class Entity\.$#'
 			identifier: class.notFound
 			count: 2
-			path: plugins/superpowers/inc/config.class.php
-
-		-
-			message: '#^Call to static method getWebDir\(\) on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 1
 			path: plugins/superpowers/inc/config.class.php
 
 		-
@@ -2275,12 +2233,6 @@ parameters:
 			path: plugins/superpowers/src/Modules.php
 
 		-
-			message: '#^Call to static method isPluginActive\(\) on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 2
-			path: plugins/superpowers/src/Modules.php
-
-		-
 			message: '#^Call to static method setConfigurationValues\(\) on an unknown class Config\.$#'
 			identifier: class.notFound
 			count: 1
@@ -2414,18 +2366,6 @@ parameters:
 
 		-
 			message: '#^Call to static method haveUserRight\(\) on an unknown class Profile\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/src/Notifications.php
-
-		-
-			message: '#^Call to static method loadLang\(\) on an unknown class Plugin\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/superpowers/src/Notifications.php
-
-		-
-			message: '#^Call to static method registerClass\(\) on an unknown class Plugin\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/superpowers/src/Notifications.php
