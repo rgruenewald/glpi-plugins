@@ -2,7 +2,7 @@
 # ticketmailer plugin auto-installed. Pinned to a
 # specific minor version so updates don't drift.
 
-FROM php:8.5-apache@sha256:256c25149bca6639f538ece3c5dda90684409227dec546b87ca174950569b8f1
+FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
 
 ARG GLPI_VERSION=12.0.3
 ARG GLPI_SHA256=7be43a9b472db86506975ccef278e8f1f8164c556b399e057184dae9fdedce02
@@ -23,7 +23,7 @@ RUN apt-get update \
         libcurl4-openssl-dev \
         libonig-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
- && docker-php-ext-install bcmath mysqli ldap intl gd \
+ && docker-php-ext-install bcmath mysqli ldap intl gd mbstring \
  && rm -rf /var/lib/apt/lists/*
 
 # Install GLPI upstream release.

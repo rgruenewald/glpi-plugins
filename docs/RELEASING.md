@@ -54,7 +54,7 @@ release. The next version follows new Conventional Commits. Never invent old tag
 The bootstrap SHA is ignored after the first managed release.
 
 Ticketmailer 3.x advertises GLPI 12.0.0 through 12.0.99 only (ADR 0003).
-Packaged integration targets GLPI 12.0.3 / PHP 8.5. Unit CI covers PHP 8.3–8.5.
+Packaged integration targets GLPI 12.0.3 / PHP 8.6. Unit CI covers PHP 8.3–8.6.
 PHP 8.3 is the plugin minimum; GLPI host requirements also apply. Consult run
 evidence for actual verification.
 
@@ -79,12 +79,11 @@ marketplace submission is authorized merely by running local checks.
 ## Daily process
 
 - Routine dependency maintenance covers npm, Composer and the reviewed
-dev/test image pins (PHP, Composer, MariaDB, Mailpit) plus the GLPI patch pins in
-`scripts/toolchain.env`. Patch releases stay inside the pinned GLPI minor series
-(12.0.x) and require the official release archive hash, release notes and a
-successful packaged integration of the pinned version. GLPI minor series, advertised range and compatibility matrix do not
-change as part of routine maintenance.
-- For development, run `make ci` or `./scripts/ci all` (PHP matrix 8.3–8.5,
+dev/test image pins (PHP, Composer, MariaDB, Mailpit) plus the GLPI and shared toolchain pins. Use the latest compatible stable releases,
+including major updates, without dropping supported versions. GLPI updates require
+the official archive hash, release notes and successful packaged integration.
+The advertised compatibility range remains unchanged.
+- For development, run `make ci` or `./scripts/ci all` (PHP matrix 8.3–8.6,
   dependency audits, local CodeQL, score.sh, UI performance, and disposable GLPI
   integration). Before a release dry-run, do not additionally run this identical
   full pipeline on the same candidate: the publisher already invokes it. The
