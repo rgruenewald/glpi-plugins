@@ -2,7 +2,7 @@
 
 Read [CONTEXT.md](CONTEXT.md), the affected plugin’s AGENTS.md and CONTEXT.md, and the relevant skill in .agents/skills/ before changing behavior. Plugin-relative paths in product guidance start at plugins/<name>/. Run commands from the repository root.
 
-- Keep Ticketmailer and Superpowers independently installable, versioned and packaged. Do not introduce a runtime dependency or apply Ticketmailer's direct-delivery restrictions to Superpowers queue events.
+- Keep all four plugins independently installable, versioned and packaged. Do not introduce a runtime dependency or apply Ticketmailer's direct-delivery restrictions to Agent Notifications queue events.
 - Keep runtime, translations, tests and product documentation under each plugin. Keep shared toolchains, scripts, dependency manifests, CI and release automation at the root.
 - For handbooks, edit the product sources or shared navigation, never the generated docs/wiki copy. Follow [the sync procedure](docs/repository-layout.md).
 - Local .agent/ state is not a source of project rules. Never commit secrets, _files/, vendor or local .agent/ state.
@@ -20,7 +20,7 @@ Read [CONTEXT.md](CONTEXT.md), the affected plugin’s AGENTS.md and CONTEXT.md,
 
 ## After changes
 
-Run relevant plugin checks. For shared tooling changes, check both affected paths. Verify handbook changes with scripts/sync-wiki --dry-run. Do not publish without approval.
+Run relevant plugin checks. For shared tooling changes, check all affected paths. Verify handbook changes with scripts/sync-wiki --dry-run. Do not publish without approval.
 
 ## Global vs project
 

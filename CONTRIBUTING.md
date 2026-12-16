@@ -4,8 +4,8 @@
 
 - Discuss behavior changes in an issue before implementing them.
 - Target GLPI 12.0.x only and PHP 8.3+ within the GLPI host range.
-- Keep each plugin independently installable. Place product code, tests and documentation under `plugins/ticketmailer/` or `plugins/superpowers/`. Run shared tools from the repository root.
-- For Superpowers preserve opt-in defaults, queue isolation and rule conflict checks.
+- Keep each plugin independently installable. Place product code, tests and documentation under `plugins/<identifier>/`. Run shared tools from the repository root.
+- Preserve opt-in defaults for the three new plugins. Keep queue isolation and rule conflict checks in Agent Notifications.
 - For Ticketmailer do not add SMTP settings, notification-engine delivery, inbound mail handling, drafts, queues, editor libraries, or GLPI core patches.
 - Preserve the Ticketmailer send invariant: validate → create audit intent → exactly one SMTP attempt → create one `_disablenotif` timeline followup after SMTP success.
 - Preserve ticket authorization and CSRF checks on every controller and AJAX endpoint.
@@ -80,7 +80,7 @@ Add a focused regression test for behavior changes. Tests must cover externally 
 
 ## Translations
 
-For Superpowers update `plugins/superpowers/locales/` (POT, English and German PO and MO files). Ticketmailer strings must appear in all three files under `plugins/ticketmailer/`:
+For each new plugin update `plugins/<identifier>/locales/` (POT, English and German PO and MO files). Ticketmailer strings must appear in all three files under `plugins/ticketmailer/`:
 
 - `locales/ticketmailer.pot`
 - `locales/ticketmailer.en.po`

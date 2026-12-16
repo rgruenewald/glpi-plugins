@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: knowledgebase\n"
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings saved."
+msgstr "Settings saved."
+
+msgid "Knowledge base: avoid duplicate headings and move update information below the article"
+msgstr "Knowledge base: avoid duplicate headings and move update information below the article"
+
+msgid "Save"
+msgstr "Save"

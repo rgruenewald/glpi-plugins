@@ -1,6 +1,6 @@
 # ticketmailer — project context
 
-This repository ships two independent plugins. The contract below applies to Ticketmailer in `plugins/ticketmailer/`. [GLPI Superpowers](../superpowers/README.md) is optional, GLPI 12 only, and packaged separately. Its queued agent notifications never deliver composed Ticketmailer messages.
+The contract below applies to Ticketmailer in `plugins/ticketmailer/`. [Agent Notifications](../agentnotifications/README.md) is optional, GLPI 12 only, and packaged separately. Its queued agent notifications never deliver composed Ticketmailer messages.
 
 ## Identity
 

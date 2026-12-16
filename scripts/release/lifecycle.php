@@ -6,7 +6,9 @@ global $DB;
 
 $tables = [
     'ticketmailer' => ['logs', 'configs', 'reply_policies'],
-    'superpowers' => ['preferences'],
+    'agentnotifications' => ['preferences'],
+    'ticketworkspace' => [],
+    'knowledgebase' => [],
 ];
 if ($argc < 2) {
     throw new InvalidArgumentException('Lifecycle expectations required');

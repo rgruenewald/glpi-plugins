@@ -1,12 +1,18 @@
-# GLPI plugins · GLPI-Plugins
+# GLPI Superpowers
 
-Install either plugin independently or use both with GLPI 12.0.x. / Beide Plugins lassen sich unter GLPI 12.0.x einzeln oder gemeinsam einsetzen.
+Install these plugins separately or together on GLPI 12.0.x. / Alle Plugins lassen sich unter GLPI 12.0.x einzeln oder gemeinsam einsetzen.
 
-## Superpowers
+## Ticket Workspace
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-DE)
+[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-DE)
 
-Choose navigation, ticket overview, detail controls, knowledge base improvements or queued agent notifications. All modules start disabled. / Wählen Sie Navigation, Ticketübersicht, Ticketdetails, Wissensdatenbank oder Agentenbenachrichtigungen über die GLPI-Warteschlange. Anfangs sind alle Module aus.
+## Agent Notifications
+
+[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-DE)
+
+## Knowledge Base
+
+[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-DE)
 
 ## Ticketmailer
 

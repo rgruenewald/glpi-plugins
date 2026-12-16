@@ -1,6 +1,6 @@
 # Release management
 
-## Two independent plugins
+## Independent plugins
 
 Run commands from the repository root. Each plugin has its own VERSION,
 setup.php, Release Please package and entry in .release-please-manifest.json.
@@ -9,35 +9,29 @@ Only change the version surfaces of the plugin being released.
 | Plugin | Source | Tag | Release assets |
 | --- | --- | --- | --- |
 | [Ticketmailer](../plugins/ticketmailer/README.md) | plugins/ticketmailer | vX.Y.Z (unchanged) | dist/ |
-| [Superpowers](../plugins/superpowers/README.md) | plugins/superpowers | superpowers-vX.Y.Z | .cache/superpowers/package/ |
+| [Ticket Workspace](../plugins/ticketworkspace/README.md) | plugins/ticketworkspace | ticketworkspace-vX.Y.Z | .cache/ticketworkspace/package/ |
+| [Agent Notifications](../plugins/agentnotifications/README.md) | plugins/agentnotifications | agentnotifications-vX.Y.Z | .cache/agentnotifications/package/ |
+| [Knowledge Base](../plugins/knowledgebase/README.md) | plugins/knowledgebase | knowledgebase-vX.Y.Z | .cache/knowledgebase/package/ |
 
-The Superpowers manifest entry is a development baseline, not evidence of a
-published release. Do not tag it retroactively, publish it with the Ticketmailer
-publisher or add it to the Ticketmailer catalog. There is no Superpowers
-publication or Marketplace workflow. The checks below build a standalone
-Superpowers archive without publishing. To validate a proposed tag, pass
-`--tag superpowers-vX.Y.Z` to superpowers.py check.
+The three new manifest entries are development baselines, not published releases.
+Do not use the Ticketmailer publisher or catalog for them. The generic builder
+accepts --plugin IDENTIFIER to limit a run and --out to set a parent directory.
 
-From the repository root, with the regular Docker/Node/Playwright prerequisites
-and Compose 2.24.4+ (volume override):
+    python3 scripts/release/plugins.py check --plugin ticketworkspace --tag ticketworkspace-v0.1.0
+    python3 scripts/release/plugins.py build
+    python3 scripts/release/plugins.py verify
+    node --test plugins/ticketworkspace/tests/board.test.mjs
+    php plugins/ticketworkspace/tests/board.php
+    php plugins/agentnotifications/tests/notifications.php
+    php plugins/knowledgebase/tests/knowledge.php
+    bash scripts/integration/suite.sh
 
-    python3 scripts/release/superpowers.py check
-    python3 scripts/release/superpowers.py build
-    python3 scripts/release/superpowers.py verify
-    node --test plugins/superpowers/tests/board.test.mjs
-    for test in board notifications notifications-migration; do php plugins/superpowers/tests/$test.php || exit 1; done
-    bash plugins/superpowers/tests/integration.sh
-
-The standalone PHP tests need PHP 8.3+ and SQLite3. The archive and SHA256SUMS
-are in .cache/superpowers/package (or specify --out). The disposable stack uses
-the shared GLPI 12 and Mailpit pins, rootless Docker, and loopback ports 18763
-and 18764 (SP_HTTP_PORT and SP_MAIL_PORT). It tests only synthetic data and
-removes its own stack. Set SP_LEGACY_DIR to a trusted local agentnotifications
-source directory to include the original plugin lifecycle, modified-rule rejection
-and repeated migration/rollback test. Do not commit the legacy source.
-The standalone Superpowers integration builds both packages in a temporary
-directory. It installs Superpowers alone before adding Ticketmailer to test
-coexistence. This does not replace Ticketmailer's release gates.
+The standalone tests need PHP 8.3+ and SQLite3. The disposable integration
+uses the shared GLPI 12 and Mailpit pins, rootless Docker, Compose 2.24.4+,
+Node, Playwright and loopback ports 18763 and 18764 (SP_HTTP_PORT and
+SP_MAIL_PORT). It builds all four packages in a temporary directory, tests
+isolated installs and coexistence with synthetic data, then removes its own
+stack. It does not replace Ticketmailer's release gates.
 
 ## Ticketmailer release contract
 
@@ -163,13 +157,13 @@ Command arguments are not recorded in timing files. PHPStan JSON stays separate
 from timing diagnostics.
 
 Each full run builds and verifies one candidate per plugin in its own
-`package/` (Ticketmailer) and `superpowers/` directories. The run records both
+`package/` (Ticketmailer) and `superpowers/<identifier>/` directories. The run records all
 SHA-256 digests in `archives.sha256` and asset hashes in `summary.json` under
 `release_assets` and `superpowers_assets`. Each Ticketmailer shard and the
 Superpowers integration verify the packages they use, compare the digests
 before extraction and log them. A missing or changed candidate fails the
 run; workers never rebuild it. The standalone `scripts/ci integration` command
-prepares both candidates once before starting integrations. Offline packaging
+prepares all candidates once before starting integrations. Offline packaging
 tests build their own disposable fixtures, never the CI candidates.
 
 The publisher copies only Ticketmailer's four verified assets from the CI run
@@ -226,9 +220,9 @@ needed: npx playwright install --with-deps chromium.
 
 The isolated Ticketmailer shards check activation after installation and
 finish by deactivating and uninstalling Ticketmailer. The combined stack
-checks that deactivating either plugin leaves the other active. After
-reactivation and the optional legacy checks it uninstalls Ticketmailer,
-checks that Superpowers remains active, then removes Superpowers. Fresh
+checks that disabling Ticket Workspace, Agent Notifications or Ticketmailer
+leaves the others active. It removes Ticketmailer first, checks the remaining
+plugins and then removes each of them. Fresh
 GLPI processes check plugin status and schema retention on deactivation,
 and removal of plugin tables and configuration after uninstall.
 

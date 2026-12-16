@@ -58,10 +58,10 @@ Only plugin runtime directories and entry files receive ACLs. Git metadata,
 ACLs on runtime directories cover new files. Rerun `scripts/dev prepare` after restrictive editor
 file replacements.
 
-Direct `scripts/dev` commands default to `ticketmailer`. Make defaults to `both`.
+Direct `scripts/dev` commands default to `ticketmailer`. Make defaults to `all`.
 Use the same selection for every command, including stop and restart. Without a
 project override, the shared projects are `ticketmailer` (Ticketmailer only),
-`glpi-superpowers` (Superpowers only) and `glpi-both` (both plugins).
+`glpi-<identifier>` (one other plugin) and `glpi-all` (all plugins).
 Starting another worktree for the same project
 switches the source mount while preserving the database and encryption key. Run
 tests serially. Use this recipe's Compose file: older worktrees may restore older
@@ -157,8 +157,8 @@ browser separately from unit probes and untested expectations.
 
 ## Persistence and reset
 
-`make stop PLUGIN=both` preserves volumes. Restart with `make dev PLUGIN=both`.
-For one plugin use `PLUGIN=ticketmailer` or `PLUGIN=superpowers` consistently.
+`make stop PLUGIN=all` preserves volumes. Restart with `make dev PLUGIN=all`.
+For one plugin use `PLUGIN=<identifier>` consistently.
 Keep the database and GLPI config volumes together: config contains the encryption key.
 
 To deliberately discard **all** data in a standard local stack, stop it first.
@@ -168,9 +168,11 @@ Do not use these examples for a bootstrap worktree or a custom project name.
 
 | Selection | Inspect | Destructive reset | Restart |
 | --- | --- | --- | --- |
-| Both | `make status PLUGIN=both` | `docker --context rootless compose -p glpi-both -f docker-compose.yml -f docker/compose.superpowers.yml down --volumes` | `make dev PLUGIN=both` |
+| All | `make status PLUGIN=all` | `docker --context rootless compose -p glpi-all -f docker-compose.yml -f docker/compose.ticketworkspace.yml -f docker/compose.agentnotifications.yml -f docker/compose.knowledgebase.yml down --volumes` | `make dev PLUGIN=all` |
 | Ticketmailer | `make status PLUGIN=ticketmailer` | `docker --context rootless compose -p ticketmailer -f docker-compose.yml down --volumes` | `make dev PLUGIN=ticketmailer` |
-| Superpowers | `make status PLUGIN=superpowers` | `docker --context rootless compose -p glpi-superpowers -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.superpowers.yml down --volumes` | `make dev PLUGIN=superpowers` |
+| Ticket Workspace | `make status PLUGIN=ticketworkspace` | `docker --context rootless compose -p glpi-ticketworkspace -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.ticketworkspace.yml down --volumes` | `make dev PLUGIN=ticketworkspace` |
+| Agent Notifications | `make status PLUGIN=agentnotifications` | `docker --context rootless compose -p glpi-agentnotifications -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.agentnotifications.yml down --volumes` | `make dev PLUGIN=agentnotifications` |
+| Knowledge Base | `make status PLUGIN=knowledgebase` | `docker --context rootless compose -p glpi-knowledgebase -f docker-compose.yml -f docker/compose.without-ticketmailer.yml -f docker/compose.knowledgebase.yml down --volumes` | `make dev PLUGIN=knowledgebase` |
 
 ## Interactive development
 

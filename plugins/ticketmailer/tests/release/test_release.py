@@ -57,7 +57,8 @@ class LocalReleasePublisherTest(unittest.TestCase):
 class ReleaseTest(unittest.TestCase):
     def test_release_please_updates_canonical_version_file(self):
         config = json.loads((ROOT / "release-please-config.json").read_text())
-        for path, prefixed in ((release.PLUGIN, False), ("plugins/superpowers", True)):
+        for path in (release.PLUGIN, "plugins/ticketworkspace", "plugins/agentnotifications", "plugins/knowledgebase"):
+            prefixed = path != release.PLUGIN
             package = config["packages"][path]
             self.assertEqual(package["release-type"], "simple")
             self.assertEqual(package["version-file"], "VERSION")
@@ -158,7 +159,7 @@ class ReleaseTest(unittest.TestCase):
     def test_manifest_is_checked_per_plugin(self):
         path = self.root / ".release-please-manifest.json"
         manifest = json.loads(path.read_text())
-        manifest["plugins/superpowers"] = "9.9.9"
+        manifest["plugins/ticketworkspace"] = "9.9.9"
         path.write_text(json.dumps(manifest))
         release.check(self.root)
         del manifest[release.PLUGIN]
@@ -166,21 +167,21 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "manifest"):
             release.check(self.root)
 
-    def test_superpowers_has_independent_tag_and_runtime(self):
-        script = ROOT / "scripts/release/superpowers.py"
-        version = (ROOT / "plugins/superpowers/VERSION").read_text().strip()
-        command = [sys.executable, str(script)]
-        wrong = subprocess.run(command + ["check", "--tag", "v" + version], capture_output=True, text=True)
-        self.assertNotEqual(wrong.returncode, 0)
-        self.assertIn("Tag must match superpowers-v", wrong.stderr)
-        options = ["--out", str(self.out), "--tag", "superpowers-v" + version]
-        for action in ("build", "verify"):
-            subprocess.run(command + [action] + options, check=True, capture_output=True)
-        with tarfile.open(self.out / f"superpowers-{version}.tar.gz") as archive:
-            names = archive.getnames()
-            self.assertIn("superpowers/setup.php", names)
-            self.assertIn("superpowers/LICENSE", names)
-            self.assertTrue(all(n.startswith("superpowers/") and "/tests/" not in n for n in names))
+    def test_independent_tags_and_runtimes(self):
+        for plugin in ('ticketworkspace', 'agentnotifications', 'knowledgebase'):
+            version = (ROOT / 'plugins' / plugin / 'VERSION').read_text().strip()
+            command = [sys.executable, str(ROOT / 'scripts/release/plugins.py'), '--plugin', plugin]
+            wrong = subprocess.run(command + ['check', '--tag', 'v' + version], capture_output=True, text=True)
+            self.assertNotEqual(wrong.returncode, 0)
+            self.assertIn(f'Tag must match {plugin}-v', wrong.stderr)
+            options = ['--out', str(self.out), '--tag', f'{plugin}-v{version}']
+            for action in ('build', 'verify'):
+                subprocess.run(command + [action] + options, check=True, capture_output=True)
+            with tarfile.open(self.out / plugin / f'{plugin}-{version}.tar.gz') as archive:
+                names = archive.getnames()
+                for file in ('setup.php', 'hook.php', 'LICENSE', 'src/Settings.php'):
+                    self.assertIn(f'{plugin}/{file}', names)
+                self.assertTrue(all(n.startswith(plugin + '/') and '/tests/' not in n for n in names))
 
     def test_build_is_byte_reproducible_and_validates(self):
         first = release.build(self.root, self.out, 1700000000)

@@ -123,25 +123,25 @@ gate_php_matrix() {
     timed "php-$ver-build" build_php_test "$ver"
     timed "php-$ver-lint" run_php_lint "$ver"
     timed "php-$ver-unit" run_php_unit "$ver"
-    for test in board notifications notifications-migration; do
-      timed "php-$ver-$test" docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app \
-        "ticketmailer/test-php:$ver" php "plugins/superpowers/tests/$test.php"
+    for test in ticketworkspace/tests/board agentnotifications/tests/notifications knowledgebase/tests/knowledge; do
+      timed "php-$ver-${test##*/}" docker --context "$context" run --rm -v "$PWD:/app:ro" -w /app \
+        "ticketmailer/test-php:$ver" php "plugins/$test.php"
     done
   done
 }
 
 build_packages() {
-  timed superpowers-build python3 scripts/release/superpowers.py build --out "$SUPERPOWERS_ASSET_DIR"
-  timed superpowers-verify python3 scripts/release/superpowers.py verify --out "$SUPERPOWERS_ASSET_DIR"
+  timed superpowers-build python3 scripts/release/plugins.py build --out "$SUPERPOWERS_ASSET_DIR"
+  timed superpowers-verify python3 scripts/release/plugins.py verify --out "$SUPERPOWERS_ASSET_DIR"
   timed package-build python3 scripts/release/release.py build --out "$RELEASE_ASSET_DIR"
   timed package-verify python3 scripts/release/release.py verify --out "$RELEASE_ASSET_DIR"
-  sha256sum "$RELEASE_ASSET_DIR"/*.tar.gz "$SUPERPOWERS_ASSET_DIR"/*.tar.gz | tee "$TICKETMAILER_EVIDENCE_DIR/archives.sha256"
+  sha256sum "$RELEASE_ASSET_DIR"/*.tar.gz "$SUPERPOWERS_ASSET_DIR"/*/*.tar.gz | tee "$TICKETMAILER_EVIDENCE_DIR/archives.sha256"
 }
 
 gate_package_and_contracts() {
   echo "=== Gate: Package, Contracts, UI & Performance ==="
   timed wiki-links bash scripts/sync-wiki --dry-run
-  timed superpowers-ui node --test plugins/superpowers/tests/*.test.mjs
+  timed superpowers-ui node --test plugins/ticketworkspace/tests/*.test.mjs
   timed release-contracts python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
   build_packages
   ROOT=. timed score bash scripts/verify/score.sh
@@ -168,7 +168,7 @@ gate_integration() {
   test -s "$RELEASE_ARCHIVE_HASHES"
   export GLPI_PRIMARY GLPI_PRIMARY_SHA256
   timed integration-matrix python3 scripts/release/integration-matrix.py
-  timed superpowers-integration bash plugins/superpowers/tests/integration.sh --ci
+  timed superpowers-integration bash scripts/integration/suite.sh --ci
 }
 
 preflight() {
@@ -180,7 +180,7 @@ case "$mode" in
   _worker)
     test -f "${TICKETMAILER_EVIDENCE_DIR:?parent evidence is required}/summary.json"
     test -d "${RELEASE_ASSET_DIR:?verified parent package is required}"
-    test -d "${SUPERPOWERS_ASSET_DIR:?verified Superpowers package is required}"
+    test -d "${SUPERPOWERS_ASSET_DIR:?verified plugin directory is required}"
     case "${2:-}" in
       security) timed security gate_security ;;
       php-matrix) timed php-matrix gate_php_matrix ;;
