@@ -29,6 +29,10 @@ async function settings(page, enable) {
     await page.reload();
     await expect(form.locator('input:checked')).toHaveCount(0);
   }
+  for (const section of ['navigation-options', 'workspace-options', 'profiles', 'search-settings', 'advanced']) {
+    const details = form.locator('#sp-' + section);
+    if (!await details.evaluate(node => node.open)) await details.locator(':scope > summary').click();
+  }
   for (const key of ['navigation', 'overview', 'details', 'landing']) {
     await form.locator('[name=' + key + ']').setChecked(enable);
   }
@@ -37,9 +41,33 @@ async function settings(page, enable) {
   }
   await form.locator('[name=logo]').selectOption(enable ? 'tickets' : 'default');
   await form.locator('label').filter({hasText:'Super-Admin'}).locator('[name="agent_profiles[]"]').setChecked(enable);
-  await form.locator('textarea').fill(JSON.stringify({ landing:0, groups:[{label:'Sample team', ids:[search]}] }));
+  const json = form.locator('#sp-searches');
+  if (enable) {
+    await json.fill('{');
+    await expect(json).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.locator('[name=overview]')).toBeChecked();
+    await json.fill('{}');
+    await form.locator('#sp-add-group').click();
+    await form.locator('#sp-label-0').fill('Sample team');
+    await form.locator('#sp-picker-0').selectOption(String(search));
+    await form.getByRole('button', { name: 'Assign', exact: true }).click();
+    await expect(form.locator('[data-unsaved]')).toBeVisible();
+    // Reject the whole transaction but keep the posted group and switches for correction.
+    const notifications = form.locator('[name="modules[notifications]"]');
+    await notifications.check();
+    await form.locator('button[type=submit]').click();
+    await expect(form.locator('#sp-error-notifications')).toBeVisible();
+    await expect(form.locator('[name=overview]')).toBeChecked();
+    await notifications.uncheck();
+  }
+  expect(JSON.parse(await json.inputValue()).groups).toEqual([{label:'Sample team', ids:[search]}]);
   await form.locator('button[type=submit]').click();
+  await expect(form.locator('[data-unsaved]')).toBeHidden();
   await expect(form.locator('[name=navigation]')).toBeChecked({checked:enable});
+  if (!enable) {
+    await page.reload();
+    await expect(form.locator('input:checked')).toHaveCount(0);
+  }
 }
 
 async function off(page) {
@@ -59,9 +87,14 @@ async function check(browser) {
     await root.uncheck();
     await form.getByRole('button', {name:'Save preferences'}).click();
     const child = form.locator('tr').filter({hasText:'Sample team'});
-    await expect(child).toContainText('Inherited or default');
+    await expect(child).toContainText('Inherited from ');
     await expect(child.locator('[name$="[notify_new]"]')).not.toBeChecked();
-    await form.locator('[name="prefs[0][inherit]"]').check();
+    const reset = form.locator('tr:has([name="prefs[0][inherit]"]) [data-superpowers-reset]');
+    await reset.click();
+    await expect(reset).toHaveAccessibleName(/Undo reset/);
+    await reset.click();
+    await expect(form.locator('[name="prefs[0][inherit]"]')).toBeDisabled();
+    await reset.click();
     await form.getByRole('button', {name:'Save preferences'}).click();
     await expect(root).toBeChecked();
     return;

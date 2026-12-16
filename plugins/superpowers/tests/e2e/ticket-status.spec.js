@@ -114,7 +114,7 @@ for (const mode of ['email','internal_note']) {
     await form.locator('.superpowers-status select').selectOption(target===4?'waiting':'solved');
     await expect(form.locator('[name=set_waiting]')).toBeChecked({checked:target===4});
     await expect(form.locator('[name=set_solved]')).toBeChecked({checked:target===5});
-    await form.getByRole('button',{name:'Send email',exact:true}).click();
+    await form.getByRole('button',{name:target===5?'Send and solve':'Send email',exact:true}).click();
     await expect.poll(()=>sql('SELECT COUNT(*) FROM glpi_plugin_superpowers_logs WHERE status="sent" AND tickets_id='+f.ticket)).toBe('1');
    } else {
     const panel=dock.locator('[data-superpowers-panel=internal_note]'); await fillNote(panel);

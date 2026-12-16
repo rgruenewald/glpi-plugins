@@ -100,11 +100,18 @@ final class Preferences
 
     public static function effective(array $rows, int $entity): array
     {
+        $source = self::source($rows, $entity);
+        return $source === null ? self::DEFAULTS : $rows[$source];
+    }
+
+    /** Nearest saved row, including inaccessible ancestors. Only display names from entities(). */
+    public static function source(array $rows, int $entity): ?int
+    {
         global $DB;
         $seen = [];
         while ($rows && !isset($seen[$entity])) {
             if (isset($rows[$entity])) {
-                return $rows[$entity];
+                return $entity;
             }
             if ($entity <= 0) {
                 break;
@@ -118,7 +125,7 @@ final class Preferences
             }
             $entity = (int) $parent['entities_id'];
         }
-        return self::DEFAULTS;
+        return null;
     }
 
     public static function save(int $user, array $input): void

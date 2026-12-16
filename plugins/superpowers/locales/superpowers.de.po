@@ -945,3 +945,204 @@ msgstr "Technikerprofile für Navigation und Ticket Workspace"
 
 msgid "Recipient profiles"
 msgstr "Empfängerprofile"
+
+msgid "Check the JSON format, start view and search groups."
+msgstr "Prüfen Sie das JSON-Format, die Startansicht und die Suchgruppen."
+
+msgid "Each group needs a name and at least one search."
+msgstr "Jede Gruppe braucht einen Namen und mindestens eine Suche."
+
+msgid "Use positive search IDs, each in one group only."
+msgstr "Verwenden Sie positive Such-IDs und ordnen Sie jede ID nur einer Gruppe zu."
+
+msgid "Choose at least one recipient profile."
+msgstr "Wählen Sie mindestens ein Empfängerprofil aus."
+
+msgid "Show more rows in central search results."
+msgstr "Mehr Zeilen in den Suchergebnissen der zentralen Oberfläche anzeigen."
+
+msgid "Logo destination, agent shortcuts and start view."
+msgstr "Ziel des Logos, Schnellzugriffe und Startansicht für Agenten."
+
+msgid "Ticket overview for ticket readers, detail actions for agent profiles."
+msgstr "Ticketübersicht für alle mit Leserecht, Aktionen im Ticket für ausgewählte Agentenprofile."
+
+msgid "Send email directly from tickets and add private notes."
+msgstr "E-Mails direkt aus Tickets senden und interne Notizen hinzufügen."
+
+msgid "Notify the selected recipient profiles about ticket activity."
+msgstr "Ausgewählte Empfängerprofile über Änderungen an Tickets informieren."
+
+msgid "Improve readability of articles and FAQs without changing access."
+msgstr "Lesbarkeit von Artikeln und FAQ verbessern. Zugriffsrechte bleiben unverändert."
+
+msgid "Enable and save Ticketmailer to configure outbound email."
+msgstr "Aktivieren und speichern Sie Ticketmailer, um den E-Mail-Versand einzurichten."
+
+msgid "Start view and search groups"
+msgstr "Startansicht und Suchgruppen"
+
+msgid "No visible effect. Enable the overview or select detail actions and agent profiles."
+msgstr "Keine sichtbare Wirkung. Aktivieren Sie die Übersicht oder wählen Sie Aktionen im Ticket und Agentenprofile aus."
+
+msgid "Ticket views"
+msgstr "Ticketansichten"
+
+msgid "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
+msgstr "Gruppennamen sind für alle mit Ticketleserecht in der zentralen Oberfläche sichtbar. Die Liste enthält nur freigegebene Ticketsuchen."
+
+msgid "Discard changes to both the email and the internal note?"
+msgstr "Änderungen an der E-Mail und der internen Notiz verwerfen?"
+
+msgid "The sender determines the ticket entity and signature."
+msgstr "Der Absender bestimmt die Einheit des Tickets und die Signatur."
+
+msgid "To recipients become ticket requesters."
+msgstr "Empfänger im Feld „An“ werden Antragsteller des Tickets."
+
+msgid "CC recipients become ticket observers."
+msgstr "CC-Empfänger werden Beobachter des Tickets."
+
+msgid "BCC recipients are not added as ticket participants."
+msgstr "BCC-Empfänger werden nicht als Ticketbeteiligte hinzugefügt."
+
+msgid "Send and solve"
+msgstr "Senden und lösen"
+
+msgid "After sending, GLPI also saves the email text as the ticket solution."
+msgstr "Nach dem Versand speichert GLPI den E-Mail-Text zusätzlich als Lösung im Ticket."
+
+msgid "Own setting"
+msgstr "Eigene Einstellung"
+
+msgid "Inherited"
+msgstr "Übernommen"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Undo reset"
+msgstr "Zurücksetzen rückgängig machen"
+
+msgid "Reset on save"
+msgstr "Wird beim Speichern zurückgesetzt"
+
+msgid "Reset removes your own setting when you save."
+msgstr "Beim Speichern entfernt „Zurücksetzen“ die eigene Einstellung."
+
+msgid "Invalid JSON. Check quotes, commas and brackets."
+msgstr "Ungültiges JSON. Anführungszeichen, Kommas und Klammern prüfen."
+
+msgid "Use an object with optional landing and groups fields."
+msgstr "Ein Objekt mit den optionalen Feldern landing und groups verwenden."
+
+msgid "Use integer IDs without decimals or exponents."
+msgstr "Ganze IDs ohne Nachkommastellen oder Exponenten verwenden."
+
+msgid "Set landing to 0 or a positive search ID."
+msgstr "Für landing 0 oder eine positive Such-ID angeben."
+
+msgid "Expected label (text) and ids (list) in group "
+msgstr "Erwartet: label (Text) und ids (Liste) in Gruppe "
+
+msgid "Use positive integer IDs in group "
+msgstr "Positive ganzzahlige IDs verwenden in Gruppe "
+
+msgid "Assign each search only once: #"
+msgstr "Jede Suche nur einmal zuordnen: #"
+
+msgid "Remove duplicate JSON keys."
+msgstr "Doppelte JSON-Schlüssel entfernen."
+
+msgid "Shorten the JSON to 12,000 bytes or less."
+msgstr "JSON auf höchstens 12.000 Byte kürzen."
+
+msgid "Start view"
+msgstr "Startansicht"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Group "
+msgstr "Gruppe "
+
+msgid "Group name"
+msgstr "Gruppenname"
+
+msgid "Remove group and its assignments?"
+msgstr "Gruppe und ihre Zuordnungen entfernen?"
+
+msgid "Enter a group name."
+msgstr "Gruppennamen eingeben."
+
+msgid "Choose a search"
+msgstr "Suche auswählen"
+
+msgid " · Group "
+msgstr " · Gruppe "
+
+msgid "Assign"
+msgstr "Zuordnen"
+
+msgid "Move here"
+msgstr "Hierher verschieben"
+
+msgid "Assign a search or remove this group."
+msgstr "Eine Suche zuordnen oder diese Gruppe entfernen."
+
+msgid "Currently in group "
+msgstr "Derzeit in Gruppe "
+
+msgid "Saved search"
+msgstr "Gespeicherte Suche"
+
+msgid "No shared ticket searches available."
+msgstr "Keine gemeinsamen Ticketsuchen verfügbar."
+
+msgid "Add group"
+msgstr "Gruppe hinzufügen"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Details: "
+msgstr "Details: "
+
+msgid "No agent profiles"
+msgstr "Keine Agentenprofile"
+
+msgid "Blocked"
+msgstr "Blockiert"
+
+msgid "No recipients"
+msgstr "Keine Empfänger"
+
+msgid "On"
+msgstr "Ein"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Saved searches"
+msgstr "Gespeicherte Suchen"
+
+msgid "Logo and shortcuts"
+msgstr "Logo und Schnellzugriffe"
+
+msgid "Unsaved changes"
+msgstr "Ungespeicherte Änderungen"
+
+msgid "Logo: ticket list"
+msgstr "Logo: Ticketliste"
+
+msgid "No destination or shortcuts selected"
+msgstr "Kein Ziel und keine Schnellzugriffe gewählt"

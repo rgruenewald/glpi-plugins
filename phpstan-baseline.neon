@@ -369,7 +369,7 @@ parameters:
 		-
 			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 3
+			count: 1
 			path: plugins/superpowers/front/config.php
 
 		-
@@ -421,12 +421,6 @@ parameters:
 			path: plugins/superpowers/front/config.php
 
 		-
-			message: '#^Constant ERROR not found\.$#'
-			identifier: constant.notFound
-			count: 2
-			path: plugins/superpowers/front/config.php
-
-		-
 			message: '#^Constant INFO not found\.$#'
 			identifier: constant.notFound
 			count: 1
@@ -441,7 +435,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 25
+			count: 42
 			path: plugins/superpowers/front/config.php
 
 		-
@@ -2577,13 +2571,13 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 9
+			count: 16
 			path: plugins/superpowers/src/PreferenceTab.php
 
 		-
 			message: '#^Function htmlescape not found\.$#'
 			identifier: function.notFound
-			count: 7
+			count: 13
 			path: plugins/superpowers/src/PreferenceTab.php
 
 		-
@@ -2637,6 +2631,48 @@ parameters:
 		-
 			message: '#^Call to static method setConfigurationValues\(\) on an unknown class Config\.$#'
 			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Access to static property \$rightname on an unknown class SavedSearch\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Call to static method canView\(\) on an unknown class Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Call to static method getTable\(\) on an unknown class SavedSearch\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Call to static method haveRight\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Class Ticket not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Constant READ not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/superpowers/src/WorkspaceSettings.php
+
+		-
+			message: '#^Function getEntitiesRestrictCriteria not found\.$#'
+			identifier: function.notFound
 			count: 1
 			path: plugins/superpowers/src/WorkspaceSettings.php
 

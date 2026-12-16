@@ -1092,11 +1092,25 @@ body.superpowers-compose-active .superpowers-timeline-action {
 .superpowers-compose-tools {
     position: relative;
     display: flex;
-    justify-content: flex-end;
     align-items: center;
     flex-wrap: wrap;
     gap: .35rem;
-    padding: .1rem .35rem .35rem;
+    padding: .35rem;
+}
+.superpowers-compose-tools > .superpowers-options {
+    margin-inline-start: auto;
+}
+.superpowers-compose-tools > .superpowers-options:not([open]) > summary {
+    border-color: transparent;
+    background: transparent;
+}
+.superpowers-compose-tools > .superpowers-options > summary:hover {
+    border-color: var(--tblr-border-color);
+}
+.superpowers-compose .superpowers-choose-files {
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
 }
 .superpowers-compose-tools > details {
     min-width: 0;
@@ -1200,7 +1214,7 @@ body.superpowers-compose-active .superpowers-timeline-action {
 .superpowers-dock .superpowers-mail-row { padding-inline: .35rem; }
 .superpowers-dock .superpowers-mail-label { flex-basis: 3.75rem; }
 .superpowers-dock .superpowers-note-options > .row { margin-inline: 0; }
-@media (min-height: 36rem) and (min-width: 641px) {
+@media (min-height: 36rem) {
     .superpowers-dock :is(.superpowers-actions, .superpowers-note-actions) {
         position: sticky;
         inset-block-end: 0;
@@ -1239,6 +1253,7 @@ body.superpowers-compose-active .superpowers-timeline-action {
 }
 
 @media (max-width: 640px) {
+    .superpowers-compose[data-proactive] .superpowers-actions .btn { flex: 1 1 auto; white-space: normal; }
     .superpowers-compose-tools [data-superpowers-email-knowledge] span { display: none; }
     .superpowers-compose-tools [data-superpowers-email-knowledge] i { margin: 0; }
     .superpowers-compose input[name=subject] { flex-basis: 12rem; }
@@ -1255,9 +1270,13 @@ body.superpowers-compose-active .superpowers-timeline-action {
     }
     .superpowers-dock .superpowers-status {
         margin-inline: 0;
+        font-size: .8125rem;
         flex-direction: column;
         gap: .1rem;
         align-items: start;
+    }
+    .superpowers-dock .superpowers-status + button {
+        flex: 1 1 7rem;
     }
     .superpowers-dock :is([data-discard], [data-superpowers-dock-cancel], .superpowers-note-cancel) {
         order: 2;

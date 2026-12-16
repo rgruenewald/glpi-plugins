@@ -22,7 +22,7 @@ The screenshots below are examples from the 2.4.0 test instance with synthetic t
 
 **Answer** opens the email editor beside the ticket timeline. Scroll each pane independently. Drag the divider or use the arrow keys to resize the panes. Double-click the divider or press Enter to reset the split.
 
-In a narrow workspace, switch between the timeline and the editor. In the docked editor, **Hide editor** keeps your input on the open ticket page. **Discard changes** clears it after confirmation. Do not reload the page if you want to resume writing.
+In a narrow workspace, switch between the timeline and the editor. In the docked editor, **Hide editor** keeps your input on the open ticket page. **Discard changes** clears both the email and the internal note after confirmation. Do not reload the page if you want to resume writing.
 
 ![Earlier email reply dialog with recipients, ticket routing marker, editor, attachment area, and status switches](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/compose-en.png)
 
@@ -98,7 +98,7 @@ Review **Status afterwards** before sending the email or adding the note. Option
 - **Unchanged** keeps the current status, even on solved or closed tickets where GLPI permits followups.
 - **Waiting** may be preselected for email based on entity or user preferences. Choose **Unchanged** to keep the current status instead.
 - To move the ticket to the assigned status, choose **In progress** where available.
-- To email a solution, choose **Solved**. Ticketmailer adds the GLPI solution after sending and recording the email. There is no separate Ticketmailer solution button. Choosing a template alone does not solve the ticket.
+- To email a solution, choose **Solved**, then **Send and solve**. Ticketmailer adds the GLPI solution after sending and recording the email. There is no separate Ticketmailer solution button. Choosing a template alone does not solve the ticket.
 
 If the ticket status changed while the editor was open, reload before sending. Status changes happen after successful delivery or note creation. An SMTP failure does not change the status. A status change that fails after delivery does not trigger another SMTP attempt.
 
@@ -147,7 +147,7 @@ In standard mode, choose **Assistance → New email**. In German GLPI installati
 3. Check the selected entity and signature.
 4. Choose **Create ticket and send** once.
 
-Sending creates the ticket in the selected sender entity, then sends and records the email. To recipients become requesters and CC recipients become observers. BCC recipients do not become observers, but remain visible to ticket readers in the sent record. The ticket description contains a single period (`.`) to satisfy required-description rules. The message body is in the timeline.
+Choose **Cancel** to return to the ticket list without creating a ticket. Sending creates the ticket in the selected sender entity, then sends and records the email. To recipients become requesters and CC recipients become observers. BCC recipients do not become observers, but remain visible to ticket readers in the sent record. The ticket description contains a single period (`.`) to satisfy required-description rules. The message body is in the timeline.
 
 Changing Sender determines the ticket entity and signature without switching your active GLPI entity. The action requires ticket create, update, and read rights for an authorized entity. If no valid sender is available, ask an administrator to check the entity email configuration and your rights.
 

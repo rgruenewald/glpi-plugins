@@ -185,6 +185,7 @@ test('SMTP outage records failure without a followup and recovers for subsequent
     await expect(page).toHaveURL(/front\/log_entry.php\?id=/);
     expect(sql('SELECT status FROM glpi_plugin_superpowers_logs WHERE tickets_id=' + fixture.ticket)).toBe('failed');
     await expect(page.locator('.superpowers-error')).toContainText('Unable to send email.');
+    await expect(page.locator('.superpowers-log-entry header dd')).toHaveText(['Failed', 'Not recorded']);
     sql('UPDATE glpi_plugin_superpowers_logs SET error_message="E2E_PRIVATE_TRANSPORT_DETAILS" WHERE tickets_id=' + fixture.ticket);
     await page.reload();
     await expect(page.locator('.superpowers-error')).toContainText('Unable to send email.');

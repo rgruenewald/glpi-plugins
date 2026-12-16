@@ -943,3 +943,204 @@ msgstr ""
 
 msgid "Recipient profiles"
 msgstr ""
+
+msgid "Check the JSON format, start view and search groups."
+msgstr ""
+
+msgid "Each group needs a name and at least one search."
+msgstr ""
+
+msgid "Use positive search IDs, each in one group only."
+msgstr ""
+
+msgid "Choose at least one recipient profile."
+msgstr ""
+
+msgid "Show more rows in central search results."
+msgstr ""
+
+msgid "Logo destination, agent shortcuts and start view."
+msgstr ""
+
+msgid "Ticket overview for ticket readers, detail actions for agent profiles."
+msgstr ""
+
+msgid "Send email directly from tickets and add private notes."
+msgstr ""
+
+msgid "Notify the selected recipient profiles about ticket activity."
+msgstr ""
+
+msgid "Improve readability of articles and FAQs without changing access."
+msgstr ""
+
+msgid "Enable and save Ticketmailer to configure outbound email."
+msgstr ""
+
+msgid "Start view and search groups"
+msgstr ""
+
+msgid "No visible effect. Enable the overview or select detail actions and agent profiles."
+msgstr ""
+
+msgid "Ticket views"
+msgstr ""
+
+msgid "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
+msgstr ""
+
+msgid "Discard changes to both the email and the internal note?"
+msgstr ""
+
+msgid "The sender determines the ticket entity and signature."
+msgstr ""
+
+msgid "To recipients become ticket requesters."
+msgstr ""
+
+msgid "CC recipients become ticket observers."
+msgstr ""
+
+msgid "BCC recipients are not added as ticket participants."
+msgstr ""
+
+msgid "Send and solve"
+msgstr ""
+
+msgid "After sending, GLPI also saves the email text as the ticket solution."
+msgstr ""
+
+msgid "Own setting"
+msgstr ""
+
+msgid "Inherited"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Undo reset"
+msgstr ""
+
+msgid "Reset on save"
+msgstr ""
+
+msgid "Reset removes your own setting when you save."
+msgstr ""
+
+msgid "Invalid JSON. Check quotes, commas and brackets."
+msgstr ""
+
+msgid "Use an object with optional landing and groups fields."
+msgstr ""
+
+msgid "Use integer IDs without decimals or exponents."
+msgstr ""
+
+msgid "Set landing to 0 or a positive search ID."
+msgstr ""
+
+msgid "Expected label (text) and ids (list) in group "
+msgstr ""
+
+msgid "Use positive integer IDs in group "
+msgstr ""
+
+msgid "Assign each search only once: #"
+msgstr ""
+
+msgid "Remove duplicate JSON keys."
+msgstr ""
+
+msgid "Shorten the JSON to 12,000 bytes or less."
+msgstr ""
+
+msgid "Start view"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Group "
+msgstr ""
+
+msgid "Group name"
+msgstr ""
+
+msgid "Remove group and its assignments?"
+msgstr ""
+
+msgid "Enter a group name."
+msgstr ""
+
+msgid "Choose a search"
+msgstr ""
+
+msgid " · Group "
+msgstr ""
+
+msgid "Assign"
+msgstr ""
+
+msgid "Move here"
+msgstr ""
+
+msgid "Assign a search or remove this group."
+msgstr ""
+
+msgid "Currently in group "
+msgstr ""
+
+msgid "Saved search"
+msgstr ""
+
+msgid "No shared ticket searches available."
+msgstr ""
+
+msgid "Add group"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Details: "
+msgstr ""
+
+msgid "No agent profiles"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "No recipients"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Saved searches"
+msgstr ""
+
+msgid "Logo and shortcuts"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Logo: ticket list"
+msgstr ""
+
+msgid "No destination or shortcuts selected"
+msgstr ""

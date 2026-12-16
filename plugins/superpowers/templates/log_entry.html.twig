@@ -1,11 +1,17 @@
 {# Ticket-read ACL is checked in the tab and standalone controllers. #}
 {% macro status(outcome, compact) %}
-    <div class="d-flex flex-wrap gap-3">
-        <span>{{ __('Delivery (SMTP)', 'superpowers') }}: <strong>{{ outcome.smtp }}</strong></span>
-        <span>{{ __('Timeline', 'superpowers') }}: <strong>{{ outcome.timeline }}</strong></span>
-    </div>
+    <dl class="d-flex flex-wrap gap-2 mb-0">
+        <div class="border rounded px-2 py-1">
+            <dt class="text-secondary small">{{ __('Delivery (SMTP)', 'superpowers') }}</dt>
+            <dd class="mb-0 fw-bold">{{ outcome.smtp }}</dd>
+        </div>
+        <div class="border rounded px-2 py-1">
+            <dt class="text-secondary small">{{ __('Timeline', 'superpowers') }}</dt>
+            <dd class="mb-0 fw-bold">{{ outcome.timeline }}</dd>
+        </div>
+    </dl>
     {% if not compact or outcome.tone != 'success' %}
-        <div class="mt-2 mb-0 alert alert-{{ outcome.tone }}{% if outcome.tone == 'danger' %} superpowers-error{% endif %}">
+        <div role="{{ outcome.tone == 'success' ? 'status' : 'alert' }}" class="mt-2 mb-0 alert alert-{{ outcome.tone }}{% if outcome.tone == 'danger' %} superpowers-error{% endif %}">
             {{ outcome.message }}
         </div>
     {% endif %}

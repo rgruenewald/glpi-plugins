@@ -1,4 +1,19 @@
-/* Native Ticketliste: kompakte, dauerhaft sichtbare gespeicherte Suchen. */
+/* GLPI controls visibility; the breakpoint replaces its persistent pin. */
+.saved-searches-panel.sp-sidebar .pin-saved-searches-panel { display: none !important; }
+.saved-searches-panel.sp-sidebar .close-saved-searches-panel { display: inline-flex; }
+.saved-searches-panel.sp-sidebar.d-none { display: none !important; }
+.show-saved-searches[aria-expanded=true] {
+  background: var(--glpi-badge-bg);
+  color: var(--glpi-badge-fg);
+}
+.search-controls :is(.show-search-filters.btn-active-search span, .show-search-filters .sp-active-term,
+  .show-saved-searches.btn-active-search + .show-search-filters span) {
+  display: inline-block !important;
+  max-inline-size: min(14rem, 24vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .saved-searches-panel.pinned {
   width: 240px;
   min-width: 240px;
@@ -239,9 +254,9 @@ summary.sp-heading {
   .sp-new .ti-plus { padding: .25rem; }
 }
 @media (max-width: 991.98px) {
-  .saved-searches-panel.pinned {
-    width: 220px;
-    min-width: 220px;
-    max-width: 220px;
+  .saved-searches-panel.sp-sidebar {
+    width: min(100%, 22rem);
+    min-width: 0;
+    max-height: 100dvh;
   }
 }

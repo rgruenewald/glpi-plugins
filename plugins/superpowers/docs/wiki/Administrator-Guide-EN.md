@@ -4,7 +4,7 @@
 
 ## Configure modules
 
-Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All six modules start off on a fresh install. Select the modules you need in `front/config.php` and save. Reload open pages.
+Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All six modules start off on a fresh install. Enable the modules you need and expand their options. Navigation and Ticket Workspace share agent profiles and saved searches. Select notification recipient profiles separately. Save all changes together. If validation fails, correct the highlighted section without re-entering the other settings. Reload open pages.
 
 **Navigation:** Set the logo destination to the ticket list or keep the GLPI default. Selected central agent profiles also get shortcuts and can start on the ticket list once per session. Direct links with query parameters are preserved.
 

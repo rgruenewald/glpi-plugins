@@ -15,6 +15,10 @@ namespace {
     require __DIR__ . '/../src/Preferences.php';
     require __DIR__ . '/../src/Notifications.php';
     const UPDATE = 2;
+    class CommonGLPI {}
+    class Preference extends CommonGLPI {}
+    require __DIR__ . '/../src/PreferenceTab.php';
+    function htmlescape(string $text): string { return htmlspecialchars($text); }
     class Session { public static function getLoginUserID(): int { return 11; } }
     class CommonITILActor { public const ASSIGN = 2; }
     class Entity { public static function getTable(): string { return 'entities'; } }
@@ -46,10 +50,11 @@ namespace {
         public function getLocale(): string { return $this->locale; }
         public function setLocale($lang): void { $this->locale = $lang; }
     };
-    $CFG_GLPI = ['use_notifications' => 1, 'notifications_mailing' => 1];
+    $CFG_GLPI = ['root_doc' => '', 'use_notifications' => 1, 'notifications_mailing' => 1];
     $DB = new class {
         public array $rows = [];
         public array $rules = [];
+        public array $entities = [['id' => 0, 'completename' => 'Root & Co'], ['id' => 4, 'completename' => 'Team']];
         public function tableExists($table): bool { return $table === 'glpi_plugin_superpowers_notification_preferences'; }
         public function fieldExists($table, $field): bool {
             return $this->tableExists($table) && in_array($field, [
@@ -61,7 +66,7 @@ namespace {
             $user = $q['WHERE']['users_id'] ?? null;
             return new ArrayIterator(match ($q['FROM']) {
                 'entities' => isset($q['WHERE']['id']) && is_array($q['WHERE']['id'])
-                    ? [['id' => 0, 'completename' => 'Root'], ['id' => 4, 'completename' => 'Team']]
+                    ? $this->entities
                     : [['entities_id' => 0]],
                 'glpi_profiles_users' => in_array($user, [11, 12, 13], true) ? [['entities_id' => 0, 'is_recursive' => 1]] : [],
                 'glpi_notifications' => $this->rules,
@@ -152,6 +157,24 @@ namespace {
     check(isset(Config::$values['plugin:superpowers']['notifications']), 'settings context');
     Notifications::added($ticket);
     expectQueue('new', [13]);
+    function preferenceForm(): string {
+        ob_start();
+        GlpiPlugin\Superpowers\PreferenceTab::displayTabContentForItem(new Preference());
+        return ob_get_clean();
+    }
+    $form = preferenceForm();
+    check(substr_count($form, '>Default<') === 2 && !str_contains($form, 'data-superpowers-reset'), 'default rows');
+    $DB->rows[11][0] = ['users_id' => 11, 'entities_id' => 0] + Preferences::DEFAULTS;
+    $form = preferenceForm();
+    check(str_contains($form, '>Own setting<') && str_contains($form, 'Inherited from Root &amp; Co'), 'saved root and inherited source');
+    check(substr_count($form, 'data-superpowers-reset') === 1 && str_contains($form, 'Undo reset'), 'only own row can reset');
+    check(str_contains($form, 'type="hidden" disabled name="prefs[0][inherit]"'), 'reset initially inactive');
+    $root = $DB->entities[0];
+    unset($DB->entities[0]);
+    $form = preferenceForm();
+    check(str_contains($form, '>Inherited<') && !str_contains($form, 'Root') && !str_contains($form, 'prefs[0]'), 'hide inaccessible source');
+    $DB->entities[0] = $root;
+    unset($DB->rows[11]);
     Profile::$available = false;
     NotificationSettings::save(['notifications' => '1']);
     check(NotificationSettings::get('agent_profiles') === '7', 'preserve unavailable profile');

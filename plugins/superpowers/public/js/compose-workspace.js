@@ -10,9 +10,20 @@
             waiting: footer.querySelector('[name=set_waiting], input[type=checkbox][name=pending]'),
             solved: footer.querySelector('[name=set_solved], [name=_superpowers_set_solved]'),
         };
-        if (!fields.waiting && !fields.solved && !fields.assigned) return;
+
         const picker = template.content.firstElementChild.cloneNode(true);
         const select = picker.querySelector('select');
+        const submit = footer.querySelector('[type=submit], [name=add]');
+        const solution = footer.querySelector('[data-solution-help]');
+        const updateAction = () => {
+            if (!solution) return;
+            const solved = select.value === 'solved';
+            submit.querySelector('span').hidden = solved;
+            submit.querySelector('[data-send-solved]').hidden = !solved;
+            solution.hidden = !solved;
+            if (solved) submit.setAttribute('aria-describedby', solution.id);
+            else submit.removeAttribute('aria-describedby');
+        };
         for (const [value, field] of Object.entries(fields)) {
             if (!field) {
                 select.querySelector('[value=' + value + ']')?.remove();
@@ -24,6 +35,7 @@
             field.addEventListener('change', () => {
                 if (field.checked) select.value = value;
                 else if (select.value === value) select.value = '';
+                updateAction();
             });
         }
         select.addEventListener('change', () => {
@@ -36,7 +48,9 @@
             }
             select.value = target;
         });
-        footer.querySelector('[type=submit], [name=add]').before(picker);
+        if (select.options.length === 1) select.replaceWith(select.options[0].textContent);
+        submit.before(picker);
+        updateAction();
     }
 
     function attachments(form) {
@@ -177,26 +191,29 @@
         const discard = delivery.querySelector('[data-discard]');
         const forms = [...delivery.querySelectorAll('[data-superpowers-panel] form')];
         // Capture user-editable fields only, never CSRF tokens, template selectors or editor internals.
-        const values = () => forms.map(form => Array.from(form.querySelectorAll(
+        const values = form => Array.from(form.querySelectorAll(
             '[name=subject], [name=sender_entity], [data-ticket-details] select, [name^=recipients_], .superpowers-recipient-input, ' +
             '[name=new_conversation], [name=include_history], [name^=history_attachments], ' +
             '[name^=attachments], [name^=inline_images], [name^=_filename], .superpowers-status select'
-        ), field => field.type === 'checkbox' ? field.checked : field.value));
-        const baseline = JSON.stringify(values());
-        const editors = () => (window.tinymce?.editors || window.tinymce?.get() || [])
-            .filter(editor => delivery.contains(editor.getElement()));
-        const dirty = () => baseline !== JSON.stringify(values()) || editors().some(editor => editor.isDirty());
+        ), field => field.type === 'checkbox' ? field.checked : field.value);
+        const baseline = forms.map(form => JSON.stringify(values(form)));
+        const changed = (form, index) => form.querySelector('.superpowers-errors') !== null
+            || baseline[index] !== JSON.stringify(values(form))
+            || (window.tinymce?.editors || window.tinymce?.get() || [])
+                .some(editor => form.contains(editor.getElement()) && editor.isDirty());
         if (discard && delivery.closest('.superpowers-dock')) {
             discard.hidden = false;
             const note = delivery.querySelector('.superpowers-note-actions');
             if (note) note.prepend(discard.cloneNode(true));
             delivery.addEventListener('click', event => {
                 if (!event.target.closest('[data-discard]')) return;
-                if (dirty() && !window.confirm(delivery.dataset.discardConfirm)) return;
+                const count = forms.filter(changed).length;
+                const message = count > 1 ? delivery.dataset.discardBoth : delivery.dataset.discardConfirm;
+                if (count && !window.confirm(message)) return;
                 delivery.dispatchEvent(new CustomEvent('superpowers:discard', { bubbles: true }));
             });
         }
-        delivery.superpowersDirty = dirty;
+        delivery.superpowersDirty = () => forms.some(changed);
     }
 
     let submission;

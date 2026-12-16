@@ -29,6 +29,30 @@ async function openTicket(page) {
   await expect(page.locator('.superpowers-action-reply')).toBeVisible();
 }
 
+test('new email describes ticket roles and protects changes on cancel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto('/plugins/superpowers/front/new.php');
+  const form = page.locator('form.superpowers-compose');
+  await expect(form.locator('[name=sender_entity]')).toHaveAccessibleDescription(/ticket entity and signature/);
+  await expect(form.getByRole('combobox', { name: 'To', exact: true })).toHaveAccessibleDescription(/requesters/);
+  for (const field of ['cc', 'bcc']) await form.locator('[data-show-recipient=' + field + ']').click();
+  await expect(form.getByRole('combobox', { name: 'CC', exact: true })).toHaveAccessibleDescription(/observers/);
+  await expect(form.getByRole('combobox', { name: 'BCC', exact: true })).toHaveAccessibleDescription(/not added.*visible to everyone/);
+  const cancel = form.getByRole('link', { name: 'Cancel' });
+  await form.locator('[name=subject]').fill('Keep this message');
+  for (const leave of [false, true]) {
+    const dialog = page.waitForEvent('dialog');
+    const clicked = cancel.click({ noWaitAfter: true });
+    const prompt = await dialog;
+    await (leave ? prompt.accept() : prompt.dismiss());
+    await clicked;
+    expect(prompt.type()).toBe('beforeunload');
+    if (!leave) await expect(form.locator('[name=subject]')).toHaveValue('Keep this message');
+  }
+  await expect(page).toHaveURL(/\/front\/ticket\.php/);
+});
+
 test('private text stays separate and discard requires confirmation even after hiding', async ({ page }) => {
   await login(page);
   await openTicket(page);
@@ -52,7 +76,11 @@ test('private text stays separate and discard requires confirmation even after h
     await (accept ? confirm.accept() : confirm.dismiss());
     await clicked;
     expect(confirm.type()).toBe('confirm');
+    expect(confirm.message()).toBe(accept
+      ? 'Discard changes to both the email and the internal note?'
+      : 'Discard unsaved changes in this editor?');
     if (!accept) {
+      await dock.locator('[name=subject]').fill('Edited reply');
       await dock.locator('[value=internal_note]').check();
       await expect(note).toContainText('Private draft only');
       await dock.locator('[data-delivery-mode][value=email]').check();
@@ -645,6 +673,12 @@ test('solution uses the shared status picker', async ({ page }) => {
   await expect(page.locator('.modal.show')).toHaveCount(0);
   await dock.locator('.superpowers-compose .superpowers-status select').selectOption('solved');
   await expect(dock.locator('[name=set_solved]')).toBeChecked();
+  const solve = dock.getByRole('button', { name: 'Send and solve' });
+  await expect(solve).toHaveAccessibleDescription(/saves the email text as the ticket solution/);
+  await expect(dock.locator('[data-solution-help]')).toBeVisible();
+  await dock.locator('.superpowers-compose .superpowers-status select').selectOption('');
+  await expect(dock.getByRole('button', { name: 'Send email' })).toBeVisible();
+  await expect(dock.locator('[data-solution-help]')).toBeHidden();
   await expect(dock.locator('[data-delivery-mode][value=email]')).toBeChecked();
   await expect(page.locator('#tabspanel')).toBeHidden();
   await expect(page.locator('.itil-right-side')).toBeHidden();
