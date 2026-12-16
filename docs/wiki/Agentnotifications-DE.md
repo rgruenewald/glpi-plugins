@@ -1,6 +1,6 @@
 # Agent Notifications
 
-[English](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-EN) · [Alle Plugins](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
+[English](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-EN) · [Alle Plugins](https://github.com/rgruenewald/glpi-superpowers/wiki/Home)
 
 Agent Notifications informiert Agenten per E-Mail über Tickets in GLPI 12.0.x. Die Nachrichten enthalten einen Betreff und einen Link zum Ticket, aber keinen Tickettext und keine Anhänge.
 

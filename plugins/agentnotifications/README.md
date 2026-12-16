@@ -1,6 +1,6 @@
 # Agent Notifications
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-DE)
+[English handbook](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-DE)
 
 Independent plugin for **GLPI 12.0.x**. Notifications start **off**. GLPI queues a localized subject and a ticket link, without ticket text or attachments.
 

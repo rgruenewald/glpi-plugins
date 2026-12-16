@@ -1,6 +1,6 @@
 # Agent Notifications
 
-[Deutsch](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-DE) · [All plugins](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
+[Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-DE) · [All plugins](https://github.com/rgruenewald/glpi-superpowers/wiki/Home)
 
 Agent Notifications sends email through the GLPI 12.0.x queue. Each message contains a subject and a ticket link, without ticket text or attachments.
 

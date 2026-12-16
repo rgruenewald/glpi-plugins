@@ -1,6 +1,6 @@
 # Administrator guide
 
-[Home](https://github.com/rgruenewald/glpi-plugins/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-plugins/wiki/Administratorhandbuch-DE) · [Installation](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN) · [User guide](https://github.com/rgruenewald/glpi-plugins/wiki/User-Guide-EN)
+[Home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Administratorhandbuch-DE) · [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN) · [User guide](https://github.com/rgruenewald/glpi-superpowers/wiki/User-Guide-EN)
 
 ## Scope and permissions
 
@@ -95,8 +95,8 @@ A post-send document-link failure produces a partial-error result, keeps the exi
 
 The plugin stores recipient lists, subject, sanitized HTML/plain text, attachment metadata, audit status, configuration and preferences in GLPI’s database. Files are stored under `GLPI_PLUGIN_DOC_DIR/ticketmailer/`; current code can additionally create core GLPI document records for sent files. Include the relevant database and GLPI files in backups. No automatic expiry or retention cleanup is provided.
 
-Uninstalling drops plugin tables, including the audit log. Disabling retains them. Decide retention and export requirements before uninstalling. See [installation and removal](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN).
+Uninstalling drops plugin tables, including the audit log. Disabling retains them. Decide retention and export requirements before uninstalling. See [installation and removal](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN).
 
 ## Operational checks
 
-Use [troubleshooting](https://github.com/rgruenewald/glpi-plugins/wiki/Troubleshooting-EN) for failures and the [version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN) for version-specific behavior. Report bugs with versions, audit ID/status and sanitized reproduction steps, never SMTP credentials or real customer message contents.
+Use [troubleshooting](https://github.com/rgruenewald/glpi-superpowers/wiki/Troubleshooting-EN) for failures and the [version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN) for version-specific behavior. Report bugs with versions, audit ID/status and sanitized reproduction steps, never SMTP credentials or real customer message contents.

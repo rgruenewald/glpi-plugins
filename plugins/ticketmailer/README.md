@@ -10,7 +10,7 @@ Give your GLPI support team a ticket-based email composer with **To, CC, BCC, ri
 
 *16-second animated overview using an earlier interface and synthetic data, not a continuous send recording. [Watch or download the MP4](assets/readme/ticketmailer-teaser.mp4).*
 
-[Install the plugin](docs/INSTALLATION.md#installation) · [User guide](docs/wiki/User-Guide-EN.md) · [Deutsches Handbuch](docs/wiki/Benutzerhandbuch-DE.md) · [Releases](https://github.com/rgruenewald/glpi-plugins/releases)
+[Install the plugin](docs/INSTALLATION.md#installation) · [User guide](docs/wiki/User-Guide-EN.md) · [Deutsches Handbuch](docs/wiki/Benutzerhandbuch-DE.md) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases)
 
 ## Why Ticketmailer?
 
@@ -62,7 +62,7 @@ The bootstrap chooses free loopback ports, uses a Compose project named after th
 
 **Supported:** Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0. The packaged integration target is GLPI 12.0.3.
 
-1. Download a [release](https://github.com/rgruenewald/glpi-plugins/releases) and place the plugin in `<glpi-root>/plugins/ticketmailer`.
+1. Download a [release](https://github.com/rgruenewald/glpi-superpowers/releases) and place the plugin in `<glpi-root>/plugins/ticketmailer`.
 2. Install and enable `ticketmailer` through GLPI's plugin administration or CLI.
 3. Check GLPI's SMTP configuration, open a ticket, and select **Email reply**.
 
@@ -78,7 +78,7 @@ Ticketmailer is an outbound composer, not a mailbox: it has no inbound processin
 
 ## Contributing and security
 
-Bug reports and contributions are welcome. When [opening an issue](https://github.com/rgruenewald/glpi-plugins/issues), include your GLPI/PHP versions, reproduction steps, and redacted errors. Never include SMTP credentials, real recipient lists, or private ticket content.
+Bug reports and contributions are welcome. When [opening an issue](https://github.com/rgruenewald/glpi-superpowers/issues), include your GLPI/PHP versions, reproduction steps, and redacted errors. Never include SMTP credentials, real recipient lists, or private ticket content.
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md) for development and contribution rules. See [SECURITY.md](../../SECURITY.md) for vulnerability reporting.
 

@@ -14,9 +14,9 @@ import tarfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY = "https://github.com/rgruenewald/glpi-plugins"
+REPOSITORY = "https://github.com/rgruenewald/glpi-superpowers"
 PLUGIN = "plugins/ticketmailer"
-RAW_PLUGIN = "https://raw.githubusercontent.com/rgruenewald/glpi-plugins/main/" + PLUGIN
+RAW_PLUGIN = "https://raw.githubusercontent.com/rgruenewald/glpi-superpowers/main/" + PLUGIN
 LOGO_URL = RAW_PLUGIN + "/public/img/logo.png"
 PACKAGE_PATHS = ("setup.php", "hook.php", "inc", "front", "ajax", "templates", "locales", "public", "sql", "README.md", "composer.json")
 SHARED_PATHS = ("LICENSE", "SECURITY.md")

@@ -1,6 +1,6 @@
 # Installation and upgrades
 
-[Home](https://github.com/rgruenewald/glpi-plugins/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-DE) · [Administrator guide](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN)
+[Home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE) · [Administrator guide](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN)
 
 ## Requirements
 
@@ -9,7 +9,7 @@
 - An operational GLPI installation with outbound SMTP configured by an administrator.
 - A backup of the GLPI database and plugin files before installation or upgrade.
 
-Use a versioned [release package](https://github.com/rgruenewald/glpi-plugins/releases), not a branch snapshot, for production. Compare the installed version with the [version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN).
+Use a versioned [release package](https://github.com/rgruenewald/glpi-superpowers/releases), not a branch snapshot, for production. Compare the installed version with the [version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN).
 
 ## 1. Install the package
 
@@ -40,7 +40,7 @@ The package contains runtime files and compiled translations. Node.js, npm, Comp
 1. Sign in as an administrator and open **Setup → Plugins**.
 2. Find **GLPI Ticket Email Client**, choose **Install**, then **Enable**.
 3. Configure outbound email in GLPI’s own settings. Ticketmailer has no SMTP settings page.
-4. Review the plugin configuration, entity settings and profile permissions using the [administrator guide](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN).
+4. Review the plugin configuration, entity settings and profile permissions using the [administrator guide](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN).
 
 Menu names can vary with GLPI’s language. Missing translated strings may require GLPI’s usual cache refresh after an upgrade.
 
@@ -59,7 +59,7 @@ Internal notes are different: native private-followup notifications may apply. D
 
 ## Upgrade
 
-1. Read the [version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN) and the [full changelog](https://github.com/rgruenewald/glpi-plugins/blob/main/plugins/ticketmailer/CHANGELOG.md).
+1. Read the [version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN) and the [full changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/ticketmailer/CHANGELOG.md).
 2. Back up the database and plugin files; schedule the update so nobody sends from an outdated form.
 3. Disable the plugin, replace its files with the new package, then run the **Update** action if GLPI offers it.
 4. Enable the plugin, refresh GLPI’s cache if required, and repeat the smoke checks above.
@@ -72,4 +72,4 @@ Disabling the plugin stops its UI integration while retaining its tables. Uninst
 
 ## Development setup
 
-Contributors can use the repository’s Docker and SMTP-sink environment. See the rendered [repository installation guide](https://github.com/rgruenewald/glpi-plugins/blob/main/plugins/ticketmailer/docs/INSTALLATION.md) and [contributing guide](https://github.com/rgruenewald/glpi-plugins/blob/main/CONTRIBUTING.md). These development tools are not a production deployment method.
+Contributors can use the repository’s Docker and SMTP-sink environment. See the rendered [repository installation guide](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/ticketmailer/docs/INSTALLATION.md) and [contributing guide](https://github.com/rgruenewald/glpi-superpowers/blob/main/CONTRIBUTING.md). These development tools are not a production deployment method.

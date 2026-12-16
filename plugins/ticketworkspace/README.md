@@ -1,6 +1,6 @@
 # Ticket Workspace 0.1
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-DE) · [All plugins](https://github.com/rgruenewald/glpi-plugins)
+[English handbook](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-DE) · [All plugins](https://github.com/rgruenewald/glpi-superpowers)
 
 An independent, opt-in plugin for GLPI **12.0.x**. Install the extracted
 `ticketworkspace/` directory under GLPI's `plugins/`. From the GLPI root as the web server user, replace ADMIN with a GLPI administrator login:

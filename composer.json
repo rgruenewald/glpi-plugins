@@ -1,5 +1,5 @@
 {
-    "name": "rgruenewald/glpi-plugins",
+    "name": "rgruenewald/glpi-superpowers",
     "type": "project",
     "description": "Shared development tools for independent GLPI plugins.",
     "license": "GPL-3.0-or-later",

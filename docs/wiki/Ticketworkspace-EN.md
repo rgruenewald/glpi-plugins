@@ -1,6 +1,6 @@
 # Ticket Workspace
 
-[Deutsch](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-DE) · [All plugins](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
+[Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-DE) · [All plugins](https://github.com/rgruenewald/glpi-superpowers/wiki/Home)
 
 Ticket Workspace works independently on GLPI 12.0.x. It requires the central interface and permission to view tickets. Select central agent profiles for shortcuts, landing and ticket details. **All modules are off on a new installation.**
 

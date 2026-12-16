@@ -283,7 +283,7 @@ to have passed catalog moderation or a server-side schema validator.
 is `catalog/ticketmailer.xml`. Keep the identical root `ticketmailer.xml` as a
 transition mirror until the registered directory source has been migrated.
 The new source after merge is:
-https://raw.githubusercontent.com/rgruenewald/glpi-plugins/main/catalog/ticketmailer.xml
+https://raw.githubusercontent.com/rgruenewald/glpi-superpowers/main/catalog/ticketmailer.xml
 
 Regenerate with `python3 scripts/release/catalog.py` (authenticated GitHub CLI).
 The script selects only public, stable `vX.Y.Z` tags, downloads their XML and packages,

@@ -1,6 +1,6 @@
 # Ticket Workspace
 
-[English](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-EN) · [Alle Plugins](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
+[English](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-EN) · [Alle Plugins](https://github.com/rgruenewald/glpi-superpowers/wiki/Home)
 
 Ticket Workspace funktioniert eigenständig unter GLPI 12.0.x. Sie benötigen die zentrale Oberfläche und Leserechte für Tickets. Wählen Sie für Kurzmenü, Startoption und Ticketdetails zentrale Agentenprofile aus. **Nach der Installation sind alle Module ausgeschaltet.**
 
