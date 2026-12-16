@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 files=(-f docker-compose.yml)
 compose() { docker --context rootless compose "${files[@]}" "$@"; }
 case "${1:-help}" in
+  worktree|fixtures|snapshot|doctor|environments|cleanup|stop-all|--help|-h)
+    exec "${SUPERPOWERS_DEV_PYTHON:-python3}" scripts/development/environment.py "$@"
+    ;;
   prepare)
     mkdir -p _files vendor .phpunit.cache
     command -v setfacl >/dev/null || { echo 'Install acl (setfacl) first.' >&2; exit 1; }

@@ -4,6 +4,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+# Keep the original bootstrap (including explicit project/port overrides)
+# for existing stacks. Managed stacks never copy the shared database.
+if [[ ${1:-} == --managed ]]; then
+  bash scripts/composer install --no-interaction --prefer-dist
+  npm ci --ignore-scripts
+  ./scripts/install-hooks
+  exec ./scripts/dev worktree start
+fi
 shared=superpowers
 compose() { docker --context rootless compose -p "$PROJECT" "$@"; }
 
