@@ -36,36 +36,44 @@ final class PreferenceTab extends CommonGLPI
             'notify_assigned' => __('Replies to my tickets', 'superpowers'),
             'notify_assignment' => __('Assignments to me', 'superpowers'),
         ];
-        $reset = __('Restore inheritance', 'superpowers');
         $url = $CFG_GLPI['root_doc'] . '/plugins/superpowers/front/preferences.php';
         echo '<form method="post" action="' . htmlescape($url) . '">';
-        echo '<p>' . htmlescape(__('Changes apply to child entities unless overridden. All notifications are on by default.', 'superpowers')) . '</p>';
-        echo '<div class="table-responsive"><table class="table align-middle"><thead><tr>';
-        foreach ([__('Entity', 'superpowers'), ...array_values($labels), $reset] as $label) {
+        echo '<p>' . htmlescape(__('Changes apply to child entities unless overridden. All notifications are on by default.', 'superpowers'))
+            . ' ' . htmlescape(__('Reset removes your own setting when you save.', 'superpowers')) . '</p>';
+        echo '<table class="table align-middle"><thead><tr class="d-none d-lg-table-row">';
+        foreach ([__('Entity', 'superpowers'), ...array_values($labels), __('Reset', 'superpowers')] as $label) {
             echo '<th scope="col" class="text-wrap">' . htmlescape($label) . '</th>';
         }
         echo '</tr></thead><tbody>';
         foreach ($entities as $id => $name) {
-            $effective = Preferences::effective($saved, $id);
-            echo '<tr><th scope="row">' . htmlescape($name);
-            if (!isset($saved[$id])) {
-                echo '<small class="d-block text-muted">' . htmlescape(__('Inherited or default', 'superpowers')) . '</small>';
+            $source = Preferences::source($saved, $id);
+            $effective = $source === null ? Preferences::DEFAULTS : $saved[$source];
+            $origin = match (true) {
+                $source === $id => __('Own setting', 'superpowers'),
+                $source === null => __('Default', 'superpowers'),
+                isset($entities[$source]) => sprintf(__('Inherited from %s', 'superpowers'), $entities[$source]),
+                default => __('Inherited', 'superpowers'),
+            };
+            echo '<tr class="d-block d-lg-table-row"><th scope="row" class="d-block d-lg-table-cell text-wrap text-break">'
+                . htmlescape($name) . '<small class="d-block text-muted">' . htmlescape($origin) . '</small></th>';
+            foreach ($labels as $key => $label) {
+                echo '<td class="d-block d-lg-table-cell text-lg-center"><label class="d-flex align-items-center gap-2 justify-content-lg-center p-1">'
+                    . '<input class="form-check-input m-0 flex-shrink-0" type="checkbox" name="prefs[' . $id . '][' . $key . ']" value="1"'
+                    . (!empty($effective[$key]) ? ' checked' : '') . ' aria-label="' . htmlescape($name . ': ' . $label) . '">'
+                    . '<span class="d-lg-none">' . htmlescape($label) . '</span></label></td>';
             }
-            echo '</th>';
-            foreach ($labels + ['inherit' => $reset] as $key => $label) {
-                echo '<td>';
-                if ($key !== 'inherit' || isset($saved[$id])) {
-                    echo '<input class="form-check-input" type="checkbox" name="prefs[' . $id . '][' . $key . ']" value="1"'
-                        . (!empty($effective[$key]) ? ' checked' : '') . ' aria-label="' . htmlescape($name . ': ' . $label) . '">';
-                }
-                if ($key === 'inherit') {
-                    echo '<input type="hidden" name="prefs[' . $id . '][complete]" value="1">';
-                }
-                echo '</td>';
+            echo $source === $id ? '<td class="d-block d-lg-table-cell">' : '<td class="d-none d-lg-table-cell">';
+            if ($source === $id) {
+                echo '<input type="hidden" disabled name="prefs[' . $id . '][inherit]" value="1">'
+                    . '<span role="status" class="d-block"><span hidden>' . htmlescape(__('Reset on save', 'superpowers')) . '</span></span>'
+                    . '<button type="button" class="btn btn-outline-secondary text-wrap" data-superpowers-reset>'
+                    . '<span>' . htmlescape(__('Reset', 'superpowers')) . '</span>'
+                    . '<span hidden>' . htmlescape(__('Undo reset', 'superpowers')) . '</span>'
+                    . '<span class="visually-hidden">: ' . htmlescape($name) . '</span></button>';
             }
-            echo '</tr>';
+            echo '<input type="hidden" name="prefs[' . $id . '][complete]" value="1"></td></tr>';
         }
-        echo '</tbody></table></div><button type="submit" class="btn btn-primary">'
+        echo '</tbody></table><button type="submit" class="btn btn-primary">'
             . htmlescape(__('Save preferences', 'superpowers')) . '</button></form>';
         return true;
     }

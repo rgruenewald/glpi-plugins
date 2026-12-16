@@ -8,12 +8,14 @@ The central interface and ticket view rights are required. Select central agent 
 
 ## Ticket views
 
-- **Ticket overview:** Expand or collapse groups of saved searches. Groups start expanded and the browser remembers collapsed groups. Search all tickets or filter the current view, reset filters, select entities and refresh idle results. If Ticket Workspace cannot read the search form, use GLPI’s filters.
-- **Ticket details:** Agents use **Ticket options** to switch between GLPI tabs. If Ticket Workspace cannot identify the tabs, GLPI’s navigation stays visible. Use the timeline for replies, tasks and documents. The menu does not duplicate Ticketmailer actions.
+- **Ticket overview:** The sidebar starts open on wide screens and opens on demand on narrow screens. At intermediate widths the browser remembers your choice. Expand or collapse groups of saved searches. Groups start expanded and the browser remembers collapsed groups. Search all tickets or filter the current view, reset filters, select entities and refresh idle results. If Ticket Workspace cannot read the search form, use GLPI’s filters.
+- **Ticket details:** Agents use **Ticket options** to switch between GLPI tabs. Native tabs remain available. Type, category and priority stay in view. Expand **More details** for secondary fields. Use the timeline for replies, tasks and documents. The menu does not duplicate Ticketmailer actions.
 
 ### Group saved ticket searches
 
-Enter JSON under **Saved ticket searches**. Replace the example IDs with local search IDs, using each in only one group. Zero as the landing value means the native ticket list. Use group names suitable for all central ticket viewers. GLPI still controls access to searches and entities.
+Expand **Start view and search groups**. Choose the initial view for sign-in with Navigation. Select **Add group**, name it and assign at least one saved ticket search. Use the arrows to reorder searches and groups. **Move here** moves a search from another group. Remove empty groups before saving.
+
+Only accessible shared searches are offered. Unavailable configured searches remain as IDs. Alternatively, edit the JSON directly, using each search ID in only one group. Zero as the landing value means the native ticket list. Use group names suitable for all central ticket viewers. GLPI still controls access to searches and entities.
 
     {"landing":0,"groups":[{"label":"Support","ids":[101,102]}]}
 

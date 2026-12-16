@@ -16,6 +16,6 @@ Wählen Sie nur zentrale Profile aus, die neue Tickets erhalten dürfen. Aktivie
 
 Sie erhalten keine Nachricht über Ihre eigenen Aktionen. Interne Antworten, private Notizen und ausdrücklich unterdrückte Ereignisse lösen keine Benachrichtigungen aus.
 
-Unter **Persönliche Einstellungen → Ticketbenachrichtigungen** können Sie die drei Fälle je Einheit ändern. Anfangs sind alle drei ausgewählt. Untereinheiten übernehmen die nächste übergeordnete Einstellung. **Vererbung wiederherstellen** entfernt die eigene Einstellung für diese Einheit.
+Unter **Persönliche Einstellungen → Ticketbenachrichtigungen** können Sie die drei Fälle je Einheit ändern. Anfangs sind alle drei ausgewählt. Untereinheiten übernehmen die nächste übergeordnete Einstellung. Die Zeile zeigt die eigene Einstellung, die Herkunft der geerbten Werte oder den Standard. Der Name der übergeordneten Einheit erscheint nur bei ausreichendem Zugriff. **Zurücksetzen** entfernt Ihre eigene Einstellung erst beim Speichern. Bis dahin können Sie das Zurücksetzen rückgängig machen.
 
 Testen Sie mit einem Beispielticket und einer isolierten Warteschlange. Prüfen Sie Empfänger und Sprache bei einem neuen Ticket. Beim Deaktivieren bleiben die Einstellungen erhalten. Die Deinstallation von GLPI Superpowers löscht auch die persönlichen Einstellungen. Bereits eingereihte Nachrichten bleiben in der Warteschlange.

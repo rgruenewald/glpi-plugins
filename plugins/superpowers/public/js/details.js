@@ -52,7 +52,8 @@
     const current = () => main.classList.contains('active');
     const sync = () => {
       const compact = canCompact();
-      tabs.classList.toggle('sp-tabs', compact);
+      // Keep native navigation (including GLPI's mobile selector) available.
+      tabs.classList.toggle('sp-ticket-tabs', compact);
       wrapper.hidden = !compact;
       back.hidden = !compact || current();
       if (!current()) return;
@@ -66,14 +67,15 @@
       const body = panel?.querySelector('.accordion-body');
       if (!body || panel.querySelector('.sp-fields-toggle')) return;
       const fields = [...body.querySelectorAll('.form-field')].filter(field => {
-        if (field.querySelector('[required], [aria-required=true], .required, .is-invalid')) return false;
+        const protectedField = '[required], .required, .is-invalid, [aria-required=true], [aria-invalid=true], :invalid, [role=alert]';
+        if (field.matches(protectedField) || field.querySelector(protectedField)) return false;
         const inputs = field.querySelectorAll('input[name], select[name], textarea[name]');
         return inputs.length && [...inputs].every(input =>
-          /^(date|type|itilcategories_id|requesttypes_id|urgency|impact|priority|locations_id|actiontime|externalid)$/.test(input.name));
+          /^(date|requesttypes_id|urgency|impact|locations_id|actiontime|externalid)$/.test(input.name));
       });
       if (fields.length) {
         const details = button(t('More details', 'Weitere Angaben'), 'btn btn-sm btn-link sp-fields-toggle');
-        details.setAttribute('aria-expanded', 'false');
+        details.setAttribute('aria-controls', panel.id);
         fields.forEach(field => field.classList.add('sp-secondary-field'));
         const show = expanded => {
           details.setAttribute('aria-expanded', String(expanded));
@@ -81,7 +83,7 @@
         };
         details.addEventListener('click', () => show(panel.classList.contains('sp-fields-compact')));
         panel.addEventListener('invalid', () => show(true), true);
-        body.append(details);
+        body.prepend(details);
         if (details.isConnected) show(false);
       }
       const actors = card.querySelector('#actors.collapse:not(.show)');

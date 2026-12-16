@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 
 const source = readFileSync(new URL('../public/js/overview.js', import.meta.url), 'utf8');
 
-function render({lang = 'en', saved, storage, view, action = '/front/ticket.php?criteria[0][link]=AND&criteria[0][field]=12&criteria[0][value]=open&sort[0]=19&start=20'} = {}) {
+function render({lang = 'en', saved, storage, view, sidebar, user = 72, action = '/front/ticket.php?criteria[0][link]=AND&criteria[0][field]=12&criteria[0][value]=open&sort[0]=19&start=20'} = {}) {
   const origin = 'https://glpi.invalid';
   const location = {origin, pathname: '/front/ticket.php', assign(url) { this.target = new URL(url, origin); }};
   const native = {
@@ -18,7 +18,10 @@ function render({lang = 'en', saved, storage, view, action = '/front/ticket.php?
   };
   let now = 0;
   let tick;
-  const output = {isConnected: true, querySelector(selector) { return selector === 'table.search-results'; }, addEventListener() {}};
+  const output = {isConnected: true, querySelector(selector) {
+    if (selector.startsWith('.show-saved-searches')) return sidebar?.toggle;
+    return selector === 'table.search-results';
+  }, addEventListener() {}};
   const container = {
     querySelector(selector) {
       if (selector === '.search-display-data') return output;
@@ -29,8 +32,9 @@ function render({lang = 'en', saved, storage, view, action = '/front/ticket.php?
   const document = {
     documentElement: {lang}, addEventListener() {}, querySelectorAll: () => [],
     querySelector(selector) {
-      if (selector.startsWith('meta')) return {content: JSON.stringify({user: 72})};
+      if (selector.startsWith('meta')) return {content: JSON.stringify({user})};
       if (selector.startsWith('.search_page')) return container;
+      if (selector === '.saved-searches-panel.ticket') return sidebar?.panel;
     },
     createElement() {
       return {
@@ -43,7 +47,11 @@ function render({lang = 'en', saved, storage, view, action = '/front/ticket.php?
     document, location, window: {jQuery: () => ({data: () => ({getView: () => view})})}, URL, URLSearchParams,
     navigator: {onLine: true}, Date: {now: () => now},
     setInterval(callback) { tick = callback; }, clearInterval() { tick = null; },
-    sessionStorage: storage, MutationObserver: class { observe() {} },
+    sessionStorage: storage, localStorage: storage, matchMedia: sidebar?.matchMedia,
+    MutationObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(target) { if (target === sidebar?.panel) target.changed = this.callback; }
+    },
   });
   const form = container.form;
   const [input, search, filter, reset] = form.children;
@@ -117,6 +125,51 @@ test('idle refresh requires history support and restores it even on a GLPI error
   page.idle();
   assert.equal(attempts, 1);
   assert.equal(view.push_history, true);
+});
+
+test('sidebar follows GLPI controls and remembers only medium widths per user', () => {
+  const storage = new Map();
+  storage.getItem = storage.get;
+  storage.setItem = storage.set;
+  function sidebar(width, user = 72) {
+    const classes = new Set(['d-none']);
+    const toggle = {dataset: {}, setAttribute(k, v) { this[k] = v; }, focus() {}};
+    const panel = {
+      id: 'panel', addEventListener() {},
+      querySelector: s => s === '#itemtype-filtered' ? {querySelector() {}} : null,
+      classList: {
+        add: name => classes.add(name), contains: name => classes.has(name),
+        toggle: (name, value) => value ? classes.add(name) : classes.delete(name),
+      },
+    };
+    const matchMedia = query => ({matches: width >= Number(query.match(/\d+/)[0]), addEventListener() {}});
+    render({storage, user, sidebar: {panel, toggle, matchMedia}});
+    assert.equal(toggle['aria-controls'], 'panel');
+    assert.equal(classes.has('pinned'), width >= 992);
+    return {
+      get open() { return toggle['aria-expanded'] === 'true'; },
+      click() {
+        panel.classList.toggle('d-none', this.open);
+        panel.changed();
+      },
+    };
+  }
+  const wide = sidebar(1440);
+  assert.ok(wide.open);
+  wide.click();
+  assert.ok(!wide.open);
+  assert.ok(sidebar(1440).open);
+  const medium = sidebar(1080);
+  assert.ok(!medium.open);
+  medium.click();
+  assert.ok(sidebar(1080).open);
+  assert.ok(!sidebar(1080, 73).open);
+  const narrow = sidebar(390);
+  assert.ok(!narrow.open);
+  narrow.click();
+  assert.ok(narrow.open);
+  assert.ok(!sidebar(390).open);
+  assert.ok(sidebar(1080).open);
 });
 
 const details = readFileSync(new URL('../public/js/details.js', import.meta.url), 'utf8');

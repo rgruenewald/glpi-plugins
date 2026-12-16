@@ -8,12 +8,14 @@ Sie benötigen die zentrale Oberfläche und Leserechte für Tickets. Wählen Sie
 
 ## Ticketansichten
 
-- **Ticketübersicht:** Gruppen gespeicherter Suchen sind anfangs geöffnet. Der Browser merkt sich geschlossene Gruppen. Sie können alle Tickets durchsuchen oder die aktuelle Ansicht filtern, Filter zurücksetzen, Einheiten auswählen und die Ergebnisse bei Inaktivität aktualisieren. Wenn Ticket Workspace das Suchformular nicht erkennt, verwenden Sie die Filter von GLPI.
-- **Ticketdetails:** Agenten wechseln über **Ticketoptionen** zwischen den GLPI-Reitern. Erkennt Ticket Workspace die Reiter nicht, bleibt die normale Navigation sichtbar. Antworten, Aufgaben und Dokumente finden Sie direkt im Ticketverlauf. Das Menü übernimmt keine Aktionen aus Ticketmailer.
+- **Ticketübersicht:** Auf breiten Bildschirmen ist die Seitenleiste zunächst offen, auf schmalen öffnen Sie sie bei Bedarf. Bei mittleren Breiten merkt sich der Browser Ihre Auswahl. Gruppen gespeicherter Suchen sind anfangs geöffnet. Der Browser merkt sich geschlossene Gruppen. Sie können alle Tickets durchsuchen oder die aktuelle Ansicht filtern, Filter zurücksetzen, Einheiten auswählen und die Ergebnisse bei Inaktivität aktualisieren. Wenn Ticket Workspace das Suchformular nicht erkennt, verwenden Sie die Filter von GLPI.
+- **Ticketdetails:** Agenten wechseln über **Ticketoptionen** zwischen den GLPI-Reitern. Die normalen Reiter bleiben verfügbar. Typ, Kategorie und Priorität stehen direkt im Ticket. Unter **Weitere Angaben** finden Sie zusätzliche Felder. Antworten, Aufgaben und Dokumente finden Sie direkt im Ticketverlauf. Das Menü übernimmt keine Aktionen aus Ticketmailer.
 
 ### Gespeicherte Ticketsuchen gruppieren
 
-Tragen Sie die Gruppen als JSON ein. Ersetzen Sie die Beispielnummern durch lokale Such-IDs. Jede ID darf nur in einer Gruppe stehen. Die Null bei `landing` steht für die normale Ticketliste. Wählen Sie Gruppennamen, die alle Ticketleser der zentralen Oberfläche sehen dürfen. GLPI prüft weiterhin den Zugriff auf Suchen und Einheiten.
+Öffnen Sie **Startansicht und Suchgruppen**. Wählen Sie eine Startansicht für die Anmeldung mit Navigation. Klicken Sie auf **Gruppe hinzufügen**, geben Sie einen Namen ein und ordnen Sie mindestens eine gespeicherte Ticketsuche zu. Mit den Pfeilen ändern Sie die Reihenfolge. **Hierher verschieben** verschiebt eine Suche aus einer anderen Gruppe. Entfernen Sie leere Gruppen vor dem Speichern.
+
+Die Auswahl zeigt nur freigegebene Suchen mit Zugriff. Bereits konfigurierte, nicht verfügbare Suchen bleiben als ID erhalten. Alternativ bearbeiten Sie die JSON-Daten direkt. Jede ID darf nur in einer Gruppe stehen. Die Null bei `landing` steht für die normale Ticketliste. Wählen Sie Gruppennamen, die alle Ticketleser der zentralen Oberfläche sehen dürfen. GLPI prüft weiterhin den Zugriff auf Suchen und Einheiten.
 
     {"landing":0,"groups":[{"label":"Support","ids":[101,102]}]}
 

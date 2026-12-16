@@ -945,3 +945,204 @@ msgstr "Agent profiles for navigation and workspace"
 
 msgid "Recipient profiles"
 msgstr "Recipient profiles"
+
+msgid "Check the JSON format, start view and search groups."
+msgstr "Check the JSON format, start view and search groups."
+
+msgid "Each group needs a name and at least one search."
+msgstr "Each group needs a name and at least one search."
+
+msgid "Use positive search IDs, each in one group only."
+msgstr "Use positive search IDs, each in one group only."
+
+msgid "Choose at least one recipient profile."
+msgstr "Choose at least one recipient profile."
+
+msgid "Show more rows in central search results."
+msgstr "Show more rows in central search results."
+
+msgid "Logo destination, agent shortcuts and start view."
+msgstr "Logo destination, agent shortcuts and start view."
+
+msgid "Ticket overview for ticket readers, detail actions for agent profiles."
+msgstr "Ticket overview for ticket readers, detail actions for agent profiles."
+
+msgid "Send email directly from tickets and add private notes."
+msgstr "Send email directly from tickets and add private notes."
+
+msgid "Notify the selected recipient profiles about ticket activity."
+msgstr "Notify the selected recipient profiles about ticket activity."
+
+msgid "Improve readability of articles and FAQs without changing access."
+msgstr "Improve readability of articles and FAQs without changing access."
+
+msgid "Enable and save Ticketmailer to configure outbound email."
+msgstr "Enable and save Ticketmailer to configure outbound email."
+
+msgid "Start view and search groups"
+msgstr "Start view and search groups"
+
+msgid "No visible effect. Enable the overview or select detail actions and agent profiles."
+msgstr "No visible effect. Enable the overview or select detail actions and agent profiles."
+
+msgid "Ticket views"
+msgstr "Ticket views"
+
+msgid "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
+msgstr "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
+
+msgid "Discard changes to both the email and the internal note?"
+msgstr "Discard changes to both the email and the internal note?"
+
+msgid "The sender determines the ticket entity and signature."
+msgstr "The sender determines the ticket entity and signature."
+
+msgid "To recipients become ticket requesters."
+msgstr "To recipients become ticket requesters."
+
+msgid "CC recipients become ticket observers."
+msgstr "CC recipients become ticket observers."
+
+msgid "BCC recipients are not added as ticket participants."
+msgstr "BCC recipients are not added as ticket participants."
+
+msgid "Send and solve"
+msgstr "Send and solve"
+
+msgid "After sending, GLPI also saves the email text as the ticket solution."
+msgstr "After sending, GLPI also saves the email text as the ticket solution."
+
+msgid "Own setting"
+msgstr "Own setting"
+
+msgid "Inherited"
+msgstr "Inherited"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Undo reset"
+msgstr "Undo reset"
+
+msgid "Reset on save"
+msgstr "Reset on save"
+
+msgid "Reset removes your own setting when you save."
+msgstr "Reset removes your own setting when you save."
+
+msgid "Invalid JSON. Check quotes, commas and brackets."
+msgstr "Invalid JSON. Check quotes, commas and brackets."
+
+msgid "Use an object with optional landing and groups fields."
+msgstr "Use an object with optional landing and groups fields."
+
+msgid "Use integer IDs without decimals or exponents."
+msgstr "Use integer IDs without decimals or exponents."
+
+msgid "Set landing to 0 or a positive search ID."
+msgstr "Set landing to 0 or a positive search ID."
+
+msgid "Expected label (text) and ids (list) in group "
+msgstr "Expected label (text) and ids (list) in group "
+
+msgid "Use positive integer IDs in group "
+msgstr "Use positive integer IDs in group "
+
+msgid "Assign each search only once: #"
+msgstr "Assign each search only once: #"
+
+msgid "Remove duplicate JSON keys."
+msgstr "Remove duplicate JSON keys."
+
+msgid "Shorten the JSON to 12,000 bytes or less."
+msgstr "Shorten the JSON to 12,000 bytes or less."
+
+msgid "Start view"
+msgstr "Start view"
+
+msgid "Move up"
+msgstr "Move up"
+
+msgid "Move down"
+msgstr "Move down"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "Group "
+msgstr "Group "
+
+msgid "Group name"
+msgstr "Group name"
+
+msgid "Remove group and its assignments?"
+msgstr "Remove group and its assignments?"
+
+msgid "Enter a group name."
+msgstr "Enter a group name."
+
+msgid "Choose a search"
+msgstr "Choose a search"
+
+msgid " · Group "
+msgstr " · Group "
+
+msgid "Assign"
+msgstr "Assign"
+
+msgid "Move here"
+msgstr "Move here"
+
+msgid "Assign a search or remove this group."
+msgstr "Assign a search or remove this group."
+
+msgid "Currently in group "
+msgstr "Currently in group "
+
+msgid "Saved search"
+msgstr "Saved search"
+
+msgid "No shared ticket searches available."
+msgstr "No shared ticket searches available."
+
+msgid "Add group"
+msgstr "Add group"
+
+msgid "Overview"
+msgstr "Overview"
+
+msgid "Details: "
+msgstr "Details: "
+
+msgid "No agent profiles"
+msgstr "No agent profiles"
+
+msgid "Blocked"
+msgstr "Blocked"
+
+msgid "No recipients"
+msgstr "No recipients"
+
+msgid "On"
+msgstr "On"
+
+msgid "Off"
+msgstr "Off"
+
+msgid "Saved searches"
+msgstr "Saved searches"
+
+msgid "Logo and shortcuts"
+msgstr "Logo and shortcuts"
+
+msgid "Unsaved changes"
+msgstr "Unsaved changes"
+
+msgid "Logo: ticket list"
+msgstr "Logo: ticket list"
+
+msgid "No destination or shortcuts selected"
+msgstr "No destination or shortcuts selected"

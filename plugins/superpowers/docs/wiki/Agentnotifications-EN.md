@@ -16,6 +16,6 @@ Select only central profiles authorized for incoming tickets. Enable notificatio
 
 You do not receive notices for your own actions. Staff replies, private notes and suppressed events do not trigger notifications.
 
-In **Preferences → Ticket notifications**, adjust all three options per entity. All three are initially selected. Child entities inherit the nearest override. **Restore inheritance** removes your override for that entity.
+In **Preferences → Ticket notifications**, adjust all three options per entity. All three are initially selected. Child entities inherit the nearest override. Each row identifies your own setting, an inherited setting or the default. The parent name appears only if you have access. **Reset** removes the override when you save. Until then, choose **Undo reset** to keep it.
 
 Test with a synthetic ticket and an isolated queue. Check recipients and language for a new ticket. Deactivation retains settings and preferences. Uninstalling GLPI Superpowers deletes both. Messages already queued stay queued.

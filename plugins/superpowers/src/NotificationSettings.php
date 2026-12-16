@@ -78,7 +78,7 @@ final class NotificationSettings
             if ($alreadySelected && !array_intersect(explode(',', self::get('agent_profiles')), array_keys($allowed))) {
                 return;
             }
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException('recipients');
         }
         // A later conflict pauses delivery in enabled(), not unrelated settings changes.
         if ($values['notifications'] === '1' && !$alreadySelected && self::mailConflicts()) {

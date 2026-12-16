@@ -28,6 +28,7 @@ test('German solved option and unchanged status notice are translated',async({pa
  await expect(picker.locator('option[value=solved]')).toHaveText('Gelöst');
  const initial=await picker.inputValue();
  await picker.selectOption({label:'Gelöst'});
+ await expect(dock.getByRole('button',{name:'Senden und lösen'})).toHaveAccessibleDescription(/als Lösung im Ticket/);
  await expect(dock.locator('[name=set_solved]')).toBeChecked();
  await picker.selectOption(initial);
  sql('UPDATE glpi_tickets SET status=5 WHERE id='+f.ownTicket);

@@ -49,8 +49,13 @@ function plugin_init_superpowers(): void
     global $PLUGIN_HOOKS;
 
     $PLUGIN_HOOKS['csrf_compliant']['superpowers'] = true;
+    $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0]);
     if (Session::haveRight('config', UPDATE)) {
         $PLUGIN_HOOKS['config_page']['superpowers'] = 'front/config.php';
+        if (str_ends_with($path, '/superpowers/front/config.php')) {
+            $PLUGIN_HOOKS['add_javascript']['superpowers'][] = 'js/search-groups.js';
+            $PLUGIN_HOOKS['add_javascript']['superpowers'][] = 'js/modules.js';
+        }
     }
     $conflict = Modules::conflict();
     $active = $conflict ? [] : Modules::selected();
@@ -70,6 +75,9 @@ function plugin_init_superpowers(): void
     }
     if ($active['notifications'] && NotificationSettings::enabled('notifications')) {
         Notifications::register();
+        if (str_ends_with($path, '/front/preference.php')) {
+            $PLUGIN_HOOKS['add_javascript']['superpowers'][] = 'js/preferences.js';
+        }
         if ($active['mailer']) {
             // GLPI has one callback per plugin, hook and item type. Run mail
             // suppression before the queue module inspects a nested update.

@@ -4,7 +4,7 @@
 
 ## Module einrichten
 
-Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Wählen Sie die benötigten Module unter `front/config.php` aus und speichern Sie. Laden Sie offene Seiten neu.
+Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Aktivieren Sie die benötigten Module und öffnen Sie die zugehörigen Optionen. Navigation und Ticket Workspace teilen sich die Technikerprofile und die gespeicherten Suchen. Die Empfängerprofile für Benachrichtigungen wählen Sie separat. Speichern Sie alle Änderungen gemeinsam. Bei einem Eingabefehler bleiben die übrigen Angaben im Formular erhalten. Laden Sie offene Seiten neu.
 
 **Navigation:** Wählen Sie als Ziel für das Logo die Ticketliste oder den GLPI-Standard. Ausgewählte zentrale Agentenprofile erhalten zusätzliche Verknüpfungen. Für diese Profile können Sie die Ticketliste einmal pro Sitzung als Startseite öffnen. Direktlinks mit Abfrageparametern bleiben erhalten.
 

@@ -77,13 +77,58 @@
     list.replaceWith(content);
   }
 
-  function forcePinnedPanel() {
+  function savedSearchPanel(output) {
     const panel = document.querySelector('.saved-searches-panel.ticket');
     const tab = panel?.querySelector('#itemtype-filtered');
-    if (!tab) return;
-    // GLPI loads the list lazily when the native panel becomes visible.
-    panel.classList.remove('d-none');
-    panel.classList.add('pinned');
+    const trigger = () => output.querySelector('.show-saved-searches[data-itemtype="Ticket"]');
+    if (!tab || !trigger()) return;
+    const wide = matchMedia('(min-width: 1200px)');
+    const desktop = matchMedia('(min-width: 992px)');
+    const key = storagePrefix + 'sidebar';
+    let preferred = false;
+    try { preferred = localStorage.getItem(key) === 'open'; } catch { /* optional */ }
+    let open;
+    const sync = () => {
+      const toggle = trigger();
+      if (!toggle) return;
+      const label = t('Saved searches', 'Gespeicherte Suchen');
+      toggle.setAttribute('aria-controls', panel.id);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', label);
+      toggle.dataset.bsOriginalTitle = label;
+      if (toggle.title) toggle.title = label;
+    };
+    const layout = () => {
+      const resizing = open !== undefined;
+      open = wide.matches || (desktop.matches && preferred);
+      panel.classList.toggle('pinned', desktop.matches);
+      panel.classList.toggle('responsive-toggle', !open);
+      panel.classList.toggle('d-none', !open);
+      sync();
+      // On resize GLPI's initial lazy load may have skipped the hidden tab.
+      if (resizing && open && tab.querySelector('.spinner-border')) {
+        window.jQuery?.(panel).find('a[data-bs-target="#itemtype-filtered"]').trigger('shown.bs.tab');
+      }
+    };
+    panel.classList.add('sp-sidebar');
+    layout();
+    wide.addEventListener('change', layout);
+    desktop.addEventListener('change', layout);
+    // GLPI owns both the toolbar toggle and the panel close button.
+    new MutationObserver(() => {
+      const visible = !panel.classList.contains('d-none');
+      if (visible === open) return;
+      open = visible;
+      sync();
+      if (!open) trigger()?.focus();
+      else if (!desktop.matches) panel.querySelector('.close-saved-searches-panel')?.focus();
+      if (!desktop.matches || wide.matches) return;
+      preferred = open;
+      try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch { /* optional */ }
+    }).observe(panel, {attributes: true, attributeFilter: ['class']});
+    panel.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && open) panel.querySelector('.close-saved-searches-panel')?.click();
+    });
     const filter = panel.querySelector('.filter_savedsearch input');
     if (filter) {
       filter.placeholder = t('Filter saved searches', 'Gespeicherte Suchen filtern');
@@ -99,6 +144,7 @@
     // GLPI ersetzt den Tabinhalt per AJAX bei jedem Tabwechsel.
     new MutationObserver(() => groupSearches(tab)).observe(tab, {childList: true});
     groupSearches(tab);
+    return sync;
   }
 
   function labelNewTicket() {
@@ -459,7 +505,6 @@
   }
 
   function init() {
-    forcePinnedPanel();
     labelNewTicket();
     if (location.pathname !== root + '/front/ticket.php') return;
     const container = document.querySelector('.search_page > [data-glpi-search-container]');
@@ -467,10 +512,12 @@
     if (!output) return;
     // GLPI ersetzt die Karte per AJAX. Das eigene Formular samt Eingabe behalten
     // und außerhalb des nativen Filterformulars in die Werkzeugleiste einsetzen.
+    const syncSidebar = savedSearchPanel(output);
     const search = createTicketSearch(container);
     const resultsChanged = autoRefresh(output);
     const refresh = () => {
       resultsChanged();
+      syncSidebar?.();
       const middle = output.querySelector('.search-controls > .middle-controls');
       if (middle && !middle.closest('form')) middle.before(search.form);
       else container.prepend(search.form);

@@ -22,7 +22,7 @@ Die Bilder stammen als Beispiele aus der Testinstanz zu Version 2.4.0 mit synthe
 
 **Antworten** öffnet den E-Mail-Editor neben dem Ticketverlauf. Sie können beide Bereiche unabhängig voneinander scrollen. Ziehen Sie die Trennlinie oder verschieben Sie sie mit den Pfeiltasten. Ein Doppelklick oder die Eingabetaste stellt die ursprüngliche Aufteilung wieder her.
 
-Bei wenig Platz wechseln Sie zwischen Verlauf und Editor. Im angedockten Editor bleiben Ihre Eingaben mit **Editor ausblenden** auf der geöffneten Ticketseite erhalten. Mit **Eingaben verwerfen** löschen Sie sie nach Bestätigung. Laden Sie die Seite nicht neu, wenn Sie weiterschreiben möchten.
+Bei wenig Platz wechseln Sie zwischen Verlauf und Editor. Im angedockten Editor bleiben Ihre Eingaben mit **Editor ausblenden** auf der geöffneten Ticketseite erhalten. Mit **Eingaben verwerfen** löschen Sie nach Bestätigung sowohl die E-Mail als auch die interne Notiz. Laden Sie die Seite nicht neu, wenn Sie weiterschreiben möchten.
 
 ![Früherer E-Mail-Dialog mit Empfängern, Ticketkennung im Betreff, Editor, Anhängen und Statusschaltern](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/compose-de.png)
 
@@ -98,7 +98,7 @@ Prüfen Sie **Status danach**, bevor Sie die E-Mail senden oder die Notiz hinzuf
 - **Unverändert** behält den aktuellen Status bei, auch bei gelösten oder geschlossenen Tickets, sofern GLPI Folgeeinträge erlaubt.
 - **Wartend** kann bei E-Mails je nach Einheit und persönlichen Einstellungen vorausgewählt sein. Wählen Sie stattdessen **Unverändert**, wenn Sie den Status beibehalten möchten.
 - Mit **In Bearbeitung** wechseln Sie zum Status Zugewiesen, sofern GLPI das erlaubt.
-- Um eine Lösung per E-Mail zu schicken, wählen Sie **Gelöst**. Erst nach dem Versand und dem Eintrag im Verlauf legt Ticketmailer die Lösung in GLPI an. Eine eigene Lösungsschaltfläche gibt es in Ticketmailer nicht. Die Auswahl einer Vorlage allein löst das Ticket nicht.
+- Um eine Lösung per E-Mail zu schicken, wählen Sie **Gelöst** und dann **Senden und lösen**. Erst nach dem Versand und dem Eintrag im Verlauf legt Ticketmailer die Lösung in GLPI an. Eine eigene Lösungsschaltfläche gibt es in Ticketmailer nicht. Die Auswahl einer Vorlage allein löst das Ticket nicht.
 
 Hat sich der Status seit dem Öffnen geändert, laden Sie das Formular vor dem Senden neu. Statusänderungen erfolgen nach erfolgreichem Versand oder Anlegen der Notiz. Ein SMTP-Fehler ändert den Status nicht. Scheitert der Statuswechsel erst nach Zustellung, wird die E-Mail nicht erneut gesendet.
 
@@ -147,7 +147,7 @@ Im Standardmodus wählen Sie **Helpdesk → Neue E-Mail**. In der englischen GLP
 3. Prüfen Sie die ausgewählte Einheit und Signatur.
 4. Wählen Sie einmal **Ticket erstellen und senden**.
 
-Beim Senden wird das Ticket in der gewählten Absendereinheit erstellt. Danach wird die E-Mail versendet und protokolliert. An-Empfänger werden Antragsteller, CC-Empfänger Beobachter. BCC-Empfänger werden keine Beobachter, bleiben aber für Ticketleser im Versanddatensatz sichtbar. Die Ticketbeschreibung enthält einen Punkt (`.`), damit das Pflichtfeld ausgefüllt ist. Der Nachrichtentext steht im Verlauf.
+Mit **Abbrechen** kehren Sie zur Ticketliste zurück, ohne ein Ticket anzulegen. Beim Senden wird das Ticket in der gewählten Absendereinheit erstellt. Danach wird die E-Mail versendet und protokolliert. An-Empfänger werden Antragsteller, CC-Empfänger Beobachter. BCC-Empfänger werden keine Beobachter, bleiben aber für Ticketleser im Versanddatensatz sichtbar. Die Ticketbeschreibung enthält einen Punkt (`.`), damit das Pflichtfeld ausgefüllt ist. Der Nachrichtentext steht im Verlauf.
 
 Die Absenderauswahl bestimmt Ticketeinheit und Signatur, ohne Ihre aktive GLPI-Einheit umzuschalten. Die Aktion benötigt Rechte zum Erstellen, Aktualisieren und Lesen von Tickets in einer berechtigten Einheit. Fehlt ein gültiger Absender, lassen Sie Einheitsadresse und Rechte prüfen.
 

@@ -1,10 +1,21 @@
-body:has(#navigationheader .sp-options:not([hidden])) :is(#tabspanel.sp-tabs, #tabspanel.sp-tabs + #tabspanel-select) { display: none !important; }
 #navigationheader:has(.sp-options) { overflow: visible; flex-wrap: wrap; }
 .sp-options { order: 4; margin-inline: .5rem; }
 .sp-back { order: 1; }
 .sp-options .dropdown-menu { max-height: min(72vh, var(--sp-room, 72vh)); overflow-y: auto; }
-.sp-fields-compact:has(.sp-fields-toggle) .sp-secondary-field:not(:has([required], [aria-required=true], .required, .is-invalid)) {
+
+/* Leave the GLPI tabs in place and reserve space for the conversation. */
+.card-tabs.vertical > #tabspanel.sp-ticket-tabs .nav-link {
+  padding: .5rem .65rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-inline-size: 11rem;
+}
+.sp-fields-compact:has(.sp-fields-toggle) .sp-secondary-field:not(.required, .is-invalid,
+  [aria-required=true], [aria-invalid=true], :focus-within):not(:has(
+    [required], [aria-required=true], .required, .is-invalid, [aria-invalid=true],
+    :invalid, .invalid-feedback, .invalid-tooltip, .alert-danger, [role=alert], .text-danger)) {
   display: none !important;
 }
+.sp-fields-toggle { justify-content: flex-start; gap: .4rem; margin-block-end: .5rem; }
 .sp-fields-toggle::before { content: '▸ '; }
 .sp-fields-toggle[aria-expanded=true]::before { content: '▾ '; }
