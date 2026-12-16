@@ -1146,3 +1146,60 @@ msgstr "Logo: ticket list"
 
 msgid "No destination or shortcuts selected"
 msgstr "No destination or shortcuts selected"
+
+msgid "Appearance"
+msgstr "Appearance"
+
+msgid "Agent notifications"
+msgstr "Agent notifications"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Notify selected profiles about ticket activity via the GLPI queue."
+msgstr "Notify selected profiles about ticket activity via the GLPI queue."
+
+msgid "Back to modules"
+msgstr "Back to modules"
+
+msgid "Save could not be confirmed. Check the settings before trying again."
+msgstr "Save could not be confirmed. Check the settings before trying again."
+
+msgid "Refresh after saving all changes to see the effective template."
+msgstr "Refresh after saving all changes to see the effective template."
+
+msgid "Clear To"
+msgstr "Clear To"
+
+msgid "Clear CC"
+msgstr "Clear CC"
+
+msgid "Clear BCC"
+msgstr "Clear BCC"
+
+msgid "Select agent profiles"
+msgstr "Select agent profiles"
+
+msgid "Shortcuts"
+msgstr "Shortcuts"
+
+msgid "Tickets at sign-in"
+msgstr "Tickets at sign-in"
+
+msgid "Choose a destination or shortcuts"
+msgstr "Choose a destination or shortcuts"
+
+msgid "Select a ticket view"
+msgstr "Select a ticket view"
+
+msgid "Select recipient profiles"
+msgstr "Select recipient profiles"
+
+msgid "Incomplete"
+msgstr "Incomplete"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Discard unsaved changes?"
+msgstr "Discard unsaved changes?"

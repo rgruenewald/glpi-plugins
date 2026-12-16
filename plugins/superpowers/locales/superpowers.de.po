@@ -935,13 +935,13 @@ msgid "Ticket list"
 msgstr "Ticketübersicht"
 
 msgid "Agent shortcuts"
-msgstr "Schnellzugriffe für Techniker"
+msgstr "Schnellzugriffe für Agenten"
 
 msgid "Open tickets at sign-in for agents"
-msgstr "Für Techniker nach der Anmeldung die Ticketübersicht öffnen"
+msgstr "Für Agenten nach der Anmeldung die Ticketübersicht öffnen"
 
 msgid "Agent profiles for navigation and workspace"
-msgstr "Technikerprofile für Navigation und Ticket Workspace"
+msgstr "Agentenprofile für Navigation und Ticket Workspace"
 
 msgid "Recipient profiles"
 msgstr "Empfängerprofile"
@@ -1146,3 +1146,60 @@ msgstr "Logo: Ticketliste"
 
 msgid "No destination or shortcuts selected"
 msgstr "Kein Ziel und keine Schnellzugriffe gewählt"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Agent notifications"
+msgstr "Agentenbenachrichtigungen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Notify selected profiles about ticket activity via the GLPI queue."
+msgstr "Ausgewählte Profile über die GLPI-Warteschlange über Ticketänderungen informieren."
+
+msgid "Back to modules"
+msgstr "Zurück zu den Modulen"
+
+msgid "Save could not be confirmed. Check the settings before trying again."
+msgstr "Speichern nicht bestätigt. Prüfen Sie die Einstellungen, bevor Sie es erneut versuchen."
+
+msgid "Refresh after saving all changes to see the effective template."
+msgstr "Laden Sie die Seite nach dem Speichern aller Änderungen neu, um die wirksame Vorlage zu sehen."
+
+msgid "Clear To"
+msgstr "An leeren"
+
+msgid "Clear CC"
+msgstr "CC leeren"
+
+msgid "Clear BCC"
+msgstr "BCC leeren"
+
+msgid "Select agent profiles"
+msgstr "Agentenprofile auswählen"
+
+msgid "Shortcuts"
+msgstr "Schnellzugriffe"
+
+msgid "Tickets at sign-in"
+msgstr "Tickets bei Anmeldung"
+
+msgid "Choose a destination or shortcuts"
+msgstr "Ziel oder Schnellzugriffe auswählen"
+
+msgid "Select a ticket view"
+msgstr "Ticketansicht auswählen"
+
+msgid "Select recipient profiles"
+msgstr "Empfängerprofile auswählen"
+
+msgid "Incomplete"
+msgstr "Unvollständig"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Discard unsaved changes?"
+msgstr "Ungespeicherte Änderungen verwerfen?"

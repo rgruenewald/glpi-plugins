@@ -19,10 +19,12 @@ $config_url = rtrim((string) ($CFG_GLPI['root_doc'] ?? ''), '/') . '/plugins/sup
 $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $message = null;
+    $saved = true;
     $redirect = $config_url . '?entities_id=' . $entities_id;
     if (isset($_POST['creation']) && is_array($_POST['creation'])) {
         PluginSuperpowersCreation::save($entities_id, $_POST['creation']);
-        Session::addMessageAfterRedirect(__('Ticket creation settings saved.', 'superpowers'), false, INFO);
+        $message = __('Ticket creation settings saved.', 'superpowers');
         $redirect .= '#creation-' . $entities_id;
     } elseif (isset($_POST['save_template_assignment'])) {
         $assignment_entities_id = filter_var($_POST['assignment_entities_id'] ?? null, FILTER_VALIDATE_INT);
@@ -31,14 +33,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $template = filter_var($_POST['notificationtemplates_id'] ?? null, FILTER_VALIDATE_INT);
         if (is_int($template) && PluginSuperpowersConfig::saveNotificationTemplateAssignment($assignment_entities_id, $template)) {
-            Session::addMessageAfterRedirect(__('Template assignment saved.', 'superpowers'), false, INFO);
+            $message = __('Template assignment saved.', 'superpowers');
         } else {
-            Session::addMessageAfterRedirect(__('Could not save this template. Check your selection.', 'superpowers'), false, ERROR);
+            $saved = false;
+            $message = __('Could not save this template. Check your selection.', 'superpowers');
         }
         $redirect .= '#superpowers-assignment-' . $assignment_entities_id;
     } elseif (isset($_POST['save_global_settings'])) {
         PluginSuperpowersConfig::saveGlobalPreferences($_POST);
-        Session::addMessageAfterRedirect(__('Global settings saved.', 'superpowers'), false, INFO);
+        $message = __('Global settings saved.', 'superpowers');
+    }
+    if (($_POST['inline_save'] ?? '') === '1') {
+        header('Content-Type: application/json');
+        echo json_encode(['saved' => $saved && $message !== null, 'message' => $message], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    if ($message !== null) {
+        Session::addMessageAfterRedirect($message, false, $saved ? INFO : ERROR);
     }
     Html::redirect($redirect);
 }
@@ -46,8 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 Html::header(__('Outbound email', 'superpowers'), $config_url, 'config', 'plugins');
 
 $settings = PluginSuperpowersConfig::forEntity(0);
-echo '<div id="superpowers-settings" class="row g-3" data-discard="'
-    . $escape(__('Saving this section will discard unsaved changes in other sections. Continue?', 'superpowers')) . '">';
+$footer = static function (string $label) use ($escape): void {
+    echo '<div class="card-footer d-flex gap-3 flex-wrap align-items-center">'
+        . '<button type="submit" class="btn btn-primary text-wrap text-break">' . $escape($label) . '</button>'
+        . '<span role="status" data-unsaved hidden>' . $escape(__('Unsaved changes', 'superpowers')) . '</span>'
+        . '<span role="status" data-result></span></div></form>';
+};
+echo '<a href="config.php#sp-mailer" class="btn btn-sm btn-outline-secondary mb-3">'
+    . '<i class="ti ti-arrow-left" aria-hidden="true"></i>' . $escape(__('Back to modules', 'superpowers')) . '</a>';
+echo '<div id="superpowers-settings" class="row g-3" data-error="'
+    . $escape(__('Save could not be confirmed. Check the settings before trying again.', 'superpowers')) . '">';
 echo '<div class="col-12 col-xl-6"><form class="card" method="post" action="' . $escape($config_url) . '">';
 echo Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()]);
 echo Html::hidden('entities_id', ['value' => $entities_id]);
@@ -87,8 +106,8 @@ foreach ($groups as $index => [$title, $description, $options]) {
     }
     echo $index === 0 ? '</div>' : '</details></div>';
 }
-echo '<div class="card-footer"><button type="submit" class="btn btn-primary">'
-    . __('Save global settings', 'superpowers') . '</button></div></form></div>';
+$footer(__('Save global settings', 'superpowers'));
+echo '</div>';
 
 global $DB;
 $active_entities = array_values(array_unique(array_map('intval', Session::getActiveEntities())));
@@ -149,9 +168,10 @@ foreach ($entities as $matrix_entities_id => $entity) {
         'emptylabel' => $matrix_entities_id === 0 ? __('No template', 'superpowers') : __('Inherit from parent', 'superpowers'),
         'condition'  => ['itemtype' => Ticket::class],
     ]);
-    echo '<div class="form-label mt-3">' . __('Effective template', 'superpowers') . '</div>' . $effective . '</div>';
-    echo '<div class="card-footer"><button type="submit" class="btn btn-primary text-wrap text-break">'
-        . $escape(sprintf(__('Save for %s', 'superpowers'), $name)) . '</button></div></form>';
+    echo '<div class="form-label mt-3">' . __('Effective template', 'superpowers') . '</div>'
+        . '<div data-effective="' . $escape(__('Refresh after saving all changes to see the effective template.', 'superpowers')) . '">'
+        . $effective . '</div></div>';
+    $footer(sprintf(__('Save for %s', 'superpowers'), $name));
 }
 if ($entities === []) {
     echo '<div class="card-body">' . __('No accessible entities.', 'superpowers') . '</div>';
@@ -177,7 +197,8 @@ foreach ($entities as $id => $entity) {
         }
         echo '</select></label>';
     }
-    echo '</div><div class="card-footer"><button class="btn btn-primary" type="submit">' . __('Save') . '</button></div></form>';
+    echo '</div>';
+    $footer(sprintf(__('Save for %s', 'superpowers'), $entity['completename']));
 }
 echo '</section></div>';
 Html::footer();

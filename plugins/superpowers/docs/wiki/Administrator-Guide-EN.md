@@ -4,7 +4,7 @@
 
 ## Configure modules
 
-Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All six modules start off on a fresh install. Enable the modules you need and expand their options. Navigation and Ticket Workspace share agent profiles and saved searches. Select notification recipient profiles separately. Save all changes together. If validation fails, correct the highlighted section without re-entering the other settings. Reload open pages.
+Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All six modules start off on a fresh install. Enable the modules you need and expand their options. Navigation and Ticket Workspace share agent profiles and saved searches. Select notification recipient profiles separately. The status reflects your current selection. “Incomplete” indicates missing options or profiles. “Blocked” means GLPI email rules prevent agent notifications. Save all module changes together. If validation fails, correct the highlighted section without re-entering the other settings. Reload open pages.
 
 **Navigation:** Set the logo destination to the ticket list or keep the GLPI default. Selected central agent profiles also get shortcuts and can start on the ticket list once per session. Direct links with query parameters are preserved.
 
@@ -34,7 +34,7 @@ Changing a sender entity rebuilds entity-specific defaults while preserving the 
 
 Open the plugin configuration from GLPI plugin administration. Use **Save global settings** for **Replies and timeline**, ticket actions and email editor controls. Under **Template by entity**, save each assignment separately. Choose **Inherit from parent** to use the parent entity’s template.
 
-**Edit and save one section at a time.** Saving discards unsaved changes in other sections.
+**Save each section separately.** With JavaScript enabled, changes to other sections stay on the open page. Save them before leaving. Without JavaScript, edit and save only one section at a time.
 
 | Setting | Purpose |
 | --- | --- |

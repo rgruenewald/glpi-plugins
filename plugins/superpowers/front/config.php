@@ -43,25 +43,29 @@ $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES 
 $value = static fn(string $key): string => $posted
     ? (is_string($_POST[$key] ?? null) ? $_POST[$key] : '') : WorkspaceSettings::get($key);
 $labels = [
-    'appearance' => __('Appearance: compact search results', 'superpowers'),
+    'appearance' => __('Appearance', 'superpowers'),
     'navigation' => __('Navigation', 'superpowers'),
     'workspace' => 'Ticket Workspace',
     'mailer' => 'Ticketmailer',
-    'notifications' => __('Agent notifications via the GLPI queue', 'superpowers'),
-    'knowledge' => __('Knowledge base: reading view', 'superpowers'),
+    'notifications' => __('Agent notifications', 'superpowers'),
+    'knowledge' => __('Knowledge base', 'superpowers'),
+];
+$icons = [
+    'appearance' => 'table', 'navigation' => 'compass', 'workspace' => 'layout-dashboard',
+    'mailer' => 'mail', 'notifications' => 'bell', 'knowledge' => 'book',
 ];
 $descriptions = [
     'appearance' => __('Show more rows in central search results.', 'superpowers'),
     'navigation' => __('Logo destination, agent shortcuts and start view.', 'superpowers'),
     'workspace' => __('Ticket overview for ticket readers, detail actions for agent profiles.', 'superpowers'),
     'mailer' => __('Send email directly from tickets and add private notes.', 'superpowers'),
-    'notifications' => __('Notify the selected recipient profiles about ticket activity.', 'superpowers'),
+    'notifications' => __('Notify selected profiles about ticket activity via the GLPI queue.', 'superpowers'),
     'knowledge' => __('Improve readability of articles and FAQs without changing access.', 'superpowers'),
 ];
-$check = static function (string $name, string $label, bool $checked, string $value = '1') use ($escape): void { ?>
+$check = static function (string $name, string $label, bool $checked, string $value = '1', string $icon = '') use ($escape): void { ?>
     <label class="form-check form-switch mb-1">
-        <input type="checkbox" class="form-check-input" name="<?= $escape($name) ?>" value="<?= $escape($value) ?>" <?= $checked ? 'checked' : '' ?>>
-        <span class="form-check-label"><?= $escape($label) ?></span>
+        <input type="checkbox" role="switch" class="form-check-input" name="<?= $escape($name) ?>" value="<?= $escape($value) ?>" <?= $checked ? 'checked' : '' ?>>
+        <span class="form-check-label"><?php if ($icon): ?><i class="ti ti-<?= $icon ?> me-1" aria-hidden="true"></i><?php endif; ?><?= $escape($label) ?></span>
     </label>
 <?php };
 $showError = static function (string $field) use ($errors, $escape): void {
@@ -80,7 +84,7 @@ $profileList = static function (string $key) use ($profiles, $check, $posted): v
 <?php };
 ?>
 <form method="post" action="<?= $escape($url) ?>" class="card mx-auto text-break" id="superpowers-settings">
-    <h2 class="card-header">GLPI Superpowers</h2>
+    <div class="card-header"><h2 class="card-title">GLPI Superpowers</h2></div>
     <?php if (Modules::conflict()): ?>
         <p class="alert alert-danger"><?= $escape(__('Deactivate the predecessor plugins before using Superpowers.', 'superpowers')) ?></p>
     <?php else: ?>
@@ -91,19 +95,23 @@ $profileList = static function (string $key) use ($profiles, $check, $posted): v
             $selected = $posted ? ($_POST['modules'][$key] ?? '') === '1' : $saved[$key]; ?>
             <section class="list-group-item py-3" id="sp-<?= $key ?>">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="fw-bold"><?php $check("modules[$key]", $label, $selected); ?></div>
-                    <small class="text-secondary" data-scope="<?= $key ?>"></small>
+                    <div class="fw-bold"><?php $check("modules[$key]", $label, $selected, '1', $icons[$key]); ?></div>
+                    <div role="status" aria-atomic="true" class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="visually-hidden"><?= $escape($label) ?>: </span>
+                        <small data-scope="<?= $key ?>"></small>
+                        <span data-state></span>
+                    </div>
                 </div>
                 <p class="text-secondary mb-0"><?= $escape($descriptions[$key]) ?></p>
                 <?php if ($key === 'mailer'): ?>
                     <?php if ($saved['mailer']): ?>
-                        <a class="btn btn-outline-secondary mt-2" href="config.form.php"><?= $escape(__('Outbound email', 'superpowers')) ?></a>
+                        <a class="btn btn-outline-secondary btn-sm mt-2" href="config.form.php"><?= $escape(__('Settings', 'superpowers')) ?>: <?= $escape(__('Outbound email', 'superpowers')) ?></a>
                     <?php else: ?>
                         <small class="form-hint"><?= $escape(__('Enable and save Ticketmailer to configure outbound email.', 'superpowers')) ?></small>
                     <?php endif; ?>
                 <?php elseif ($key === 'navigation'): ?>
                     <details class="mt-2" id="sp-navigation-options">
-                        <summary class="fw-semibold"><?= $escape(__('Logo and shortcuts', 'superpowers')) ?></summary>
+                        <summary class="fw-semibold"><?= $escape(__('Settings', 'superpowers')) ?>: <?= $escape(__('Logo and shortcuts', 'superpowers')) ?></summary>
                         <label class="form-label mt-2" for="sp-logo"><?= $escape(__('Logo destination', 'superpowers')) ?></label>
                         <select class="form-select mb-3" id="sp-logo" name="logo">
                             <option value="default"><?= $escape(__('GLPI standard', 'superpowers')) ?></option>
@@ -111,24 +119,25 @@ $profileList = static function (string $key) use ($profiles, $check, $posted): v
                         </select>
                         <?php $check('navigation', __('Agent shortcuts', 'superpowers'), $value('navigation') === '1');
                         $check('landing', __('Open tickets at sign-in for agents', 'superpowers'), $value('landing') === '1'); ?>
+                        <a class="me-3" href="#sp-profiles"><?= $escape(__('Agent profiles', 'superpowers')) ?></a>
                         <a href="#sp-search-settings"><?= $escape(__('Start view and search groups', 'superpowers')) ?></a>
                     </details>
                 <?php elseif ($key === 'workspace'): ?>
-                    <p class="alert alert-warning mt-2 mb-0" hidden data-no-effect><?= $escape(__('No visible effect. Enable the overview or select detail actions and agent profiles.', 'superpowers')) ?></p>
                     <details class="mt-2" id="sp-workspace-options">
-                        <summary class="fw-semibold"><?= $escape(__('Ticket views', 'superpowers')) ?></summary>
+                        <summary class="fw-semibold"><?= $escape(__('Settings', 'superpowers')) ?>: <?= $escape(__('Ticket views', 'superpowers')) ?></summary>
                         <div class="mt-2">
                             <?php $check('overview', __('Ticket overview: search groups, filters and refresh', 'superpowers'), $value('overview') === '1');
                             $check('details', __('Ticket details: agent actions', 'superpowers'), $value('details') === '1'); ?>
-                            <a href="#sp-search-settings"><?= $escape(__('Start view and search groups', 'superpowers')) ?></a>
                         </div>
+                        <a class="me-3" href="#sp-profiles"><?= $escape(__('Agent profiles', 'superpowers')) ?></a>
+                        <a href="#sp-search-settings"><?= $escape(__('Start view and search groups', 'superpowers')) ?></a>
                     </details>
                 <?php elseif ($key === 'notifications'): ?>
                     <?php if ($conflicts): ?>
-                        <p class="alert alert-warning mt-2 mb-0"><?= $escape(__('Agent notifications blocked by GLPI email rules (IDs):', 'superpowers')) ?> <?= implode(', ', $conflicts) ?></p>
+                        <p data-conflict class="alert alert-warning mt-2 mb-0"><?= $escape(__('Agent notifications blocked by GLPI email rules (IDs):', 'superpowers')) ?> <?= implode(', ', $conflicts) ?></p>
                     <?php endif; ?>
                     <details class="mt-2" id="sp-recipients" <?= isset($errors['notifications']) ? 'open' : '' ?>>
-                        <summary class="fw-semibold"><?= $escape(__('Recipient profiles', 'superpowers')) ?></summary>
+                        <summary class="fw-semibold"><?= $escape(__('Settings', 'superpowers')) ?>: <?= $escape(__('Recipient profiles', 'superpowers')) ?></summary>
                         <?php $showError('notifications'); $profileList('recipients'); ?>
                     </details>
                 <?php endif; ?>

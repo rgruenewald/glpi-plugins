@@ -17,5 +17,3 @@
   display: none !important;
 }
 .sp-fields-toggle { justify-content: flex-start; gap: .4rem; margin-block-end: .5rem; }
-.sp-fields-toggle::before { content: '▸ '; }
-.sp-fields-toggle[aria-expanded=true]::before { content: '▾ '; }
