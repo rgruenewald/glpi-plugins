@@ -2,9 +2,9 @@
 
 # User guide: GLPI Ticket Email Client
 
-[Documentation home](https://github.com/rgruenewald/glpi-plugins/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-plugins/wiki/Benutzerhandbuch-DE) · [Installation and administration](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN)
+[Documentation home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Benutzerhandbuch-DE) · [Installation and administration](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN)
 
-Write an email from a ticket, start a new conversation, or add an internal note without leaving GLPI. Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later. See [version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN) for differences between versions.
+Write an email from a ticket, start a new conversation, or add an internal note without leaving GLPI. Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later. See [version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN) for differences between versions.
 
 The screenshots below are examples from the 2.4.0 test instance with synthetic tickets and example.test recipients. Available actions and fields depend on your permissions and the administrator's configuration. Button names may differ with the GLPI language; the email reply action may also be labelled **Answer**.
 
@@ -24,7 +24,7 @@ The screenshots below are examples from the 2.4.0 test instance with synthetic t
 
 In a narrow workspace, switch between the timeline and the editor. In the docked editor, **Hide editor** keeps your input on the open ticket page. **Discard changes** clears it after confirmation. Do not reload the page if you want to resume writing.
 
-![Earlier email reply dialog with recipients, ticket routing marker, editor, attachment area, and status switches](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/compose-en.png)
+![Earlier email reply dialog with recipients, ticket routing marker, editor, attachment area, and status switches](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/compose-en.png)
 
 Missing action? Email replies require the GLPI central interface, entity access, permission to read and update the ticket, and permission to add a followup. Ask your administrator to check the reply policy too. Self-Service users can still reply through GLPI where permitted.
 
@@ -79,13 +79,13 @@ Private followups and their documents are excluded. Review the public history to
 
 Choose **Internal note** on the ticket or switch to it in the editor. Both open GLPI's native private-followup form in the same dock as Email. It has no Ticketmailer email recipient fields or generated email signature. Write the note, add files if needed, check the status options, and use **Add internal note**. When you start with a note, recipient validation waits until you switch to **Email**.
 
-![Earlier internal-note dialog using GLPI's private-followup editor and native Add action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/internal-note-en.png)
+![Earlier internal-note dialog using GLPI's private-followup editor and native Add action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/internal-note-en.png)
 
 The note is private under GLPI's native permissions and visibility rules. **It does not enter Ticketmailer's SMTP or audit pipeline. GLPI's configured native followup notifications still apply**, so do not assume that adding a private note can never trigger an email notification.
 
 Switching between Email and Internal note keeps each form's entered text and attachments while the editor stays on the page. These are not saved drafts: do not rely on recovery after reloading, leaving the ticket, or ending the session.
 
-[Watch: switch Email → Internal note → Email](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/videos/switch-modes.mp4) (about 7 seconds, English UI, silent).
+[Watch: switch Email → Internal note → Email](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/videos/switch-modes.mp4) (about 7 seconds, English UI, silent).
 
 *The real UI clip shows the recipient fields disappearing in note mode and the email text returning after switching back. It is trimmed at the start and end, plays at original speed, and does not show a send.*
 
@@ -130,7 +130,7 @@ A complete email send creates a normal public ticket followup containing the sen
 
 Open the ticket's **Email delivery log** tab, then select a subject to see the audit detail, delivery information, and linked files. Only ticket readers can view message details or open stored outbound attachments. This includes the complete BCC list.
 
-![Earlier sent-email detail showing the full BCC list, message, and stored attachment](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/sent-detail-en.png)
+![Earlier sent-email detail showing the full BCC list, message, and stored attachment](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/sent-detail-en.png)
 
 Private notes remain native GLPI followups and do not appear as Ticketmailer email audit entries.
 
@@ -140,7 +140,7 @@ If your administrator enabled **Ticketmailer only**, choose **Create ticket** in
 
 In standard mode, choose **Assistance → New email**. In German GLPI installations the menu may be named **Helpdesk**. This is different from **Start a new conversation** in a ticket reply.
 
-![Earlier New email page with Sender entity selection, recipient fields, editor, and Send action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/new-email-en.png)
+![Earlier New email page with Sender entity selection, recipient fields, editor, and Send action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/images/current/new-email-en.png)
 
 1. Choose **Sender**: the list contains authorized entities with a configured sender email address.
 2. Enter at least one **To** recipient. Add a subject, message and any files.
@@ -163,11 +163,11 @@ If a failure happens after ticket creation, check the created ticket and send lo
 
 For a problem report, provide the ticket ID, time, displayed outcome, and redacted error text. Never include SMTP credentials, real recipient lists, or private ticket content in a public issue.
 
-[Installation and administration](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN) · [Security policy](https://github.com/rgruenewald/glpi-plugins/blob/main/SECURITY.md) · [Back to documentation home](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
+[Installation and administration](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN) · [Security policy](https://github.com/rgruenewald/glpi-superpowers/blob/main/SECURITY.md) · [Back to documentation home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home)
 
 ## More help
 
-- [Installation](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN)
-- [Administrator guide](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN)
-- [Troubleshooting](https://github.com/rgruenewald/glpi-plugins/wiki/Troubleshooting-EN)
-- [Version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN)
+- [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN)
+- [Administrator guide](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN)
+- [Troubleshooting](https://github.com/rgruenewald/glpi-superpowers/wiki/Troubleshooting-EN)
+- [Version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN)

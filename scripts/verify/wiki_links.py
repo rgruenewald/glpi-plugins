@@ -5,7 +5,7 @@ import re
 import sys
 from urllib.parse import unquote, urlsplit
 
-REPO = "/rgruenewald/glpi-plugins"
+REPO = "/rgruenewald/glpi-superpowers"
 LINK = re.compile(r"!?\[[^\]\n]*\]\(([^\s)]+)\)")
 
 

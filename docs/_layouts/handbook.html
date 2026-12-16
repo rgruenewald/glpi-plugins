@@ -9,10 +9,10 @@
 <body>
   <main class="markdown-body">
     {% assign local = '/wiki/' | relative_url %}
-    {% assign body = content | replace: 'https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/', local %}
+    {% assign body = content | replace: 'https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/', local %}
     {% for guide in site.pages %}
       {% if guide.layout == 'handbook' and guide.path contains 'wiki/' %}
-        {% assign source = guide.path | remove: '.md' | prepend: 'https://github.com/rgruenewald/glpi-plugins/' %}
+        {% assign source = guide.path | remove: '.md' | prepend: 'https://github.com/rgruenewald/glpi-superpowers/' %}
         {% assign target = guide.url | relative_url %}
         {% assign body = body | replace: source, target %}
       {% endif %}

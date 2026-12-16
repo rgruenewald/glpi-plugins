@@ -4,15 +4,15 @@ Install these plugins separately or together on GLPI 12.0.x. / Alle Plugins lass
 
 ## Ticket Workspace
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-DE)
+[English handbook](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-DE)
 
 ## Agent Notifications
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-DE)
+[English handbook](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-DE)
 
 ## Knowledge Base
 
-[English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-DE)
+[English handbook](https://github.com/rgruenewald/glpi-superpowers/wiki/Knowledgebase-EN) · [Deutsches Handbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Knowledgebase-DE)
 
 ## Ticketmailer
 
@@ -20,23 +20,23 @@ Ticketmailer adds email replies, new outgoing conversations, and internal notes 
 
 **Ticketmailer 3.x:** GLPI 12.0.x · PHP ≥ 8.3 · **GLPI 11.0.x:** Ticketmailer 2.11.0
 
-**Documentation scope / Dokumentationsstand:** current source including unreleased changes / aktueller Quellstand einschließlich unveröffentlichter Änderungen. Check [Releases](https://github.com/rgruenewald/glpi-plugins/releases) for available packages. / Verfügbare Pakete finden Sie unter Releases.
+**Documentation scope / Dokumentationsstand:** current source including unreleased changes / aktueller Quellstand einschließlich unveröffentlichter Änderungen. Check [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) for available packages. / Verfügbare Pakete finden Sie unter Releases.
 
 ### English
 
-1. [User guide](https://github.com/rgruenewald/glpi-plugins/wiki/User-Guide-EN): reply, forward, start a conversation, add internal notes.
-2. [Installation and upgrades](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-EN): requirements, package layout, activation, upgrade and removal.
-3. [Administrator guide](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN): SMTP, entities, ticket creation, reply policy, permissions, templates and privacy.
-4. [Troubleshooting](https://github.com/rgruenewald/glpi-plugins/wiki/Troubleshooting-EN): missing actions, recipient validation, delivery and partial failures.
-5. [Version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN): what changed since the old 2.4.0 guide.
+1. [User guide](https://github.com/rgruenewald/glpi-superpowers/wiki/User-Guide-EN): reply, forward, start a conversation, add internal notes.
+2. [Installation and upgrades](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN): requirements, package layout, activation, upgrade and removal.
+3. [Administrator guide](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN): SMTP, entities, ticket creation, reply policy, permissions, templates and privacy.
+4. [Troubleshooting](https://github.com/rgruenewald/glpi-superpowers/wiki/Troubleshooting-EN): missing actions, recipient validation, delivery and partial failures.
+5. [Version notes](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN): what changed since the old 2.4.0 guide.
 
 ### Deutsch
 
-1. [Benutzerhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Benutzerhandbuch-DE): antworten, weiterleiten, neue Konversationen und interne Notizen.
-2. [Installation und Updates](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-DE): Voraussetzungen, Paketstruktur, Aktivierung, Update und Entfernung.
-3. [Administratorhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Administratorhandbuch-DE): SMTP, Entitäten, Ticketerstellung, Antwortrichtlinie, Rechte, Vorlagen und Datenschutz.
-4. [Fehlerbehebung](https://github.com/rgruenewald/glpi-plugins/wiki/Fehlerbehebung-DE): fehlende Aktionen, Empfängerprüfung, Versand und Teilfehler.
-5. [Versionshinweise](https://github.com/rgruenewald/glpi-plugins/wiki/Versionshinweise-DE): Änderungen seit dem bisherigen Handbuch zu 2.4.0.
+1. [Benutzerhandbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Benutzerhandbuch-DE): antworten, weiterleiten, neue Konversationen und interne Notizen.
+2. [Installation und Updates](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE): Voraussetzungen, Paketstruktur, Aktivierung, Update und Entfernung.
+3. [Administratorhandbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Administratorhandbuch-DE): SMTP, Entitäten, Ticketerstellung, Antwortrichtlinie, Rechte, Vorlagen und Datenschutz.
+4. [Fehlerbehebung](https://github.com/rgruenewald/glpi-superpowers/wiki/Fehlerbehebung-DE): fehlende Aktionen, Empfängerprüfung, Versand und Teilfehler.
+5. [Versionshinweise](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE): Änderungen seit dem bisherigen Handbuch zu 2.4.0.
 
 ### Important / Wichtig
 
@@ -46,6 +46,6 @@ Ticketmailer adds email replies, new outgoing conversations, and internal notes 
 
 ## Project / Projekt
 
-[Repository](https://github.com/rgruenewald/glpi-plugins) · [Releases](https://github.com/rgruenewald/glpi-plugins/releases) · [Changelog](https://github.com/rgruenewald/glpi-plugins/blob/main/plugins/ticketmailer/CHANGELOG.md) · [Report a bug / Fehler melden](https://github.com/rgruenewald/glpi-plugins/issues)
+[Repository](https://github.com/rgruenewald/glpi-superpowers) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) · [Changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/ticketmailer/CHANGELOG.md) · [Report a bug / Fehler melden](https://github.com/rgruenewald/glpi-superpowers/issues)
 
-Edit the [handbook sources](https://github.com/rgruenewald/glpi-plugins/blob/main/docs/repository-layout.md), not the published wiki. / Ändern Sie die [Handbuchquellen](https://github.com/rgruenewald/glpi-plugins/blob/main/docs/repository-layout.md), nicht das veröffentlichte Wiki.
+Edit the [handbook sources](https://github.com/rgruenewald/glpi-superpowers/blob/main/docs/repository-layout.md), not the published wiki. / Ändern Sie die [Handbuchquellen](https://github.com/rgruenewald/glpi-superpowers/blob/main/docs/repository-layout.md), nicht das veröffentlichte Wiki.

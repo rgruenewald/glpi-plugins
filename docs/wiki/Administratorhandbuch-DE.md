@@ -1,6 +1,6 @@
 # Administratorhandbuch
 
-[Start](https://github.com/rgruenewald/glpi-plugins/wiki/Home) · [English](https://github.com/rgruenewald/glpi-plugins/wiki/Administrator-Guide-EN) · [Installation](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-DE) · [Benutzerhandbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Benutzerhandbuch-DE)
+[Start](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [English](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN) · [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE) · [Benutzerhandbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Benutzerhandbuch-DE)
 
 ## Umfang und Berechtigungen
 
@@ -95,8 +95,8 @@ Scheitert die Dokumentverknüpfung nach dem Versand, wird ein Teilfehler gemelde
 
 Das Plugin speichert Empfängerlisten, Betreff, bereinigtes HTML/Klartext, Anhangsmetadaten, Auditstatus, Konfiguration und Benutzervorgaben in der GLPI-Datenbank. Dateien liegen unter `GLPI_PLUGIN_DOC_DIR/ticketmailer/`. Der aktuelle Code kann zusätzlich GLPI-Dokumentdatensätze für gesendete Dateien anlegen. Datenbank und relevante GLPI-Dateien in Backups aufnehmen. Es gibt keine automatische Ablauf- oder Aufbewahrungsbereinigung.
 
-Eine Deinstallation löscht die Plugin-Tabellen einschließlich Auditprotokoll. Deaktivieren erhält sie. Aufbewahrung und Export vor einer Deinstallation klären. Siehe [Installation und Entfernung](https://github.com/rgruenewald/glpi-plugins/wiki/Installation-DE).
+Eine Deinstallation löscht die Plugin-Tabellen einschließlich Auditprotokoll. Deaktivieren erhält sie. Aufbewahrung und Export vor einer Deinstallation klären. Siehe [Installation und Entfernung](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE).
 
 ## Prüfung im Betrieb
 
-Für Fehlerfälle die [Fehlerbehebung](https://github.com/rgruenewald/glpi-plugins/wiki/Fehlerbehebung-DE), für versionsabhängiges Verhalten die [Versionshinweise](https://github.com/rgruenewald/glpi-plugins/wiki/Versionshinweise-DE) verwenden. Fehlermeldungen mit Versionen, Audit-ID/-Status und bereinigten Reproduktionsschritten melden, niemals mit SMTP-Zugangsdaten oder echten Kundennachrichten.
+Für Fehlerfälle die [Fehlerbehebung](https://github.com/rgruenewald/glpi-superpowers/wiki/Fehlerbehebung-DE), für versionsabhängiges Verhalten die [Versionshinweise](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE) verwenden. Fehlermeldungen mit Versionen, Audit-ID/-Status und bereinigten Reproduktionsschritten melden, niemals mit SMTP-Zugangsdaten oder echten Kundennachrichten.

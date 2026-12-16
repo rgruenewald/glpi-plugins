@@ -51,7 +51,7 @@ if [[ "$mode" != --publish ]]; then
   exit 0
 fi
 
-repo=${GITHUB_REPOSITORY:-"rgruenewald/glpi-plugins"}
+repo=${GITHUB_REPOSITORY:-"rgruenewald/glpi-superpowers"}
 
 echo "Cloning wiki repository https://github.com/${repo}.wiki.git..."
 git clone "https://github.com/${repo}.wiki.git" "$tmp/wiki"

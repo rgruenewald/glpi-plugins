@@ -11,11 +11,14 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-REPO = "rgruenewald/glpi-plugins"
+REPO = "rgruenewald/glpi-superpowers"
 BASE = "https://github.com/" + REPO
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
-# Immutable release XML can refer to the repository's original GitHub name.
-LEGACY_BASE = "https://github.com/rgruenewald/glpi-ticket-email-client"
+# Immutable release XML may use either former repository name.
+LEGACY_BASES = (
+    "https://github.com/rgruenewald/glpi-ticket-email-client",
+    "https://github.com/rgruenewald/glpi-plugins",
+)
 ROOT = Path(__file__).resolve().parents[2]
 # Reuse the package builder's compatibility rules instead of duplicating them.
 _release_spec = importlib.util.spec_from_file_location("ticketmailer_release", Path(__file__).resolve().with_name("release.py"))
@@ -75,7 +78,8 @@ def assemble(releases, assets):
             raise ValueError("Unexpected release catalog: " + tag)
         entry = versions[0]
         asset = "/releases/download/" + tag + "/" + archive
-        if entry.findtext("num") != version or entry.findtext("download_url") not in (BASE + asset, LEGACY_BASE + asset):
+        allowed_urls = {base + asset for base in (BASE, *LEGACY_BASES)}
+        if entry.findtext("num") != version or entry.findtext("download_url") not in allowed_urls:
             raise ValueError("Release identity mismatch: " + tag)
         entry.find("download_url").text = BASE + asset
         bounds = compatibility(entry, tag)

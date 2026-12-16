@@ -15,10 +15,10 @@ Four independent plugins for **GLPI 12.0.x**. Install only the ones you need. No
 
 ## Installation
 
-Check [Releases](https://github.com/rgruenewald/glpi-plugins/releases) for available packages. Install only the chosen plugin directory under GLPI’s `plugins/`, not the repository or a GitHub source archive. GLPI expects `plugins/<identifier>/setup.php`. Follow the individual guides for activation and upgrades.
+Check [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) for available packages. Install only the chosen plugin directory under GLPI’s `plugins/`, not the repository or a GitHub source archive. GLPI expects `plugins/<identifier>/setup.php`. Follow the individual guides for activation and upgrades.
 
 ## Development
 
 Run shared commands from the repository root. `make dev`, `make test` and `make package` default to all plugins. Select one with `PLUGIN=ticketmailer`, `PLUGIN=ticketworkspace`, `PLUGIN=agentnotifications` or `PLUGIN=knowledgebase`. `make test-integration` checks the packaged plugins separately and together. `make catalog PLUGIN=ticketmailer` rebuilds the public release history locally. Start with [Contributing](CONTRIBUTING.md), the [repository layout](docs/repository-layout.md) and [local verification](docs/verification/docker-e2e.md). Report vulnerabilities privately using the [security policy](SECURITY.md).
 
-[Handbooks](https://github.com/rgruenewald/glpi-plugins/wiki) · [Release process](docs/RELEASING.md) · [GPL-3.0-or-later](LICENSE)
+[Handbooks](https://github.com/rgruenewald/glpi-superpowers/wiki) · [Release process](docs/RELEASING.md) · [GPL-3.0-or-later](LICENSE)

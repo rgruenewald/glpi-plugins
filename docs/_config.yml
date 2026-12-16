@@ -1,5 +1,5 @@
-title: GLPI Plugins
-baseurl: /glpi-plugins
+title: GLPI Superpowers
+baseurl: /glpi-superpowers
 markdown: kramdown
 kramdown:
   input: GFM

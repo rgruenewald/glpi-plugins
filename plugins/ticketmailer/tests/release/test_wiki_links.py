@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location("wiki_links", ROOT / "scripts/verify/wiki_links.py")
 wiki_links = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wiki_links)
-WIKI = "https://github.com/rgruenewald/glpi-plugins/wiki/"
-RAW = "https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/"
-BLOB = "https://github.com/rgruenewald/glpi-plugins/blob/main/"
+WIKI = "https://github.com/rgruenewald/glpi-superpowers/wiki/"
+RAW = "https://raw.githubusercontent.com/wiki/rgruenewald/glpi-superpowers/"
+BLOB = "https://github.com/rgruenewald/glpi-superpowers/blob/main/"
 
 
 class WikiLinksTest(unittest.TestCase):

@@ -183,15 +183,13 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(ET.fromstring(self.build()).findall("versions/version")), 3)
 
     def test_repository_rename_accepts_only_known_legacy_asset_identity(self):
-        new_base = "https://github.com/example/new-name"
-        with patch.object(catalog, "BASE", catalog.LEGACY_BASE):
-            self.publish_legacy("v2.5.0", "11.0.0", "11.0.99")
-        with patch.object(catalog, "BASE", new_base):
-            result = ET.fromstring(catalog.assemble(self.releases[:1], self.bodies.__getitem__))
-        for entry in result.findall("versions/version"):
-            version = entry.findtext("num")
-            self.assertEqual(entry.findtext("download_url"),
-                             f"{new_base}/releases/download/v{version}/ticketmailer-{version}.tar.gz")
+        for name in ("glpi-ticket-email-client", "glpi-plugins"):
+            with self.subTest(name=name):
+                with patch.object(catalog, "BASE", "https://github.com/rgruenewald/" + name):
+                    self.publish_legacy("v2.5.0", "11.0.0", "11.0.99")
+                result = ET.fromstring(self.build())
+                self.assertEqual(result.findtext("versions/version/download_url"),
+                                 f"{catalog.BASE}/releases/download/v2.5.0/ticketmailer-2.5.0.tar.gz")
 
     def test_tampered_xml_and_archive_are_rejected(self):
         for name in ("ticketmailer.xml", "ticketmailer-2.4.0.tar.gz"):
