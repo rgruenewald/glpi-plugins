@@ -32,6 +32,8 @@ namespace {
 
     final class Plugin
     {
+        public const ACTIVATED = 1;
+        public function find(array $criteria): array { return []; }
         public static bool $active = true;
         public static function isPluginActive(string $name): bool
         {

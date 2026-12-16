@@ -35,8 +35,17 @@ namespace {
         public static function canView(): bool { return true; }
     }
     class Plugin {
+        public const ACTIVATED = 1;
         public static string $legacy = '';
-        public static function isPluginActive($key): bool { return $key === 'superpowers' || $key === self::$legacy; }
+        public function find(array $criteria): array {
+            return $criteria['state'] === self::ACTIVATED && in_array(self::$legacy, $criteria['directory'], true)
+                ? [['directory' => self::$legacy]] : [];
+        }
+        public static int $checks = 0;
+        public static function isPluginActive($key): bool {
+            ++self::$checks;
+            return $key === 'superpowers' || $key === self::$legacy;
+        }
         public static function registerClass(...$args): void {}
     }
     class Config {
@@ -70,7 +79,9 @@ namespace {
         }
         Config::$values['modules'] = json_encode($active);
         $PLUGIN_HOOKS = [];
+        Plugin::$checks = 0;
         plugin_init_superpowers();
+        check(Plugin::$checks <= 1, 'at most one activation check without predecessors');
         $scripts = $PLUGIN_HOOKS['add_javascript']['superpowers'] ?? [];
         $css = $PLUGIN_HOOKS['add_css']['superpowers'] ?? [];
         check(in_array('js/logo.js', $scripts, true) === $active['navigation'], 'independent logo');
@@ -84,6 +95,17 @@ namespace {
             check($PLUGIN_HOOKS['item_add']['superpowers'][ITILFollowup::class] === 'plugin_superpowers_followup_added', 'followup collision');
         }
     }
+    try {
+        Modules::register(static function (): void {
+            throw new LogicException('interrupted registration');
+        });
+    } catch (LogicException $error) {
+        check($error->getMessage() === 'interrupted registration', 'propagate registration errors');
+    }
+    Plugin::$legacy = 'ticketboard';
+    check(!Modules::enabled('mailer'), 'no registration snapshot after exception');
+    Plugin::$legacy = '';
+    check(Modules::enabled('mailer'), 'live state after conflict clears');
     // A settings change by one administrator cannot clear another user's session.
     $agent = ['superpowers_creation_menu' => true, 'glpimenu' => ['exclusive']];
     $_SESSION = ['glpimenu' => ['native']];

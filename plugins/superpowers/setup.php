@@ -57,8 +57,13 @@ function plugin_init_superpowers(): void
             $PLUGIN_HOOKS['add_javascript']['superpowers'][] = 'js/modules.js';
         }
     }
-    $conflict = Modules::conflict();
-    $active = $conflict ? [] : Modules::selected();
+    Modules::register(static fn(array $active) => plugin_superpowers_register_modules($active, $path));
+}
+
+function plugin_superpowers_register_modules(array $active, string $path): void
+{
+    global $PLUGIN_HOOKS;
+
     // Each agent owns a separate GLPI menu cache, including fuzzy search.
     if (empty($active['mailer']) && (!empty($_SESSION['superpowers_creation_menu'])
         || isset($_SESSION['glpimenu']['helpdesk']['content']['pluginsuperpowersproactive']))) {
@@ -67,7 +72,7 @@ function plugin_init_superpowers(): void
     if (empty($active['mailer']) && isset($_SESSION['superpowers_timeline'])) {
         PluginSuperpowersConfig::restoreTimelineOrder();
     }
-    if ($conflict) {
+    if ($active === []) {
         return;
     }
     if ($active['mailer']) {
@@ -94,9 +99,10 @@ function plugin_init_superpowers(): void
     if ($active['workspace']) {
         Board::register();
     }
-    if ($active['knowledge'] && KnowledgeSettings::enabled('knowledge')
+    if ($active['knowledge']
         && in_array(basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? ''),
-            ['knowbaseitem.form.php', 'helpdesk.faq.php'], true)) {
+            ['knowbaseitem.form.php', 'helpdesk.faq.php'], true)
+        && KnowledgeSettings::enabled('knowledge')) {
         $PLUGIN_HOOKS['add_css']['superpowers'][] = 'css/knowledge.css';
     }
 }

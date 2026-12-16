@@ -7,3 +7,16 @@ class CommonGLPI
     public static function createTabEntry(string $text, int $count = 0, ?string $itemtype = null, ?string $icon = null): array|string {}
 }
 class CommonDBTM extends CommonGLPI {}
+class Plugin extends CommonDBTM
+{
+    public const ACTIVATED = 1;
+    public const NOTACTIVATED = 4;
+    public array $fields;
+    public function find($condition = [], $order = [], $limit = null): array {}
+    public function getFromDBbyDir($dir): bool {}
+    public static function isPluginActive($plugin_key): bool {}
+    // Optional compatibility API guarded by is_callable in PluginSuperpowersConfig.
+    public static function getWebDir(string $plugin_key, bool $full): string {}
+    public static function registerClass($itemtype, $attrib = []) {}
+    public static function loadLang($plugin_key, $forcelang = '', $coretrytoload = '') {}
+}

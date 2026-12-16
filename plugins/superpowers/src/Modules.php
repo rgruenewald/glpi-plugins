@@ -13,6 +13,33 @@ final class Modules
     public const CONTEXT = 'plugin:superpowers';
     private const PREDECESSORS = ['ticketmailer', 'ticketboard', 'agentnotifications', 'ticketworkspace', 'knowledgebase'];
 
+    private static ?array $registration = null;
+
+    public static function register(callable $register): void
+    {
+        $active = self::registrationConflict() ? [] : self::selected();
+        // Share one consistent decision only while installing hooks. Endpoints,
+        // queue callbacks and later config changes must recheck the live state.
+        $previous = self::$registration;
+        self::$registration = ['modules' => $active];
+        try {
+            $register($active);
+        } finally {
+            self::$registration = $previous;
+        }
+    }
+
+    private static function registrationConflict(): bool
+    {
+        // During init GLPI queries the database for every isPluginActive call.
+        // Screen out the common empty case, but let GLPI decide loadability.
+        $candidates = (new Plugin())->find([
+            'directory' => self::PREDECESSORS,
+            'state' => Plugin::ACTIVATED,
+        ]);
+        return $candidates !== [] && self::conflict();
+    }
+
     public static function conflict(): bool
     {
         foreach (self::PREDECESSORS as $key) {
@@ -36,6 +63,10 @@ final class Modules
 
     public static function enabled(string $key): bool
     {
+        if (self::$registration !== null) {
+            return (self::$registration['modules'][$key] ?? false)
+                && (self::$registration['active'] ??= Plugin::isPluginActive('superpowers'));
+        }
         return (self::selected()[$key] ?? false) && Plugin::isPluginActive('superpowers') && !self::conflict();
     }
 
