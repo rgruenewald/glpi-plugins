@@ -5,8 +5,8 @@ class PluginTicketmailerSendservice
     public static function deliver(Ticket $ticket, PluginTicketmailerSubmission $submission, array $action,
         array $payload, bool $mailbox_override, array $mailbox_matches): PluginTicketmailerDeliveryresult
     {
-        if ($submission->action === PluginTicketmailerSubmission::SAVE) {
-            throw new LogicException('Cannot deliver a public entry.');
+        if (!PluginTicketmailerRecipients::hasAny($payload['to'], $payload['cc'], $payload['bcc'])) {
+            throw new InvalidArgumentException(__('At least one recipient is required (To, CC, or BCC).', 'ticketmailer'));
         }
         if (!$ticket->getFromDB((int) $ticket->getField('id')) || !PluginTicketmailerConfig::canSendOnTicket($ticket)) {
             throw new InvalidArgumentException(__('Not allowed.', 'ticketmailer'));
@@ -99,9 +99,14 @@ class PluginTicketmailerSendservice
                 );
                 $timeline_recorded = true;
                 if ($submission->target !== null) {
-                    $status_updated = PluginTicketmailerTicketupdate::applyStatus(
-                        $ticket, $original_status, $submission->target, $submission->solution,
-                    );
+                    try {
+                        $status_updated = PluginTicketmailerTicketupdate::applyStatus(
+                            $ticket, $original_status, $submission->target, $submission->solution,
+                        );
+                    } catch (Throwable) {
+                        // The email and followup are durable. Never offer to send again.
+                        $status_updated = false;
+                    }
                 }
             } else {
                 PluginTicketmailerAudit::markTimelineResult(

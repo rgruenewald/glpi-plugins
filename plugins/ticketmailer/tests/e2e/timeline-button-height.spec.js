@@ -28,9 +28,18 @@ for (const width of [390, 1440, 1920]) {
     await expect(save).toBeVisible();
     const saveBox = await save.boundingBox();
     const actions = footer.locator('.main-actions .btn:visible, .ticketmailer-timeline-action .btn:visible');
-    expect(await footer.locator('.ticketmailer-action-dropdown:visible')).toHaveCount(1);
-    expect(await footer.locator('.ticketmailer-action-dropdown > .dropdown-toggle:visible')).toHaveCount(1);
-    expect(await actions.count()).toBeGreaterThanOrEqual(1);
+    await expect(footer.locator('.ticketmailer-action-dropdown:visible')).toHaveCount(1);
+    await expect(footer.locator('.ticketmailer-action-dropdown > .dropdown-toggle:visible')).toHaveCount(1);
+    const reply = footer.locator('.ticketmailer-action-reply');
+    const note = footer.locator('.ticketmailer-action-reply + .ticketmailer-action-internal_note');
+    await expect(note).toBeVisible();
+    await expect(footer.locator('.ticketmailer-action-solution')).toHaveCount(0);
+    const replyBox = await reply.boundingBox();
+    const noteBox = await note.boundingBox();
+    expect(Math.abs(noteBox.y - replyBox.y)).toBeLessThanOrEqual(1);
+    expect(noteBox.x).toBeGreaterThanOrEqual(replyBox.x + replyBox.width - 1);
+    expect(noteBox.x + noteBox.width).toBeLessThanOrEqual(width + 1);
+    expect(await actions.count()).toBeGreaterThanOrEqual(2);
     for (const action of await actions.all()) {
       const box = await action.boundingBox();
       expect(box).not.toBeNull();

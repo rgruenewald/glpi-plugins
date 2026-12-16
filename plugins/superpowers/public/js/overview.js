@@ -7,8 +7,11 @@
 
   const alphabet = new Intl.Collator(german ? 'de' : 'en', {numeric: true, sensitivity: 'base'});
   const root = window.CFG_GLPI?.root_doc || '';
-  const context = JSON.parse(document.querySelector('meta[name="superpowers-overview"]')?.content || '{}');
-  if (!context.user) return;
+  let context;
+  try {
+    context = JSON.parse(document.querySelector('meta[name="superpowers-overview"]')?.content || '{}');
+  } catch { return; }
+  if (!context?.user) return;
   const storagePrefix = 'superpowers.' + root + '.' + context.user + '.';
   const sections = Array.isArray(context.groups) ? context.groups.filter(group =>
     typeof group?.label === 'string' && group.label.trim() && Array.isArray(group.ids)) : [];
@@ -36,12 +39,14 @@
       const label = row.querySelector(':scope > .text-truncate');
       if (!row.matches('.savedsearches-item') || !label) return;
       const id = Number(row.dataset.id);
+      if (!Number.isSafeInteger(id) || id < 1 || !label.textContent.trim()) return;
       const known = sections.findIndex(group => group.ids.includes(id));
       const group = row.querySelector('.ti-lock') ? groups.at(-1) : known < 0 ? groups.at(-2) : groups[known];
       group.push({row, label, name: label.textContent.trim(), id});
     }
 
     const panel = tab.closest('.saved-searches-panel');
+    if (!panel) return;
     const filter = panel.querySelector('.filter_savedsearch input');
     const content = document.createDocumentFragment();
     for (const [index, entries] of groups.entries()) {
@@ -70,17 +75,13 @@
       content.append(section);
     }
     list.replaceWith(content);
-    const settings = panel.querySelector('.card-header a:has(.ti-settings)');
-    const footer = panel.querySelector('.card-footer');
-    if (settings && footer) {
-      settings.setAttribute('aria-label', t('Manage saved searches', 'Gespeicherte Suchen verwalten'));
-      footer.append(settings);
-    }
   }
 
   function forcePinnedPanel() {
     const panel = document.querySelector('.saved-searches-panel.ticket');
-    if (!panel) return;
+    const tab = panel?.querySelector('#itemtype-filtered');
+    if (!tab) return;
+    // GLPI loads the list lazily when the native panel becomes visible.
     panel.classList.remove('d-none');
     panel.classList.add('pinned');
     const filter = panel.querySelector('.filter_savedsearch input');
@@ -95,26 +96,21 @@
       filter.addEventListener('input', revealMatches);
       panel.querySelector('.clear-text')?.addEventListener('click', () => setTimeout(revealMatches, 0));
     }
-    const tab = panel.querySelector('#itemtype-filtered');
-    if (tab) {
-      // GLPI ersetzt den Tabinhalt per AJAX bei jedem Tabwechsel.
-      new MutationObserver(() => groupSearches(tab)).observe(tab, {childList: true});
-      groupSearches(tab);
-    }
-    const toggle = panel.querySelector('.pin-saved-searches-panel');
-    if (toggle) {
-      toggle.hidden = true;
-      toggle.setAttribute('aria-hidden', 'true');
-    }
+    // GLPI ersetzt den Tabinhalt per AJAX bei jedem Tabwechsel.
+    new MutationObserver(() => groupSearches(tab)).observe(tab, {childList: true});
+    groupSearches(tab);
   }
 
   function labelNewTicket() {
-    for (const link of document.querySelectorAll('a.btn-primary[href="' + root + '/front/ticket.form.php"]:has(.ti-plus)')) {
+    for (const link of document.querySelectorAll('a.btn-primary:has(> .ti-plus)')) {
+      if (link.getAttribute('href') !== root + '/front/ticket.form.php') continue;
+      const labels = link.querySelectorAll(':scope > span:is([aria-hidden=true], .visually-hidden)');
+      if (!labels.length || [...labels].some(label => label.childElementCount)) continue;
       link.classList.add('sp-new');
       link.setAttribute('aria-label', t('New ticket', 'Neues Ticket'));
       link.setAttribute('data-bs-original-title', t('New ticket', 'Neues Ticket'));
       if (link.title) link.title = t('New ticket', 'Neues Ticket');
-      link.querySelectorAll('span').forEach(span => span.remove());
+      labels.forEach(label => label.remove());
       link.append(element('strong', '', t('New ticket', 'Neues Ticket')));
     }
   }
@@ -197,13 +193,27 @@
     const input = element('input', 'form-control form-control-sm');
     input.type = 'search';
     const storageKey = storagePrefix + 'search';
-    const nativeForm = () => container.querySelector('.search-controls form.search-form-container');
+    const nativeForm = () => {
+      const native = container.querySelector('.search-controls form.search-form-container[action]');
+      if (!native) return;
+      try {
+        const url = new URL(native.action);
+        if (url.origin === location.origin && url.pathname === location.pathname) return native;
+      } catch { /* Leave an unrecognized form to GLPI. */ }
+    };
+    const canFilter = native => native && [...new URL(native.action).searchParams.keys()].some(key => key.startsWith('criteria[0]['));
     const clear = button(t('Reset', 'Zurücksetzen'), 'btn btn-sm btn-outline-secondary');
     clear.title = t('Clear search and filters and return to the initial view', 'Suchbegriff und Filter entfernen und zur Ausgangsansicht zurückkehren');
     let state;
     const sync = () => {
       const native = nativeForm();
-      if (!native) return;
+      filter.disabled = !canFilter(native);
+      if (!native) {
+        state = null;
+        delete form.dataset.active;
+        clear.hidden = !input.value;
+        return;
+      }
       const params = new URL(native.action).searchParams;
       const key = criteriaKey(params);
       if (key && state?.key === key) return;
@@ -257,7 +267,7 @@
       params.set('reset', 'reset');
       const grouped = event.submitter === filter;
       if (grouped) {
-        if (!native || ![...new URL(native.action).searchParams.keys()].some(key => key.startsWith('criteria[0]['))) {
+        if (!canFilter(native)) {
           input.setCustomValidity(t('Cannot read the current view. Reload the list and try again.', 'Die aktuelle Ansicht konnte nicht gelesen werden. Bitte lade die Liste neu.'));
           input.reportValidity();
           input.setCustomValidity('');
@@ -295,7 +305,14 @@
 
   function reduceTools(controls) {
     const tools = controls.querySelector('.secondary-controls');
-    if (!tools || tools.querySelector('.sp-more') || !window.bootstrap?.Dropdown) return;
+    if (!tools || !tools.children.length || tools.querySelector('.sp-more')
+      || typeof window.bootstrap?.Dropdown?.getInstance !== 'function') return;
+    // Unknown controls may rely on their original parent or keyboard handling.
+    const known = [
+      '.btn-group:has(.btn-check)', '.refresh-search', '.show_displaypreference_modal',
+      'button[aria-pressed]:has(.ti-trash)', 'button[name="export"]', 'button[name="export"] + .dropdown-menu',
+    ].join(', ');
+    if (![...tools.children].every(child => child.matches(known))) return;
     const more = button(t('More', 'Weitere'), 'btn btn-sm btn-ghost-secondary dropdown-toggle sp-more');
     more.dataset.bsToggle = 'dropdown';
     more.dataset.bsAutoClose = 'outside';
@@ -310,7 +327,7 @@
     const labels = [
       ['.refresh-search', t('Refresh', 'Aktualisieren')],
       ['.show_displaypreference_modal', t('Select columns', 'Spalten auswählen')],
-      ['button:has(.ti-trash)', menu.querySelector('.btn-danger') ? t('Leave trash', 'Papierkorb verlassen') : t('Show trash', 'Papierkorb anzeigen')],
+      ['button:has(.ti-trash)', menu.querySelector('button[aria-pressed=true]:has(.ti-trash)') ? t('Leave trash', 'Papierkorb verlassen') : t('Show trash', 'Papierkorb anzeigen')],
       ['button[name="export"]', t('Export', 'Exportieren')],
     ];
     for (const [selector, label] of labels) {
@@ -351,19 +368,27 @@
     const timer = setInterval(() => {
       if (!output.isConnected) return clearInterval(timer);
       const $ = window.jQuery;
-      if (!$ || $.active || filtersDirty || document.hidden || !navigator.onLine || Date.now() - lastChange < interval) return;
+      if (typeof $ !== 'function' || $.active || filtersDirty || document.hidden || !navigator.onLine || Date.now() - lastChange < interval) return;
       if (document.querySelector('.modal.show, .dropdown-menu.show, .select2-container--open, .offcanvas.show')) return;
       if (output.querySelector('input:focus, textarea:focus, select:focus, .sp-query:focus-within, .massive_action_checkbox:checked, .search-form-container .collapse.show')) return;
-      const view = $(output).data('js_class')?.getView?.();
-      if (!view?.refreshResults || !output.querySelector('table.search-results')) return;
+      if (!output.querySelector('table.search-results')) return;
       // GLPI 12 schreibt sonst bei jeder Aktualisierung einen Browser-Verlaufseintrag.
-      const history = view.push_history;
       try {
-        view.push_history = false;
-        postpone();
-        view.refreshResults();
-      } finally {
-        view.push_history = history;
+        const controller = $(output).data('js_class');
+        if (typeof controller?.getView !== 'function') return;
+        const view = controller.getView();
+        if (typeof view?.refreshResults !== 'function' || typeof view.push_history !== 'boolean') return;
+        const history = view.push_history;
+        try {
+          view.push_history = false;
+          postpone();
+          view.refreshResults();
+        } finally {
+          view.push_history = history;
+        }
+      } catch {
+        // Stop automatic retries; GLPI's manual refresh remains available.
+        clearInterval(timer);
       }
     }, interval);
     return () => {
@@ -373,20 +398,28 @@
   }
 
   let entityApp;
+  let entityFailed = false;
   function mountEntity(controls) {
-    if (!context.multiple) return;
+    if (!context.multiple || entityFailed) return;
     const target = controls.querySelector('.primary-controls');
     const component = window.Vue?.components?.['EntitySelector/EntitySelector']?.component;
-    if (!target || !component || !window.Vue?.createApp || target.querySelector('.sp-entity-quick')) return;
+    if (!target || !component || typeof window.Vue?.createApp !== 'function' || target.querySelector('.sp-entity-quick')) return;
     const source = document.querySelector('[id^="entity-tree-dropdown-"] .entity-dropdown-toggle');
     const wrapper = element('div', 'dropdown sp-entity-quick me-1 me-xl-2');
     target.prepend(wrapper);
-    entityApp?.unmount();
-    entityApp = window.Vue.createApp(component, {
-      current_entity: context.all ? context.entity : source?.title || context.entity,
-      current_entity_short: context.entity,
-    });
-    entityApp.mount(wrapper);
+    try {
+      entityApp?.unmount();
+      entityApp = window.Vue.createApp(component, {
+        current_entity: context.all ? context.entity : source?.title || context.entity,
+        current_entity_short: context.entity,
+      });
+      entityApp.mount(wrapper);
+    } catch {
+      wrapper.remove();
+      entityApp = null;
+      entityFailed = true;
+      return;
+    }
     // Im Suchformular dürfen die Vue-Schaltflächen keine Ticketsuche absenden.
     wrapper.querySelectorAll('button').forEach(control => { control.type = 'button'; });
     wrapper.querySelector('input')?.setAttribute('form', 'sp-entity-only');
@@ -411,7 +444,8 @@
       badge.classList.add('sp-status');
     }
     const alert = table.querySelector('td[colspan] .alert-info .alert-description');
-    if (!alert || (!alert.querySelector('.sp-empty') && alert.textContent.trim() !== t('No results found', 'Keine Ergebnisse gefunden'))) return;
+    if (!alert || (alert.childElementCount && !alert.querySelector('.sp-empty'))) return;
+    if (!alert.querySelector('.sp-empty') && alert.textContent.trim() !== t('No results found', 'Keine Ergebnisse gefunden')) return;
     const hint = element('div', 'sp-empty', context.all || !context.multiple
         ? t('No matching tickets. Check the filters or choose a different list.', 'Keine passenden Tickets. Prüfe die Filter oder wähle eine andere Liste.')
         : t('No matching tickets in the selected entity.', 'Keine passenden Tickets in der gewählten Einheit.'));
@@ -435,15 +469,14 @@
     // und außerhalb des nativen Filterformulars in die Werkzeugleiste einsetzen.
     const search = createTicketSearch(container);
     const resultsChanged = autoRefresh(output);
-    if (context.agent) document.body.classList.add('sp-agent-list');
     const refresh = () => {
       resultsChanged();
       const middle = output.querySelector('.search-controls > .middle-controls');
-      if (middle) middle.before(search.form);
+      if (middle && !middle.closest('form')) middle.before(search.form);
       else container.prepend(search.form);
       search.sync();
       const label = output.querySelector('.show-search-filters span');
-      if (label && search.activeTerm) {
+      if (label && !label.childElementCount && search.activeTerm) {
         const filtered = search.form.dataset.active === 'filter';
         const name = label.textContent.trim();
         const prefix = filtered && name && !name.startsWith(t('Filtered by', 'Gefiltert nach')) ? name + ' · ' : '';
@@ -456,11 +489,11 @@
     refresh();
     new MutationObserver(refresh).observe(output, {childList: true});
     // Vue kann auch nach DOMContentLoaded initialisiert werden.
-    if (context.multiple && !output.querySelector('.sp-entity-quick')) {
+    if (context.multiple && !entityFailed && !output.querySelector('.sp-entity-quick')) {
       const retry = setInterval(() => {
         const controls = output.querySelector('.search-controls');
         if (controls) updateResults(container);
-        if (entityApp) clearInterval(retry);
+        if (entityApp || entityFailed) clearInterval(retry);
       }, 200);
       setTimeout(() => clearInterval(retry), 10000);
     }

@@ -39,35 +39,6 @@
         footer.querySelector('[type=submit], [name=add]').before(picker);
     }
 
-    function replyAction(form) {
-        const action = form.elements.reply_action;
-        if (!action) return;
-        const button = form.querySelector('.ticketmailer-actions button[type=submit]');
-        const original = Array.from(button.childNodes);
-        const status = form.querySelector('.ticketmailer-status select');
-        const hint = form.querySelector('[data-save-hint-output]');
-        let explicit = false;
-        status?.addEventListener('change', () => { explicit = true; });
-        const sync = () => {
-            if (form.dataset.ticketmailerSending) return;
-            const empty = ['to', 'cc', 'bcc'].every(key => form.elements['recipients_' + key]?.value === '')
-                && !Array.from(form.querySelectorAll('.ticketmailer-recipient-input')).some(input => input.value.trim());
-            action.value = empty ? 'save' : 'send';
-            hint.textContent = empty ? action.dataset.saveHint : '';
-            if (empty) button.textContent = action.dataset.saveLabel;
-            else button.replaceChildren(...original);
-            if (!explicit && status && action.dataset.defaultWaiting === '1') {
-                status.value = empty ? '' : 'waiting';
-                form.elements.set_waiting.checked = !empty;
-            }
-        };
-        form.addEventListener('ticketmailer:recipients', sync);
-        form.addEventListener('input', event => {
-            if (event.target.matches('.ticketmailer-recipient-input')) sync();
-        });
-        sync();
-    }
-
     function attachments(form) {
         const files = form.querySelector('[data-history-attachments]');
         if (files) {
@@ -154,6 +125,21 @@
                 if (event.target.matches('iframe.tox-edit-area__iframe')) bindFrame(event.target);
             }, true);
         }
+        const missing = form.querySelector('[data-missing-recipient]');
+        if (missing && delivery.closest('.ticketmailer-dock')) {
+            form.addEventListener('submit', event => {
+                // Include typed but not yet committed tokens. PHP validates their syntax.
+                if ([...form.querySelectorAll('[name^=recipients_], .ticketmailer-recipient-input')]
+                    .some(input => input.value.trim())) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                missing.hidden = false;
+                form.querySelector('.ticketmailer-recipient-input').focus();
+            }, true);
+            form.addEventListener('input', event => {
+                if (event.target.matches('.ticketmailer-recipient-input')) missing.hidden = true;
+            });
+        }
         attachments(form);
         const template = form.querySelector('[data-status-template]');
         const dock = delivery.closest('.ticketmailer-dock');
@@ -164,16 +150,15 @@
                 add.textContent = delivery.dataset.addNote;
                 add.closest('.ticketmailer-note-actions').classList.remove('mx-n3', 'mb-n3');
             }
-            const cancel = panel.querySelector('.ticketmailer-actions [data-ticketmailer-dock-cancel], .ticketmailer-actions [data-bs-dismiss="modal"], .ticketmailer-note-cancel');
-            if ((dock || delivery.closest('.modal')) && cancel) cancel.textContent = delivery.dataset.hideLabel;
+            const cancel = panel.querySelector('.ticketmailer-actions [data-ticketmailer-dock-cancel], .ticketmailer-note-cancel');
+            if (dock && cancel) cancel.textContent = delivery.dataset.hideLabel;
         }
-        replyAction(form);
         const error = form.querySelector('.ticketmailer-errors');
         if (error) {
             const missing = form.querySelector('[data-ticket-details] select[aria-required=true]:enabled:has(option[value="0"]:checked)');
             (missing || error).focus();
         }
-        else if (!delivery.closest('.modal') && !document.querySelector('.ticketmailer-dock-switch [data-panel=draft]:focus') && !form.closest('[hidden]') && !matchMedia('(pointer: coarse)').matches) {
+        else if (!document.querySelector('.ticketmailer-dock-switch [data-panel=draft]:focus') && delivery.dataset.initialMode !== 'internal_note' && !form.closest('[hidden]') && !matchMedia('(pointer: coarse)').matches) {
             const hasRecipients = ['to', 'cc', 'bcc'].some(name => form.elements['recipients_' + name].value);
             if (!hasRecipients) form.querySelector('.ticketmailer-recipient-input').focus({ preventScroll: true });
             else {
@@ -203,7 +188,10 @@
         const dirty = () => baseline !== JSON.stringify(values()) || editors().some(editor => editor.isDirty());
         if (discard && delivery.closest('.ticketmailer-dock')) {
             discard.hidden = false;
-            discard.addEventListener('click', () => {
+            const note = delivery.querySelector('.ticketmailer-note-actions');
+            if (note) note.prepend(discard.cloneNode(true));
+            delivery.addEventListener('click', event => {
+                if (!event.target.closest('[data-discard]')) return;
                 if (dirty() && !window.confirm(delivery.dataset.discardConfirm)) return;
                 delivery.dispatchEvent(new CustomEvent('ticketmailer:discard', { bubbles: true }));
             });

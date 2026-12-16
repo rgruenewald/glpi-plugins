@@ -24,7 +24,7 @@ Bei **Neue E-Mail** kann das Ticket bereits existieren, obwohl der Versand noch 
 3. Antwortrichtlinie und globale Schaltflächensichtbarkeit prüfen. Eine hervorgehobene oder umgeleitete native Antwort kann den separaten Einstieg ersetzen.
 4. Nach Rechte- oder Konfigurationsänderungen neu laden. Sichtbarkeit umgeht keine Berechtigungen.
 
-Ist **Gelöst** deaktiviert, Statuswechselrechte, Pflichtfelder und einen bereits gelösten oder geschlossenen Ticketstatus prüfen. Profilrechte nicht nur zum Umgehen einer korrekten Lebenszyklusbeschränkung ändern.
+Für eine Lösung per E-Mail wählen Sie im Editor **Status danach → Gelöst**. Eine eigene Lösungsschaltfläche hat Ticketmailer nicht. Ist **Gelöst** nicht verfügbar, Statuswechselrechte, Pflichtfelder und einen bereits gelösten oder geschlossenen Ticketstatus prüfen. Profilrechte nicht nur zum Umgehen einer korrekten Lebenszyklusbeschränkung ändern.
 
 ## Ticket erstellen öffnet den E-Mail-Editor oder ist gesperrt
 
@@ -36,7 +36,7 @@ Prüfen Sie **Ticketerstellung** für die aktive Entität und das Profil, nicht 
 - **Kein Empfänger:** bei Ticketantworten genügt To, CC oder BCC. Neue Konversationen benötigen einen To-Empfänger.
 - **Betreff/Nachricht erforderlich:** lesbaren Betreff und nicht leeren Nachrichtentext angeben. Ausgeblendete Felder brauchen weiterhin gültige Werte.
 - **Quelle des Folgeeintrags nicht verfügbar:** eine aktive, für Folgeeinträge zugelassene Quelle wählen oder die optionale Auswahl leeren.
-- **Ticketstatus geändert:** Dialog neu laden, aktuellen Zustand prüfen und gewünschten Wechsel erneut wählen. Ein veraltetes Formular wird nicht gesendet.
+- **Ticketstatus geändert:** Formular neu laden, aktuellen Zustand prüfen und gewünschten Wechsel erneut wählen. Ein veraltetes Formular wird nicht gesendet.
 - **Postfachwarnung:** passenden aktiven Kollektor-Login prüfen. Nur bestätigen, wenn der Versand dorthin beabsichtigt ist.
 - **Anhang zu groß oder nicht zugänglich:** Gesamtgröße reduzieren, GLPI-/PHP-Uploadlimits und Dokumentzugriff prüfen. Entfernte oder unlesbare Dokumente sind nicht wiederverwendbar.
 

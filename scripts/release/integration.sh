@@ -55,7 +55,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # Candidate archive was validated above, including all paths and entry types.
-tar -xzf "$asset_dir/ticketmailer-$version.tar.gz" -C "$tmp"
+source scripts/release/extract.sh
+extract_package "$asset_dir/ticketmailer-$version.tar.gz" "$tmp"
 cp -R "$tmp/ticketmailer/." "$RELEASE_PLUGIN_DIR/"
 export RELEASE_FIXTURE_DIR="$tmp/fixtures"
 mkdir -p "$RELEASE_FIXTURE_DIR"
@@ -63,8 +64,8 @@ cp docker/glpi/e2e-fixture.php scripts/release/migration.php "$RELEASE_FIXTURE_D
 chmod -R a+rX "$tmp"
 timed "$prefix-startup" compose up -d --build --wait --wait-timeout 360 glpi mailpit
 # Read actual bindings, including Docker-assigned ports (requested port 0).
-export TICKETMAILER_BASE_URL="http://$(compose port glpi 80)"
-export TICKETMAILER_MAIL_URL="http://$(compose port mailpit 8025)"
+TICKETMAILER_BASE_URL="http://$(compose port glpi 80)"
+TICKETMAILER_MAIL_URL="http://$(compose port mailpit 8025)"
 # Record the actual installed runtime, not just the build argument.
 compose exec -T --user www-data glpi php bin/console --version | tee "$tmp/runtime-version.txt"
 grep -Fxq "GLPI CLI ${RELEASE_GLPI_VERSION:-12.0.3}" "$tmp/runtime-version.txt"
@@ -73,6 +74,10 @@ if [ -n "${TICKETMAILER_E2E_REPORT_DIR:-}" ]; then
 fi
 timed "$prefix-plugin-install" compose exec -T --user www-data glpi php bin/console plugin:install ticketmailer --username=glpi --no-interaction --force
 timed "$prefix-plugin-activate" compose exec -T --user www-data glpi php bin/console plugin:activate ticketmailer --no-interaction
+lifecycle() {
+  compose exec -T --user www-data glpi php -- "ticketmailer:$1" < scripts/release/lifecycle.php
+}
+lifecycle active
 # Exercise the GLPI migration from the legacy fixture and compare it with
 # a clean installation.
 timed "$prefix-schema-snapshot" compose exec -T --user www-data glpi php /usr/local/bin/release-migration.php --snapshot
@@ -91,3 +96,7 @@ if [ "${RELEASE_E2E_ALL:-0}" = 1 ]; then
 else
   timed "$prefix-e2e" npx playwright test plugins/ticketmailer/tests/e2e/compose.spec.js plugins/ticketmailer/tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
 fi
+timed "$prefix-plugin-deactivate" compose exec -T --user www-data glpi php bin/console plugin:deactivate ticketmailer --no-interaction
+lifecycle disabled
+timed "$prefix-plugin-uninstall" compose exec -T --user www-data glpi php bin/console plugin:uninstall ticketmailer --no-interaction
+lifecycle uninstalled

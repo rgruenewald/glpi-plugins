@@ -3,7 +3,6 @@
 final readonly class PluginTicketmailerSubmission
 {
     public const REPLY = 'reply';
-    public const SAVE = 'save';
     public const CREATE = 'create';
 
     private function __construct(
@@ -15,10 +14,10 @@ final readonly class PluginTicketmailerSubmission
         public bool $newConversation,
     ) {}
 
-    public static function fromPost(array $post, bool $creating, bool $unified): self
+    public static function fromPost(array $post, bool $creating): self
     {
-        $save = ($post['reply_action'] ?? '') === 'save';
-        if ($save && ($creating || !$unified)) {
+        // Never reinterpret a stale public-save form as permission to send.
+        if (($post['reply_action'] ?? 'send') !== 'send') {
             throw new InvalidArgumentException(__('Not allowed.', 'ticketmailer'));
         }
         $source = (int) ($post['requesttypes_id'] ?? 0);
@@ -27,7 +26,7 @@ final readonly class PluginTicketmailerSubmission
         }
         $waiting = !empty($post['set_waiting']);
         $solved = !empty($post['set_solved']);
-        $assigned = $unified && !empty($post['set_assigned']);
+        $assigned = !empty($post['set_assigned']);
         if ($waiting && $solved) {
             throw new InvalidArgumentException(__('Choose either waiting or solved, not both.', 'ticketmailer'));
         }
@@ -36,7 +35,7 @@ final readonly class PluginTicketmailerSubmission
         }
         $expected = filter_var($post['expected_status'] ?? null, FILTER_VALIDATE_INT);
         return new self(
-            $save ? self::SAVE : self::REPLY,
+            self::REPLY,
             $expected === false ? -1 : $expected,
             match (true) {
                 $waiting => Ticket::WAITING,
@@ -44,9 +43,9 @@ final readonly class PluginTicketmailerSubmission
                 $assigned => Ticket::ASSIGNED,
                 default => null,
             },
-            $unified && $solved ? (string) ($post['body_html'] ?? '') : null,
+            $solved ? (string) ($post['body_html'] ?? '') : null,
             $source,
-            !$save && !empty($post['new_conversation']),
+            !empty($post['new_conversation']),
         );
     }
 
@@ -56,7 +55,8 @@ final readonly class PluginTicketmailerSubmission
             $ticket, $this->expectedStatus ?? (int) $ticket->getField('status'),
             $this->target === Ticket::WAITING, $this->target === Ticket::SOLVED,
         );
-        if ($this->target === Ticket::ASSIGNED && !PluginTicketmailerTimeline::canChangeStatus($ticket, $this->target)) {
+        if (($this->target === Ticket::ASSIGNED && !PluginTicketmailerTimeline::canChangeStatus($ticket, $this->target))
+            || ($this->solution !== null && !PluginTicketmailerTicketupdate::canAddSolution($ticket, $this->solution))) {
             throw new InvalidArgumentException(__('GLPI does not allow the selected ticket status change.', 'ticketmailer'));
         }
     }

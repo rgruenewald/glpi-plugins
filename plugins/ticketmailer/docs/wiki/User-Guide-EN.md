@@ -22,7 +22,7 @@ The screenshots below are examples from the 2.4.0 test instance with synthetic t
 
 **Answer** opens the email editor beside the ticket timeline. Scroll each pane independently. Drag the divider or use the arrow keys to resize the panes. Double-click the divider or press Enter to reset the split.
 
-In a narrow workspace, switch between **Timeline** and **Draft**. If the ticket layout does not support docking, the editor opens in a dialog. In the docked editor, **Hide editor** keeps your input on the open ticket page. **Discard changes** clears it after confirmation. Do not reload the page if you want to resume writing.
+In a narrow workspace, switch between the timeline and the editor. In the docked editor, **Hide editor** keeps your input on the open ticket page. **Discard changes** clears it after confirmation. Do not reload the page if you want to resume writing.
 
 ![Earlier email reply dialog with recipients, ticket routing marker, editor, attachment area, and status switches](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/compose-en.png)
 
@@ -77,7 +77,7 @@ Private followups and their documents are excluded. Review the public history to
 
 ## 3. Internal notes and switching modes
 
-Switch to **Internal note** in the editor or open it directly from the ticket as a dialog to use GLPI's native private-followup form. It has no Ticketmailer email recipient fields or generated email signature. Write the note, add files if needed, check the status options, and use **Add internal note**. When you start with a note, recipient validation waits until you switch to **Email**.
+Choose **Internal note** on the ticket or switch to it in the editor. Both open GLPI's native private-followup form in the same dock as Email. It has no Ticketmailer email recipient fields or generated email signature. Write the note, add files if needed, check the status options, and use **Add internal note**. When you start with a note, recipient validation waits until you switch to **Email**.
 
 ![Earlier internal-note dialog using GLPI's private-followup editor and native Add action](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/internal-note-en.png)
 
@@ -91,15 +91,16 @@ Switching between Email and Internal note keeps each form's entered text and att
 
 ## 4. Choose ticket status
 
-With unified replies enabled, choose a status under **Answer**. With no recipients you can explicitly save a public entry without sending email. For confidential information choose **Internal note**.
+Choose the status separately from the message type. Email requires a recipient. Clearing all addresses does not let you save a public entry without sending. To leave a private message, switch to **Internal note** and enter the text there.
 
-Review **Status afterwards** before sending the email or adding the note:
+Review **Status afterwards** before sending the email or adding the note. Options depend on the mode, ticket status and your permissions:
 
 - **Unchanged** keeps the current status, even on solved or closed tickets where GLPI permits followups.
 - **Waiting** may be preselected for email based on entity or user preferences. Choose **Unchanged** to keep the current status instead.
-- **Solved** is preselected when you start from **Solution**. GLPI checks permissions, mandatory fields and allowed transitions. A solution template alone does not solve the ticket.
+- To move the ticket to the assigned status, choose **In progress** where available.
+- To email a solution, choose **Solved**. Ticketmailer adds the GLPI solution after sending and recording the email. There is no separate Ticketmailer solution button. Choosing a template alone does not solve the ticket.
 
-If the ticket status changed while the dialog was open, reload before sending. Status changes happen after successful delivery or note creation. An SMTP failure does not change the status. A status change that fails after delivery does not trigger another SMTP attempt.
+If the ticket status changed while the editor was open, reload before sending. Status changes happen after successful delivery or note creation. An SMTP failure does not change the status. A status change that fails after delivery does not trigger another SMTP attempt.
 
 ## 5. Mail collector warning
 

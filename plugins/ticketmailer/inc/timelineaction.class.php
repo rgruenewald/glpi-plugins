@@ -50,16 +50,12 @@ class PluginTicketmailerTimelineAction
         return (new self())->renderForm($ticket, $inline);
     }
 
-    public static function modal(Ticket $ticket, string $mode = 'email'): string
+    public static function workspace(Ticket $ticket): string
     {
-        $name = self::modalName($ticket, $mode);
-        return TemplateRenderer::getInstance()->render('@ticketmailer/compose_modal.html.twig', [
-            'modal_name' => $name,
+        return TemplateRenderer::getInstance()->render('@ticketmailer/compose_entry.html.twig', [
+            'entry_id' => self::entryId($ticket),
             'title' => self::label(),
-            'dock_entry' => in_array($mode, ['email', 'solution'], true),
-            'preload' => $mode === 'email',
-            'url' => PluginTicketmailerConfig::getWebDir() . '/front/compose.php?tickets_id='
-                . (int) $ticket->getField('id') . '&initial_mode=' . rawurlencode($mode),
+            'url' => PluginTicketmailerConfig::getWebDir() . '/front/compose.php?tickets_id=' . (int) $ticket->getField('id'),
         ]);
     }
 
@@ -82,7 +78,7 @@ class PluginTicketmailerTimelineAction
             $actions['answer'] = self::nativeAnswerAction($ticket);
         }
         $native = self::nativeActions($ticket);
-        foreach (['task', 'solution', 'document'] as $key) {
+        foreach (['task', 'document'] as $key) {
             if ($preferences['show_action_' . $key] && isset($native[$key]) && empty($native[$key]['hide_in_menu'])) {
                 $actions[$key] = $native[$key];
                 $actions[$key]['hide_in_menu'] = true;
@@ -101,39 +97,24 @@ class PluginTicketmailerTimelineAction
             return;
         }
 
-        $label = self::label();
         $preferences = PluginTicketmailerConfig::forEntity((int) $ticket->getField('entities_id'));
         $native = self::nativeActions($ticket);
         $buttons = [
             'reply' => [__('Answer', 'ticketmailer'), 'ti ti-mail', 'email'],
-            'solution' => [__('Solution', 'ticketmailer'), 'ti ti-check', 'solution'],
             'internal_note' => [__('Internal note', 'ticketmailer'), 'ti ti-note', 'internal_note'],
             'task' => [__('Task', 'ticketmailer'), 'ti ti-checkbox', null],
             'document' => [__('Document', 'ticketmailer'), 'ti ti-paperclip', null],
         ];
-        $unified = $preferences['show_action_reply'] && PluginTicketmailerConfig::unifiedReplies();
         $main = '';
         $menu = '';
         foreach ($buttons as $key => [$label, $icon, $mode]) {
-            if ($unified && $key === 'solution') {
-                continue;
-            }
-            $already_solved = $key === 'solution' && in_array((int) $ticket->getField('status'), Ticket::getSolvedStatusArray(), true);
             if (!$preferences['show_action_' . $key]
-                || (!$already_solved && in_array($key, ['task', 'solution', 'document'], true)
-                    && (!isset($native[$key]) || !empty($native[$key]['hide_in_menu'])))) {
-                continue;
-            }
-            if ($already_solved) {
-                $tooltip = htmlspecialchars(__('This ticket is already solved.', 'ticketmailer'), ENT_QUOTES, 'UTF-8');
-                $menu .= '<button type="button" class="dropdown-item ticketmailer-action-solution ticketmailer-solved-action" aria-disabled="true" data-bs-toggle="tooltip" title="' . $tooltip . '" aria-label="' . $tooltip . '">'
-                    . '<i class="ti ti-check me-2" aria-hidden="true"></i>'
-                    . htmlspecialchars(__('Solved', 'ticketmailer'), ENT_QUOTES, 'UTF-8') . '</button>';
+                || ($mode === null && (!isset($native[$key]) || !empty($native[$key]['hide_in_menu'])))) {
                 continue;
             }
             if ($mode !== null) {
                 $attrs = ' data-ticketmailer-compose-target="'
-                    . htmlspecialchars(self::modalName($ticket, $mode), ENT_QUOTES, 'UTF-8') . '"';
+                    . htmlspecialchars(self::entryId($ticket), ENT_QUOTES, 'UTF-8') . '" data-compose-mode="' . $mode . '"';
             } else {
                 $attrs = ' data-bs-toggle="collapse" data-bs-target="#new-'
                     . htmlspecialchars($native[$key]['class'], ENT_QUOTES, 'UTF-8') . '-block"';
@@ -141,7 +122,7 @@ class PluginTicketmailerTimelineAction
             $button = '<button type="button" class="dropdown-item ticketmailer-action-' . $key . '"'
                 . $attrs . '><i class="' . $icon . ' me-2" aria-hidden="true"></i>'
                 . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</button>';
-            if ($unified && $key === 'internal_note') {
+            if ($key === 'internal_note') {
                 $main .= str_replace('dropdown-item', 'btn btn-outline-secondary', $button);
             } elseif ($key === 'reply') {
                 $main = '<button type="button" class="btn btn-primary ticketmailer-action-reply"'
@@ -160,7 +141,7 @@ class PluginTicketmailerTimelineAction
                     . ' data-bs-toggle="dropdown" aria-expanded="false" aria-label="' . $more_label . '">'
                     . $group_label . '</button>';
             }
-            $dropdown = '<div class="dropdown btn-group ticketmailer-action-dropdown"' . ($unified ? ' data-ticket-actions="compact"' : '') . ' role="group" aria-label="'
+            $dropdown = '<div class="dropdown btn-group ticketmailer-action-dropdown" data-ticket-actions="compact" role="group" aria-label="'
                 . $group_label . '">' . $main;
             if ($has_reply && $menu !== '') {
                 $dropdown .= '<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="'
@@ -258,16 +239,9 @@ class PluginTicketmailerTimelineAction
         $recipients_to = self::actorEmails($ticket, CommonITILActor::REQUESTER);
         $recipients_cc = self::actorEmails($ticket, CommonITILActor::OBSERVER);
         $tickets_id = (int) $ticket->getField('id');
-        $editor_id = 'ticketmailer-body-html-' . self::REPLY . '-' . $tickets_id . '-' . ($inline ? 'inline' : 'modal') . '-' . bin2hex(random_bytes(4));
+        $editor_id = 'ticketmailer-body-html-' . self::REPLY . '-' . $tickets_id . '-' . ($inline ? 'inline' : 'page') . '-' . bin2hex(random_bytes(4));
         $content = PluginTicketmailerConfig::contentForTicket($ticket);
         $initial_mode = (string) ($_POST['initial_mode'] ?? $_GET['initial_mode'] ?? 'email');
-        if (!in_array($initial_mode, ['email', 'solution', 'internal_note'], true)) {
-            $initial_mode = 'email';
-        }
-        $solution = self::nativeActions($ticket)['solution'] ?? [];
-        if ($initial_mode === 'solution' && ($solution === [] || !empty($solution['hide_in_menu']))) {
-            $initial_mode = 'email';
-        }
         return PluginTicketmailerComposeform::reply($ticket, [
             'reply_token' => PluginTicketmailerActionstate::replyToken($tickets_id, self::currentUserId()),
             'recipients_to' => $recipients_to,
@@ -275,8 +249,7 @@ class PluginTicketmailerTimelineAction
             'subject' => $content['subject'],
             'body_html' => self::entitySignature($ticket, $content),
             'editor_id' => $editor_id,
-            'set_waiting' => $initial_mode !== 'solution' && PluginTicketmailerConfig::setWaitingAfterSend($ticket),
-            'set_solved' => $initial_mode === 'solution',
+            'set_waiting' => PluginTicketmailerConfig::setWaitingAfterSend($ticket),
             'initial_mode' => $initial_mode === 'internal_note' ? 'internal_note' : 'email',
             'inline' => $inline,
             'form_id' => $editor_id . '-form',
@@ -434,9 +407,9 @@ class PluginTicketmailerTimelineAction
         return '<div class="ticketmailer-signature">' . $html . '</div>';
     }
 
-    private static function modalName(Ticket $ticket, string $mode = 'email'): string
+    private static function entryId(Ticket $ticket): string
     {
-        return 'ticketmailerEmailReply' . (int) $ticket->getField('id') . '_' . $mode;
+        return 'ticketmailerEmailReply' . (int) $ticket->getField('id');
     }
 
     private static function actionClass(): string

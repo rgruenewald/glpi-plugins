@@ -66,10 +66,24 @@ if (!class_exists('Config')) {
     }
 }
 
+require_once __DIR__ . '/../inc/config.class.php';
+require_once __DIR__ . '/../inc/recipients.class.php';
 require_once __DIR__ . '/../inc/composer.class.php';
 
 final class ComposerTest extends TestCase
 {
+    #[Test]
+    public function replies_require_recipients_even_when_solved_and_bcc_only_is_reply_only(): void
+    {
+        $post = ['subject'=>'Subject', 'body_html'=>'<p>Text</p>', 'set_solved'=>'1'];
+        $empty = PluginTicketmailerComposer::readMessage($post, 42, null);
+        self::assertSame(['At least one recipient is required (To, CC, or BCC).'], $empty['errors']);
+        $post['recipients_bcc'] = 'blind@example.test';
+        self::assertSame([], PluginTicketmailerComposer::readMessage($post, 42, null)['errors']);
+        $new = PluginTicketmailerComposer::readMessage($post, 0, null);
+        self::assertSame(['At least one To recipient is required.'], $new['errors']);
+    }
+
     #[Test]
     public function inline_validation_uses_decoded_image_sources_only(): void
     {

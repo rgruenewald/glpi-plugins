@@ -479,9 +479,6 @@ msgstr ""
 msgid "Show Task button"
 msgstr ""
 
-msgid "Show Solution button"
-msgstr ""
-
 msgid "Show Document button"
 msgstr ""
 
@@ -501,9 +498,6 @@ msgid "Hide replaced native actions."
 msgstr ""
 
 msgid "Create a task"
-msgstr ""
-
-msgid "Solution"
 msgstr ""
 
 msgid "Document"
@@ -557,10 +551,6 @@ msgid "Solved"
 msgstr ""
 
 #: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "This ticket is already solved."
-msgstr ""
-
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
 msgid "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
 msgstr ""
 
@@ -599,11 +589,11 @@ msgstr ""
 msgid "Unable to send email."
 msgstr ""
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Timeline"
 msgstr ""
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Draft"
 msgstr ""
 
@@ -824,25 +814,7 @@ msgstr ""
 msgid "Ticket creation settings saved."
 msgstr ""
 
-msgid "Combine replies and solutions; allow saving without recipients"
-msgstr ""
-
-msgid "Check recipients. History and embedded images require email delivery."
-msgstr ""
-
-msgid "Saved without sending an email."
-msgstr ""
-
-msgid "Save incomplete. Check the ticket before trying again."
-msgstr ""
-
-msgid "Save"
-msgstr ""
-
 msgid "In progress"
-msgstr ""
-
-msgid "Visible on the ticket. No email will be sent."
 msgstr ""
 
 #, php-format

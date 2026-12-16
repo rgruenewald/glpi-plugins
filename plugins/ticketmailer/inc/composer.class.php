@@ -12,7 +12,6 @@ class PluginTicketmailerComposer
     public static function readMessage(array $post, int $tickets_id, ?PluginTicketmailerSubmission $submission): array
     {
         $creating = $tickets_id === 0;
-        $save_only = $submission?->action === PluginTicketmailerSubmission::SAVE;
         $human_subject = trim((string) ($post['subject'] ?? ''));
         $errors = [];
         $subject_has_unsafe_header_characters = preg_match('/[\x00\r\n]/', $human_subject) === 1;
@@ -36,12 +35,6 @@ class PluginTicketmailerComposer
         $recipients_cc  = $parsed_cc['valid'];
         $recipients_bcc = $parsed_bcc['valid'];
 
-        if ($save_only && ($recipients_to_raw !== '' || $recipients_cc_raw !== '' || $recipients_bcc_raw !== ''
-            || !isset($post['recipients_to'], $post['recipients_cc'], $post['recipients_bcc'])
-            || $include_history || $selected_history_attachments || !empty($post['inline_images'])
-            || preg_match('/<(?:img|picture|svg|image)\b/i', $body_html))) {
-            $errors[] = __('Check recipients. History and embedded images require email delivery.', 'ticketmailer');
-        }
         if (PluginTicketmailerRecipients::exceedsLimit($recipients_to, $recipients_cc, $recipients_bcc)) {
             $errors[] = PluginTicketmailerRecipients::limitMessage();
         }
@@ -66,7 +59,7 @@ class PluginTicketmailerComposer
         }
         if ($creating && $recipients_to === []) {
             $errors[] = __('At least one To recipient is required.', 'ticketmailer');
-        } elseif (!$save_only && !PluginTicketmailerRecipients::hasAny($recipients_to, $recipients_cc, $recipients_bcc)) {
+        } elseif (!PluginTicketmailerRecipients::hasAny($recipients_to, $recipients_cc, $recipients_bcc)) {
             $errors[] = __('At least one recipient is required (To, CC, or BCC).', 'ticketmailer');
         }
         foreach ([
@@ -87,6 +80,18 @@ class PluginTicketmailerComposer
             'recipients_to_raw', 'recipients_cc_raw', 'recipients_bcc_raw', 'recipients_to', 'recipients_cc', 'recipients_bcc',
             'requesttypes_id', 'errors',
         );
+    }
+
+    /** Bind the confirmation to all submitted recipients and the authorized send context. */
+    public static function checkMailbox(array $post, array $message, string $context): array
+    {
+        $recipients = array_values(array_unique(array_merge(
+            $message['recipients_to'], $message['recipients_cc'], $message['recipients_bcc'],
+        )));
+        $mailbox_matches = PluginTicketmailerMailboxGuard::findMatches($recipients);
+        $mailbox_override = PluginTicketmailerMailboxGuard::confirmed($post, $recipients, $mailbox_matches, $context);
+        $mailbox_evidence = PluginTicketmailerMailboxGuard::evidence($recipients, $mailbox_matches, $context);
+        return compact('mailbox_matches', 'mailbox_override', 'mailbox_evidence');
     }
 
     /** Resolve descriptors only under the authenticated ticket or temporary upload root. */
@@ -149,6 +154,39 @@ class PluginTicketmailerComposer
             }
         }
         return true;
+    }
+
+    /** Finalize paths only after proactive uploads have moved to the new ticket. */
+    public static function prepareDelivery(
+        Ticket $ticket,
+        PluginTicketmailerSubmission $submission,
+        array $message,
+        array $attachments,
+        array $images,
+    ): array {
+        $id = (int) $ticket->getField('id');
+        $body = $message['body_html'];
+        if ($submission->action === PluginTicketmailerSubmission::CREATE) {
+            $signature = PluginTicketmailerConfig::contentForTicket($ticket)['signature'];
+            if ($signature !== '') {
+                $body .= '<div class="ticketmailer-signature">' . $signature . '</div>';
+            }
+        } elseif ($message['include_history']) {
+            $body = PluginTicketmailerHistory::appendToMessage($body, PluginTicketmailerHistory::render($ticket));
+        }
+        $resolve = static function (array $file) use ($id): array {
+            $file['path'] = GLPI_PLUGIN_DOC_DIR . '/ticketmailer/' . $id . '/' . $file['stored'];
+            return $file;
+        };
+        return self::build(
+            $id,
+            (int) Session::getLoginUserID(),
+            $message['recipients_to'], $message['recipients_cc'], $message['recipients_bcc'],
+            PluginTicketmailerConfig::assembleSubject($message['human_subject'], $id, $submission->newConversation),
+            $body,
+            array_map($resolve, $attachments),
+            array_map($resolve, $images),
+        );
     }
 
     /**

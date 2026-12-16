@@ -8,15 +8,13 @@ final class PluginTicketmailerComposeform
     public static function reply(Ticket $ticket, array $values): string
     {
         $preferences = PluginTicketmailerConfig::interfaceSettings();
-        $unified = PluginTicketmailerConfig::unifiedReplies();
         $waiting = PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::WAITING);
         $solved = PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::SOLVED);
-        $assigned = $unified && PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED);
+        $assigned = PluginTicketmailerTimeline::canChangeStatus($ticket, Ticket::ASSIGNED);
         return self::render([
             'ticket' => $ticket,
             'tickets_id' => (int) $ticket->getField('id'),
             'expected_status' => (int) $ticket->getField('status'),
-            'unified_replies' => $unified,
             'can_assign_status' => $assigned,
             'can_set_waiting' => $waiting,
             'can_set_solved' => $solved,

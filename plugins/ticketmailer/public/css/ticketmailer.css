@@ -736,11 +736,6 @@ ul.legacy-timeline-actions li .ticketmailer-timeline-action i {
     outline: 2px solid var(--tblr-primary, #206bc4);
     outline-offset: -2px;
 }
-.ticketmailer-action-menu .ticketmailer-solved-action {
-    color: var(--tblr-secondary, #667382);
-    cursor: help;
-}
-
 /* Keep the native hidden state stronger than the component display rule. */
 .ticketmailer-timeline-action[hidden] {
     display: none !important;
@@ -1205,7 +1200,7 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
 .ticketmailer-dock .ticketmailer-mail-row { padding-inline: .35rem; }
 .ticketmailer-dock .ticketmailer-mail-label { flex-basis: 3.75rem; }
 .ticketmailer-dock .ticketmailer-note-options > .row { margin-inline: 0; }
-@media (min-height: 36rem) {
+@media (min-height: 36rem) and (min-width: 641px) {
     .ticketmailer-dock :is(.ticketmailer-actions, .ticketmailer-note-actions) {
         position: sticky;
         inset-block-end: 0;
@@ -1252,13 +1247,27 @@ body.ticketmailer-compose-active .ticketmailer-timeline-action {
     .ticketmailer-delivery-mode label, .ticketmailer-compose :is(button, summary, select),
     .ticketmailer-note-actions :is(button, select) { min-height: 44px; }
     .ticketmailer-compose :is(button, .ticketmailer-attachment-open) { min-width: 44px; }
-    .ticketmailer-compose .ticketmailer-actions { justify-content: space-between; padding-inline: 0; align-items: end; }
-    .ticketmailer-compose .ticketmailer-status { margin-inline: 0; flex-direction: column; gap: .1rem; align-items: start; }
-    .ticketmailer-actions [data-discard], .ticketmailer-actions [data-ticketmailer-dock-cancel] { order: 2; }
-    .ticketmailer-compose .ticketmailer-actions [type=submit] { white-space: normal; }
-    .ticketmailer-dock .ticketmailer-actions { padding-block: .2rem; }
+    .ticketmailer-dock :is(.ticketmailer-actions, .ticketmailer-note-actions) {
+        justify-content: space-between;
+        align-items: end;
+        padding: .5rem 0;
+        gap: .5rem;
+    }
+    .ticketmailer-dock .ticketmailer-status {
+        margin-inline: 0;
+        flex-direction: column;
+        gap: .1rem;
+        align-items: start;
+    }
+    .ticketmailer-dock :is([data-discard], [data-ticketmailer-dock-cancel], .ticketmailer-note-cancel) {
+        order: 2;
+        margin-inline: 0;
+    }
+    .ticketmailer-dock :is(.ticketmailer-actions, .ticketmailer-note-actions) .btn {
+        padding-inline: .5rem;
+        white-space: normal;
+    }
     .ticketmailer-dock .ticketmailer-mail-row .ticketmailer-mail-label { flex: 0 0 auto; }
     .ticketmailer-dock .ticketmailer-compose .ticketmailer-recipient-control { flex-basis: 12rem; }
     .ticketmailer-compose .ticketmailer-delivery-mode { flex-wrap: wrap; }
-    .ticketmailer-compose .ticketmailer-actions .btn { padding-inline: .5rem; }
 }

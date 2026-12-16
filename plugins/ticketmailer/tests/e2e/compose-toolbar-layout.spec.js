@@ -1,11 +1,11 @@
 const { test, expect } = require('@playwright/test');
-const { compose, useComposeModalFallback } = require('./status-helpers');
+const { compose, openDock } = require('./status-helpers');
 let ticket;
 test.beforeEach(() => {
   ticket = JSON.parse(compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '/usr/local/bin/e2e-fixture.php', 'basic')).ticket;
 });
 
-for (const width of [1440, 390]) {
+for (const width of [1920, 1440, 390]) {
   test('email menus and internal note keep controls aligned at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
@@ -13,53 +13,56 @@ for (const width of [1440, 390]) {
     await page.locator('#login_password').fill('glpi');
     await page.locator('[name=submit]').click();
     await page.goto('/front/ticket.form.php?id=' + ticket);
-    await useComposeModalFallback(page);
-    await page.locator('.ticketmailer-action-reply').click();
-    const modal = page.locator('[data-ticketmailer-compose-modal][id$=_email]');
-    const email = modal.locator('.ticketmailer-mail-row--followup-meta');
-    const note = modal.locator('.ticketmailer-note-options > .row');
-    async function geometry(toolbar, selector) {
-      return toolbar.evaluate((row, selector) => {
-        const parent = row.getBoundingClientRect();
-        return [...row.querySelectorAll(selector)].filter(el => el.getBoundingClientRect().width).map(el => {
-          const box = el.getBoundingClientRect();
-          return { x: box.x - parent.x, y: box.y - parent.y, width: box.width, height: box.height };
-        });
-      }, selector);
+    const dock = await openDock(page);
+    const email = dock.locator('.ticketmailer-mail-row--followup-meta');
+    const note = dock.locator('.ticketmailer-note-options > .row');
+    async function checkGrid(row, fields, columns) {
+      const bounds = await row.boundingBox();
+      const boxes = [];
+      for (const field of fields) {
+        await expect(field).toBeVisible();
+        const box = await field.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
+        expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+        if (boxes.length % columns) {
+          const left = boxes.at(-1);
+          expect(Math.abs(box.y + box.height / 2 - left.y - left.height / 2)).toBeLessThan(2);
+          expect(box.x).toBeGreaterThanOrEqual(left.x + left.width - 1);
+        }
+        if (boxes.length >= columns) {
+          const above = boxes[boxes.length - columns];
+          expect(box.y).toBeGreaterThanOrEqual(above.y + above.height - 1);
+          expect(Math.abs(box.x + box.width - above.x - above.width)).toBeLessThan(2);
+        }
+        boxes.push(box);
+      }
     }
     for (let cycle = 0; cycle < 2; cycle++) {
-      await modal.locator('[data-delivery-mode][value=email]').check();
-      await modal.locator('.ticketmailer-tools summary').click();
+      await dock.locator('[data-delivery-mode][value=email]').check();
+      await dock.locator('.ticketmailer-tools summary').click();
       await expect(email).toBeVisible();
-      const mailBoxes = await geometry(email, '.ticketmailer-mail-field');
-      expect(mailBoxes).toHaveLength(2);
-      await expect(modal.locator('[data-ticketmailer-email-knowledge]')).toBeVisible();
-      await modal.locator('.ticketmailer-options > summary').click();
+      const templates = email.locator('.ticketmailer-mail-field');
+      await expect(templates).toHaveCount(2);
+      // Each template needs 17rem in the dropdown, independent of the viewport.
+      const mailColumns = await email.evaluate(row => {
+        const css = getComputedStyle(row);
+        const available = row.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+        return available >= 34 * parseFloat(getComputedStyle(document.documentElement).fontSize) + parseFloat(css.columnGap) ? 2 : 1;
+      });
+      if (width === 390) expect(mailColumns).toBe(1);
+      await checkGrid(email, await templates.all(), mailColumns);
+      await expect(dock.locator('[data-ticketmailer-email-knowledge]')).toBeVisible();
+      await dock.locator('.ticketmailer-options > summary').click();
       await expect(email).toBeHidden();
-      await expect(modal.locator('.ticketmailer-options .select2-container').first()).toBeVisible();
-      await modal.locator('[data-delivery-mode][value=internal_note]').check();
+      await expect(dock.locator('.ticketmailer-options .select2-container').first()).toBeVisible();
+      await dock.locator('[data-delivery-mode][value=internal_note]').check();
       await expect(note.locator('.ticketmailer-note-template')).toBeVisible();
-      // Native fields use a different DOM order; compare semantic order.
-      const noteBoxes = [];
-      for (const cls of ['template', 'solution-template', 'source', 'knowledge']) {
-        noteBoxes.push((await geometry(note, '.ticketmailer-note-' + cls))[0]);
-      }
-      for (const boxes of [mailBoxes, noteBoxes]) {
-        for (const [i, box] of boxes.entries()) {
-          expect(box.width).toBeGreaterThan(0);
-          expect(box.height).toBeGreaterThan(0);
-          if (!i) continue;
-          const previous = boxes[i - 1];
-          if (width > 640) {
-            expect(Math.abs(box.y - previous.y)).toBeLessThan(2);
-            expect(box.x).toBeGreaterThanOrEqual(previous.x + previous.width - 1);
-          } else {
-            expect(box.y).toBeGreaterThanOrEqual(previous.y + previous.height - 1);
-            // The native knowledge button aligns to the right of the source field.
-            expect(Math.abs(box.x + box.width - previous.x - previous.width)).toBeLessThan(2);
-          }
-        }
-      }
+      const compact = await dock.evaluate(el => el.clientWidth < 44 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+      // In a narrow desktop dock the native source precedes the appended solution template.
+      const order = compact && width > 640
+        ? ['template', 'source', 'solution-template', 'knowledge']
+        : ['template', 'solution-template', 'source', 'knowledge'];
+      await checkGrid(note, order.map(cls => note.locator('.ticketmailer-note-' + cls)), compact ? 2 : 4);
     }
   });
 }

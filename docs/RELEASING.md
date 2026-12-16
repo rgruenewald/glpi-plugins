@@ -35,7 +35,9 @@ and 18764 (SP_HTTP_PORT and SP_MAIL_PORT). It tests only synthetic data and
 removes its own stack. Set SP_LEGACY_DIR to a trusted local agentnotifications
 source directory to include the original plugin lifecycle, modified-rule rejection
 and repeated migration/rollback test. Do not commit the legacy source.
-This does not replace Ticketmailer's release gates.
+The standalone Superpowers integration builds both packages in a temporary
+directory. It installs Superpowers alone before adding Ticketmailer to test
+coexistence. This does not replace Ticketmailer's release gates.
 
 ## Ticketmailer release contract
 
@@ -159,8 +161,23 @@ Local CI records monotonic durations and exit codes per step in the private
 `.cache/ci/run-*/timings/` directory and collects them in `summary.json` alongside
 wall-clock elapsed duration (`duration_seconds`, not the sum of overlapping steps).
 Command arguments are not recorded in timing files. PHPStan JSON stays separate
-from timing diagnostics. Each run builds into its own `package/` directory;
-standalone release builds and the publisher still use `dist/`.
+from timing diagnostics.
+
+Each full run builds and verifies one candidate per plugin in its own
+`package/` (Ticketmailer) and `superpowers/` directories. The run records both
+SHA-256 digests in `archives.sha256` and asset hashes in `summary.json` under
+`release_assets` and `superpowers_assets`. Each Ticketmailer shard and the
+Superpowers integration verify the packages they use, compare the digests
+before extraction and log them. A missing or changed candidate fails the
+run; workers never rebuild it. The standalone `scripts/ci integration` command
+prepares both candidates once before starting integrations. Offline packaging
+tests build their own disposable fixtures, never the CI candidates.
+
+The publisher copies only Ticketmailer's four verified assets from the CI run
+it just launched to `dist/` (or `--out`), compares their hashes with that run's
+summary and verifies the staged assets. It does not rebuild or accept an old
+run. Only the explicit dry-run-only `--skip-ci` path builds its own assets.
+Standalone Ticketmailer builds still default to `dist/`.
 
 In `all` mode, dependencies, package/contracts and the UI performance benchmark
 finish before the independent security, PHP-matrix and integration gates run
@@ -207,6 +224,14 @@ RELEASE_HTTP_PORT / RELEASE_MAIL_PORT. It removes only its own containers and da
 on exit. It downloads dependencies and browser binaries and needs Docker, Node/npm
 and Playwright host libraries. Install browser system dependencies explicitly when
 needed: npx playwright install --with-deps chromium.
+
+The isolated Ticketmailer shards check activation after installation and
+finish by deactivating and uninstalling Ticketmailer. The combined stack
+checks that deactivating either plugin leaves the other active. After
+reactivation and the optional legacy checks it uninstalls Ticketmailer,
+checks that Superpowers remains active, then removes Superpowers. Fresh
+GLPI processes check plugin status and schema retention on deactivation,
+and removal of plugin tables and configuration after uninstall.
 
 The migration fixture removes legacy columns from a fresh disposable schema,
 runs the real migrations twice, and compares columns to the clean installation.

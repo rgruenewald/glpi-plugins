@@ -576,8 +576,8 @@ const timelineActionSource = require("node:fs").readFileSync(
 );
 assert.match(
 	timelineActionSource,
-	/\$editor_id = 'ticketmailer-body-html-'[\s\S]*\$tickets_id[\s\S]*\$inline \? 'inline' : 'modal'/,
-	"inline and modal email editors have distinct TinyMCE IDs",
+	/\$editor_id = 'ticketmailer-body-html-'[\s\S]*\$tickets_id[\s\S]*\$inline \? 'inline' : 'page'/,
+	"inline and standalone email editors have distinct TinyMCE IDs",
 );
 assert.match(
 	composerSource,

@@ -18,7 +18,7 @@ test('releasing before the next frame saves only a visible split change', () => 
     const splitter = vm.runInNewContext(
         source.slice(source.indexOf('const splitKey'), source.indexOf('function stickyEdge')) + 'createSplitter(state)',
         {
-            state: { left: { style: { setProperty() {} } }, modal: { dataset: {} }, history: pane, panel: pane },
+            state: { left: { style: { setProperty() {} } }, entry: { dataset: {} }, history: pane, panel: pane },
             document: { createElement: () => bar },
             getComputedStyle: () => ({ fontSize: '16px', direction: 'ltr' }),
             sessionStorage: { getItem: () => stored, setItem(key, value) { stored = value; } },

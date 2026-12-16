@@ -478,9 +478,6 @@ msgstr "Schaltfläche Antworten anzeigen"
 msgid "Show Task button"
 msgstr "Schaltfläche Aufgabe anzeigen"
 
-msgid "Show Solution button"
-msgstr "Schaltfläche Lösung anzeigen"
-
 msgid "Show Document button"
 msgstr "Schaltfläche Dokument anzeigen"
 
@@ -501,9 +498,6 @@ msgstr "Ersetzte native Aktionen ausblenden."
 
 msgid "Create a task"
 msgstr "Eine Aufgabe erstellen"
-
-msgid "Solution"
-msgstr "Lösung"
 
 msgid "Document"
 msgstr "Dokument"
@@ -556,10 +550,6 @@ msgid "Solved"
 msgstr "Gelöst"
 
 #: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "This ticket is already solved."
-msgstr "Dieses Ticket ist bereits gelöst."
-
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
 msgid "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
 msgstr "Dieses Ticket ist gelöst oder geschlossen. Antworten und interne Notizen ändern den Status nicht. Verwenden Sie GLPI, um es ausdrücklich wieder zu öffnen."
 
@@ -598,11 +588,11 @@ msgstr "BCC ist in den E-Mail-Kopfzeilen verborgen, aber für alle sichtbar, die
 msgid "Unable to send email."
 msgstr "Die E-Mail konnte nicht gesendet werden."
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Timeline"
 msgstr "Verlauf"
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Draft"
 msgstr "Entwurf"
 
@@ -823,26 +813,8 @@ msgstr "Techniker"
 msgid "Ticket creation settings saved."
 msgstr "Einstellungen zur Ticketerstellung gespeichert."
 
-msgid "Combine replies and solutions; allow saving without recipients"
-msgstr "Antworten und Lösungen zusammenfassen, Speichern ohne Empfänger erlauben"
-
-msgid "Check recipients. History and embedded images require email delivery."
-msgstr "Empfänger prüfen. Verlauf und eingebettete Bilder erfordern den E-Mail-Versand."
-
-msgid "Saved without sending an email."
-msgstr "Ohne E-Mail-Versand gespeichert."
-
-msgid "Save incomplete. Check the ticket before trying again."
-msgstr "Speicherung unvollständig. Bitte vor einem erneuten Versuch das Ticket prüfen."
-
-msgid "Save"
-msgstr "Speichern"
-
 msgid "In progress"
 msgstr "In Bearbeitung"
-
-msgid "Visible on the ticket. No email will be sent."
-msgstr "Im Ticket öffentlich sichtbar. Es wird keine E-Mail versendet."
 
 #, php-format
 msgid "This plugin requires GLPI %1$s through %2$s (you have %3$s)."

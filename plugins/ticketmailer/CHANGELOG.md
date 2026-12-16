@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Email and native private notes share one ticket dock with separate text. Narrow layouts switch between the timeline and editor. No persistent drafts.
+* Removed the unified replies setting and public save without sending. Email requires a recipient.
+* Choose status separately: keep the current status or select waiting, assigned or solved where permitted. To send a solution, select Solved instead of using a separate plugin button. Task and Document still use native GLPI forms.
+
 ## [3.0.0]
 
 ### Breaking change

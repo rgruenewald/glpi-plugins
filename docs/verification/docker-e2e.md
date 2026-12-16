@@ -130,6 +130,26 @@ for direct Playwright runs. Inspect with
 CI keeps per-GLPI reports below its printed `.cache/ci/run-*` evidence directory,
 with traces in `glpi-<version>/artifacts/`; see [toolchain policy](toolchain.md).
 
+## Ticket dock acceptance checks
+
+Use synthetic tickets and check the ticket actions themselves. A direct visit to
+`front/compose.php` checks only the fallback page. Report which steps ran in a
+browser separately from unit probes and untested expectations.
+
+1. Open Email and Internal note from the ticket, first on a wide layout and then
+   on a narrow one. Both use the same dock without a modal. Switch between the
+   timeline and editor on narrow screens. Enter different markers in each mode,
+   switch twice and verify neither text is copied or lost while mounted.
+2. Clear all recipients. There must be no public save action. Reject an empty
+   recipient submission and any obsolete save request without SMTP, audit,
+   followup, solution or status change. Submit a native private note instead:
+   verify private visibility, no Ticketmailer audit and no composed email.
+3. Check unchanged, waiting, assigned and solved according to mode and rights.
+   Changing recipients must not change status. Send a solution via **Solved**:
+   expect one message, a public outbound followup and then a native solution.
+   There is no Ticketmailer Solution button. Check permitted native actions,
+   including Task and Document, independently.
+
 ## Persistence and reset
 
 `make stop PLUGIN=both` preserves volumes. Restart with `make dev PLUGIN=both`.

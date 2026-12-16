@@ -37,7 +37,7 @@ test('private text stays separate and discard requires confirmation even after h
   await reply.click();
   const mail = dock.locator('[data-ticketmailer-panel=email]').frameLocator('iframe').first().locator('body');
   const note = dock.locator('[data-ticketmailer-panel=internal_note]').frameLocator('iframe').first().locator('body');
-  const discard = dock.locator('[data-discard]');
+  const discard = dock.locator('[data-discard]:visible');
   await dock.locator('[value=internal_note]').check();
   await note.fill('Private draft only');
   await note.press('Space');
@@ -634,15 +634,16 @@ test('the actual work area controls the layout independently of viewport width',
   await expect(page.locator('#tabspanel')).toBeVisible();
 });
 
-test('solution entry opens the dock with the solved switch', async ({ page }) => {
+test('solution uses the shared status picker', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page);
   await openTicket(page);
-  await page.locator('.ticketmailer-action-dropdown .dropdown-toggle').click();
-  await page.locator('.ticketmailer-action-solution').click();
+  await expect(page.locator('.ticketmailer-action-solution')).toHaveCount(0);
+  await page.locator('.ticketmailer-action-reply').click();
   const dock = page.locator('#ticketmailer-dock');
   await expect(dock.locator('.ticketmailer-compose')).toBeVisible();
   await expect(page.locator('.modal.show')).toHaveCount(0);
+  await dock.locator('.ticketmailer-compose .ticketmailer-status select').selectOption('solved');
   await expect(dock.locator('[name=set_solved]')).toBeChecked();
   await expect(dock.locator('[data-delivery-mode][value=email]')).toBeChecked();
   await expect(page.locator('#tabspanel')).toBeHidden();
@@ -651,25 +652,37 @@ test('solution entry opens the dock with the solved switch', async ({ page }) =>
   await expect(dock).toHaveCount(0);
   await expect(page.locator('#tabspanel')).toBeVisible();
   await expect(page.locator('.itil-right-side')).toBeVisible();
-  await expect(page.locator('.ticketmailer-action-dropdown .dropdown-toggle')).toBeFocused();
+  await expect(page.locator('.ticketmailer-action-reply')).toBeFocused();
 });
 
-test('internal note entry keeps the existing modal', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await login(page);
-  await openTicket(page);
-  await page.locator('.ticketmailer-action-dropdown .dropdown-toggle').click();
-  await page.locator('.ticketmailer-action-internal_note').click();
-  await expect(page.locator('#ticketmailer-dock')).toHaveCount(0);
-  const modal = page.locator('.modal.show');
-  await expect(modal).toHaveCount(1);
-  await expect(modal.locator('[name=_ticketmailer_internal_note]')).toHaveCount(1);
-  await expect(modal.locator('[data-delivery-mode][value=internal_note]')).toBeChecked();
-  await expect(modal.locator('[data-ticketmailer-panel=internal_note] form')).toBeVisible();
-  await expect(page.locator('body')).not.toHaveClass(/ticketmailer-docking/);
-  await expect(page.locator('#tabspanel')).toBeVisible();
-  await expect(page.locator('.itil-right-side')).toBeVisible();
-});
+for (const width of [1440, 390]) {
+  test('direct note and answer retain separate inputs in one dock ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await login(page);
+    await openTicket(page);
+    const url = page.url();
+    const dock = page.locator('#ticketmailer-dock');
+    const note = dock.locator('[data-ticketmailer-panel=internal_note]');
+    await page.locator('.ticketmailer-action-internal_note').click();
+    await expect(dock.locator('[data-delivery-mode][value=internal_note]')).toBeChecked();
+    await expect(note.locator('[name=_ticketmailer_internal_note]')).toHaveCount(1);
+    await expect(page.locator('.modal.show, .modal-backdrop')).toHaveCount(0);
+    const body = note.frameLocator('iframe').first().locator('body');
+    await body.fill('Only for the team');
+    await note.locator('.ticketmailer-note-cancel').click();
+    await page.locator('.ticketmailer-action-reply').click();
+    await expect(dock.locator('[data-delivery-mode][value=email]')).toBeChecked();
+    await expect(dock.locator('[data-ticketmailer-panel=email]').frameLocator('iframe').first().locator('body')).not.toContainText('Only for the team');
+    await dock.locator('[name=subject]').fill('Shared workspace');
+    await dock.locator('[data-ticketmailer-dock-cancel]').click();
+    await page.locator('.ticketmailer-action-internal_note').click();
+    await expect(body).toHaveText('Only for the team');
+    await dock.locator('[data-delivery-mode][value=email]').check();
+    await expect(dock.locator('[name=subject]')).toHaveValue('Shared workspace');
+    await expect(page.locator('.ticketmailer-dock')).toHaveCount(1);
+    expect(page.url()).toBe(url);
+  });
+}
 
 test('mobile history and draft toggle keeps text, caret, recipients, attachment, status and position', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -816,7 +829,7 @@ test('knowledge base copies an article without replacing the private note', asyn
   }
 });
 
-test('unrecognised timeline layout falls back to the modal', async ({ page }) => {
+test('unrecognised timeline layout falls back to the protected form page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page);
   await openTicket(page);
@@ -827,15 +840,10 @@ test('unrecognised timeline layout falls back to the modal', async ({ page }) =>
   });
   await page.locator('.ticketmailer-action-reply').click();
   await expect(page.locator('#ticketmailer-dock')).toHaveCount(0);
-  const modal = page.locator('.modal.show');
-  await expect(modal).toHaveCount(1);
-  await expect(modal.locator('.ticketmailer-compose')).toBeVisible();
-  await expect(page.locator('body')).not.toHaveClass(/ticketmailer-docking/);
-  await expect(page.locator('#tabspanel')).toBeVisible();
-  await expect(page.locator('.itil-right-side')).toBeVisible();
-  const cancel = modal.locator('.ticketmailer-actions a[data-bs-dismiss=modal]');
-  await cancel.click();
-  await expect(modal).toHaveCount(0);
+  await expect(page).toHaveURL(/front\/compose\.php/);
+  await expect(page.locator('.ticketmailer-compose')).toBeVisible();
+  await expect(page.locator('.modal.show')).toHaveCount(0);
+  await page.locator('.ticketmailer-actions a[data-ticketmailer-dock-cancel]').click();
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
   await expect(page).toHaveURL(/ticket\.form\.php/);
 });

@@ -196,35 +196,33 @@ Related feature under verification: [Exclusive manual ticket creation](exclusive
 
 ## Approved extension: configurable ticket actions
 
-Optional unified replies (off by default) replace the Solution shortcut with the
-status selector and place Internal note beside Answer. This mode does not require
-another plugin. Only existing-ticket replies with explicit save intent and all
-three recipient fields present and empty may bypass SMTP. Such entries are public,
-not private notes. Reject invalid recipients, embedded images and email history on
-this path. Save an ordinary followup or, for Solved, a native ITILSolution. For a
-sent solution, record the outbound followup before adding the native solution.
-Suppress redundant GLPI notifications and never retry SMTP on status failure.
-Explicit status choices take precedence over recipient-dependent defaults.
+Ticketmailer offers Email and Internal note in one dock on the ticket page.
+Each action opens its own mode without a modal. Keep text and files separate
+across mode switches while mounted. Do not persist drafts. On narrow layouts
+switch between timeline and editor. Keep the direct compose page as a fallback.
+No configuration switch or second plugin is required for this workflow.
 
-In the default mode, the grouped plugin action bar has independently selectable Answer, Task, Solution,
-Document and Internal note buttons. Task/Document open native GLPI forms. Solution
-opens the plugin email modal with solved=true and waiting=false; Internal note
-opens the same modal with private-note mode selected. Native rights still apply.
-Enabled, permitted replacements suppress their native equivalents automatically
-through timeline descriptor overrides. Disabled replacements leave native actions
-available. No DOM/CSS native-action suppression is used.
+Email always requires a valid recipient (A4). Never accept a public save without
+sending, including a forged save request or a solution with no recipients.
+Internal note uses GLPI's native private ITILFollowup form and lifecycle, not
+Ticketmailer recipients, signature, audit, SMTP or outbound formatting.
+
+Task and Document open native GLPI forms. There is no Ticketmailer Solution
+button. Honor GLPI permissions for native actions, including Solution. Only
+suppress duplicate actions with enabled, permitted replacements through the
+supported timeline descriptors. Never use DOM/CSS for suppression.
 
 ### Approved status semantics
 
-- At the solution button's original position, solved tickets show a disabled
-  **Solved** button with **This ticket is already solved.** as a keyboard-accessible
-  tooltip. The configured solution-action visibility still applies.
+- Choose status separately from recipients and the send or add action. Accept at most
+  one transition permitted for that mode and profile: waiting, assigned or solved.
+  Changing recipients must not change the selected status or submission action.
 - Email and Internal note preserve the current status unless the user explicitly
   selects a permitted status action. In particular, native pending=0, requester
   followups and followup templates must not implicitly reopen a ticket.
 - The configured waiting default applies only to open tickets with a permitted
   transition to waiting. Waiting tickets stay waiting without another action;
-  solved/closed tickets have no waiting/solved switches. Explicit reopening uses
+  communication alone must not reopen solved or closed tickets. Explicit reopening uses
   GLPI's native workflow rather than an implicit communication side effect.
 - Before sending, check GLPI's actual followup CREATE permission, entity/read
   access, current status, and any selected status transition. Repeat server-side
@@ -233,6 +231,9 @@ available. No DOM/CSS native-action suppression is used.
 - Offer status actions only when GLPI permits them. Solving also requires native
   solution rights and required ticket fields. Recheck after SMTP before applying
   a selected status; report an incomplete status change without resending email.
+- For Email with Solved, record the sent followup before adding the native
+  ITILSolution. Do not solve on SMTP failure or incomplete recording. Suppress
+  duplicate notifications. Choosing a solution template alone never solves a ticket.
 - Native private-followup notifications remain governed by GLPI configuration.
 
 Answer templates, solution templates and followup source can be disabled separately
@@ -242,10 +243,9 @@ email in the ticket or selected sender entity, including recursive assignments
 from ancestor entities. Both recipient AJAX endpoints require an authorized ticket
 or a valid, authorized proactive compose context. Directory suggestions and their
 email addresses additionally require native GLPI user-read permission. Manual
-email input remains supported without that permission. Each modal open restores its button-specific mode.
+email input remains supported without that permission.
 
-Action labels are short and translated consistently (Answer, Task, Solution,
-Document, Internal note). The connected group uses native solid primary buttons.
-Settings group action switches, email-dialog controls and behavior separately.
+Action labels are short and translated consistently (Answer, Task, Document, Internal note). The connected group uses native solid primary buttons.
+Settings group action switches, editor controls and behavior separately.
 
-- New email exposes a Sender entity selector above To, listing entities authorized for the current agent profile with their configured email address. A global email-dialog setting selects whether entity labels show the full hierarchy (default) or only the entity’s own name; the configured email address remains visible in either mode. Selection determines ticket entity, sender and signature; the global active entity is unchanged. Informational creation/recipient/entity banners are omitted.
+- New email exposes a Sender entity selector above To, listing entities authorized for the current agent profile with their configured email address. A global editor setting selects whether entity labels show the full hierarchy (default) or only the entity’s own name; the configured email address remains visible in either mode. Selection determines ticket entity, sender and signature; the global active entity is unchanged. Informational creation/recipient/entity banners are omitted.

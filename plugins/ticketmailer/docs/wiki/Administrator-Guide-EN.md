@@ -18,7 +18,7 @@ Changing a sender entity rebuilds entity-specific defaults while preserving the 
 
 ## Global and entity settings
 
-Open the plugin configuration from GLPI plugin administration. Use **Save global settings** for **Replies and timeline**, ticket actions and email dialog controls. Under **Template by entity**, save each assignment separately. Choose **Inherit from parent** to use the parent entity’s template.
+Open the plugin configuration from GLPI plugin administration. Use **Save global settings** for **Replies and timeline**, ticket actions and email editor controls. Under **Template by entity**, save each assignment separately. Choose **Inherit from parent** to use the parent entity’s template.
 
 **Edit and save one section at a time.** Saving discards unsaved changes in other sections.
 
@@ -54,6 +54,8 @@ Policies are evaluated for the ticket’s entity and active profile. Precedence 
 
 Ticketmailer replaces native actions only through supported GLPI hooks. It neither patches core nor hides the native reply through DOM or CSS.
 
+Email and Internal note share the ticket dock without a separate setting or another plugin. The two texts stay separate and are not saved as drafts. Ticketmailer requires a recipient for email and cannot save a public entry without sending. Task and Document use native GLPI forms. Native actions, including Solution, depend on GLPI permissions.
+
 ## Templates, signatures and followup source
 
 Answer and solution templates copy text to the clipboard. Selecting one changes neither the email editor content nor the status.
@@ -75,7 +77,7 @@ The mailbox guard is **best effort**: aliases, forwarding, non-email logins, ina
 
 A successful email is represented by a standard GLPI followup containing recipients, full subject, message and secure attachment links. The followup is created with `_disablenotif=1`: the composed SMTP email is the recipient delivery, and the followup must not fan out another native email.
 
-Without a requested transition, replies and notes preserve the current ticket status. Waiting and Solved transitions require native lifecycle rights; Solved also requires the relevant mandatory fields. A stale form whose ticket status has changed is rejected before sending. An error after delivery is reported without an SMTP retry.
+Without a requested transition, replies and notes preserve the current ticket status. Waiting, assigned and solved depend on mode and native lifecycle rights. For email, Ticketmailer adds the native solution only after delivery and timeline recording, not via a separate plugin button. A stale form whose ticket status has changed is rejected before sending. An error after delivery is reported without an SMTP retry.
 
 Internal notes are native private followups, without the email recipient fields or send audit. **Native private-followup notifications can still apply** to authorized internal users. Do not promise that notes generate no notifications at all.
 

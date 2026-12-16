@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 
 const source = readFileSync(new URL('../public/js/overview.js', import.meta.url), 'utf8');
 
-function render({lang = 'en', saved, storage, action = '/front/ticket.php?criteria[0][link]=AND&criteria[0][field]=12&criteria[0][value]=open&sort[0]=19&start=20'} = {}) {
+function render({lang = 'en', saved, storage, view, action = '/front/ticket.php?criteria[0][link]=AND&criteria[0][field]=12&criteria[0][value]=open&sort[0]=19&start=20'} = {}) {
   const origin = 'https://glpi.invalid';
   const location = {origin, pathname: '/front/ticket.php', assign(url) { this.target = new URL(url, origin); }};
   const native = {
@@ -16,9 +16,14 @@ function render({lang = 'en', saved, storage, action = '/front/ticket.php?criter
       if (selector.includes('is_deleted')) return {value: '0'};
     },
   };
-  const output = {querySelector() {}, addEventListener() {}};
+  let now = 0;
+  let tick;
+  const output = {isConnected: true, querySelector(selector) { return selector === 'table.search-results'; }, addEventListener() {}};
   const container = {
-    querySelector(selector) { return selector === '.search-display-data' ? output : native; },
+    querySelector(selector) {
+      if (selector === '.search-display-data') return output;
+      if (selector.includes('form.search-form-container') && action) return native;
+    },
     prepend(form) { this.form = form; },
   };
   const document = {
@@ -35,13 +40,16 @@ function render({lang = 'en', saved, storage, action = '/front/ticket.php?criter
     },
   };
   runInNewContext(source, {
-    document, location, window: {}, URL, URLSearchParams, setInterval() {},
+    document, location, window: {jQuery: () => ({data: () => ({getView: () => view})})}, URL, URLSearchParams,
+    navigator: {onLine: true}, Date: {now: () => now},
+    setInterval(callback) { tick = callback; }, clearInterval() { tick = null; },
     sessionStorage: storage, MutationObserver: class { observe() {} },
   });
   const form = container.form;
   const [input, search, filter, reset] = form.children;
   return {
-    input, reset, location, search,
+    input, reset, location, search, filter,
+    idle() { now += 15000; tick?.(); },
     submit(term, grouped = false) {
       input.value = term;
       form.submit({submitter: grouped ? filter : search, preventDefault() {}});
@@ -88,4 +96,47 @@ test('empty input restores the original saved search', () => {
   assert.equal(result.location.target.pathname, '/front/savedsearch.php');
   assert.equal(result.location.target.searchParams.get('id'), '67');
   assert.equal(storage.size, 0);
+});
+
+test('missing or unrelated form disables filtering but still allows a global search', () => {
+  for (const action of [null, '/front/user.php?criteria[0][field]=2', 'https://other.invalid/front/ticket.php?criteria[0][field]=2', '/front/ticket.php']) {
+    const page = render({action});
+    assert.equal(page.filter.disabled, true);
+    assert.equal(page.submit('123').get('criteria[1][value]'), '123');
+  }
+});
+
+test('idle refresh requires history support and restores it even on a GLPI error', () => {
+  let attempts = 0;
+  const view = {refreshResults() { attempts++; throw new Error('incompatible API'); }};
+  const page = render({view});
+  page.idle();
+  assert.equal(attempts, 0);
+  view.push_history = true;
+  page.idle();
+  page.idle();
+  assert.equal(attempts, 1);
+  assert.equal(view.push_history, true);
+});
+
+const details = readFileSync(new URL('../public/js/details.js', import.meta.url), 'utf8');
+
+test('missing tab panes or unknown actions leave native navigation and footer alone', () => {
+  const main = {dataset: {bsToggle: 'tab', bsTarget: '#main'}, closest() {}, getAttribute: () => 'Ticket'};
+  const other = {...main, dataset: {bsToggle: 'tab', bsTarget: '#missing'}};
+  const content = {contains: pane => pane === main};
+  const tabs = {parentElement: {querySelector: () => content}, querySelector: () => main, querySelectorAll: () => [main, other]};
+  const document = {
+    documentElement: {lang: 'en'}, getElementById: id => id === 'main' ? main : null,
+    querySelector(selector) {
+      if (selector === '#navigationheader') return {querySelector() {}};
+      if (selector === '.card-tabs > #tabspanel') return tabs;
+      assert.fail('Unexpected DOM access: ' + selector);
+    },
+    createElement() { assert.fail('Must not replace native tabs'); },
+  };
+  const window = {bootstrap: {Dropdown() {}, Tab() {}}};
+  runInNewContext(details, {document, window});
+  other.dataset = {};
+  runInNewContext(details, {document, window});
 });

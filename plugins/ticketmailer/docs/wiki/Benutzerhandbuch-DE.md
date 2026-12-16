@@ -22,7 +22,7 @@ Die Bilder stammen als Beispiele aus der Testinstanz zu Version 2.4.0 mit synthe
 
 **Antworten** öffnet den E-Mail-Editor neben dem Ticketverlauf. Sie können beide Bereiche unabhängig voneinander scrollen. Ziehen Sie die Trennlinie oder verschieben Sie sie mit den Pfeiltasten. Ein Doppelklick oder die Eingabetaste stellt die ursprüngliche Aufteilung wieder her.
 
-Bei wenig Platz wechseln Sie zwischen **Verlauf** und **Entwurf**. Passt der Editor nicht in das Layout des Tickets, öffnet er sich als Dialog. Im angedockten Editor bleiben Ihre Eingaben mit **Editor ausblenden** auf der geöffneten Ticketseite erhalten. Mit **Eingaben verwerfen** löschen Sie sie nach Bestätigung. Laden Sie die Seite nicht neu, wenn Sie weiterschreiben möchten.
+Bei wenig Platz wechseln Sie zwischen Verlauf und Editor. Im angedockten Editor bleiben Ihre Eingaben mit **Editor ausblenden** auf der geöffneten Ticketseite erhalten. Mit **Eingaben verwerfen** löschen Sie sie nach Bestätigung. Laden Sie die Seite nicht neu, wenn Sie weiterschreiben möchten.
 
 ![Früherer E-Mail-Dialog mit Empfängern, Ticketkennung im Betreff, Editor, Anhängen und Statusschaltern](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/compose-de.png)
 
@@ -77,7 +77,7 @@ Private Ticketbeiträge und deren Dokumente bleiben ausgeschlossen. Prüfen Sie 
 
 ## 3. Interne Notizen und Moduswechsel
 
-Wechseln Sie im Editor zu **Interne Notiz** oder öffnen Sie die Aktion direkt im Ticket als Dialog, um das native GLPI-Formular für private Ticketbeiträge zu verwenden. Es enthält keine Ticketmailer-Empfängerfelder und keine automatisch erzeugte E-Mail-Signatur. Schreiben Sie die Notiz, fügen Sie bei Bedarf Dateien hinzu, prüfen Sie die Statusoptionen und wählen Sie **Interne Notiz hinzufügen**. Die Empfängerprüfung beginnt beim direkten Einstieg erst, wenn Sie zu **E-Mail** wechseln.
+Wählen Sie **Interne Notiz** direkt im Ticket oder wechseln Sie im Editor zu dieser Option. Das native GLPI-Formular für private Ticketbeiträge öffnet sich im selben Bereich wie die E-Mail. Es enthält keine Ticketmailer-Empfängerfelder und keine automatisch erzeugte E-Mail-Signatur. Schreiben Sie die Notiz, fügen Sie bei Bedarf Dateien hinzu, prüfen Sie die Statusoptionen und wählen Sie **Interne Notiz hinzufügen**. Die Empfängerprüfung beginnt beim direkten Einstieg erst, wenn Sie zu **E-Mail** wechseln.
 
 ![Früherer Dialog für eine interne Notiz mit nativem GLPI-Editor und der Aktion Hinzufügen](https://raw.githubusercontent.com/wiki/rgruenewald/glpi-plugins/images/current/internal-note-de.png)
 
@@ -91,13 +91,14 @@ Beim Wechsel zwischen E-Mail und interner Notiz bleiben die Eingaben und Anhäng
 
 ## 4. Ticketstatus wählen
 
-Wenn die einheitliche Antwortfunktion aktiv ist, wählen Sie den Status direkt unter **Antworten**. Ohne Empfänger können Sie einen Beitrag ausdrücklich ohne E-Mail speichern. Er ist öffentlich. Für vertrauliche Informationen wählen Sie **Interne Notiz**.
+Wählen Sie den Status getrennt von der Art des Beitrags. Eine E-Mail braucht mindestens einen Empfänger. Auch mit leeren Empfängerfeldern können Sie in Ticketmailer keinen öffentlichen Beitrag ohne Versand speichern. Für einen privaten Beitrag wechseln Sie zu **Interne Notiz** und schreiben den Text dort.
 
-Prüfen Sie **Status danach**, bevor Sie die E-Mail senden oder die Notiz hinzufügen:
+Prüfen Sie **Status danach**, bevor Sie die E-Mail senden oder die Notiz hinzufügen. Die Auswahl hängt vom Modus, dem Ticketstatus und Ihren Rechten ab:
 
 - **Unverändert** behält den aktuellen Status bei, auch bei gelösten oder geschlossenen Tickets, sofern GLPI Folgeeinträge erlaubt.
 - **Wartend** kann bei E-Mails je nach Einheit und persönlichen Einstellungen vorausgewählt sein. Wählen Sie stattdessen **Unverändert**, wenn Sie den Status beibehalten möchten.
-- **Gelöst** ist beim Einstieg über **Lösung** vorausgewählt. GLPI prüft Rechte, Pflichtfelder und zulässige Statuswechsel. Eine Lösungsvorlage allein löst das Ticket nicht.
+- Mit **In Bearbeitung** wechseln Sie zum Status Zugewiesen, sofern GLPI das erlaubt.
+- Um eine Lösung per E-Mail zu schicken, wählen Sie **Gelöst**. Erst nach dem Versand und dem Eintrag im Verlauf legt Ticketmailer die Lösung in GLPI an. Eine eigene Lösungsschaltfläche gibt es in Ticketmailer nicht. Die Auswahl einer Vorlage allein löst das Ticket nicht.
 
 Hat sich der Status seit dem Öffnen geändert, laden Sie das Formular vor dem Senden neu. Statusänderungen erfolgen nach erfolgreichem Versand oder Anlegen der Notiz. Ein SMTP-Fehler ändert den Status nicht. Scheitert der Statuswechsel erst nach Zustellung, wird die E-Mail nicht erneut gesendet.
 

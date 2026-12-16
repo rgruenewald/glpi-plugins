@@ -117,33 +117,24 @@ async function main() {
   assert.equal(await page.evaluate(()=>document.body.classList.contains('ticketmailer-compose-active')),false);
   await page.evaluate(()=>document.querySelector('#observed').remove());
 
-  // Bootstrap mounts the fallback modal outside the observed ticket subtree.
+ }
+ if(process.env.DOCK_CHECKS === '1') {
+  // A mounted or hidden dock must not suppress GLPI's native controls.
   await page.evaluate(() => {
    const host = document.createElement('main');
-   host.innerHTML = '<div id="itil-object-container"></div>';
+   host.innerHTML = '<div id="itil-object-container"><aside class="ticketmailer-dock"><form class="ticketmailer-compose">Message</form></aside></div>';
    document.body.append(host);
    window.ajaxComplete();
   });
-  const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  await settle();
-  await page.evaluate(() => {
-   const modal = document.createElement('div');
-   modal.id = 'external-modal';
-   modal.innerHTML = '<form class="ticketmailer-compose">Message</form>';
-   document.body.append(modal);
-   window.ajaxComplete();
-  });
-  await settle();
-  const active = () => page.evaluate(() => document.body.classList.contains('ticketmailer-compose-active'));
-  assert.equal(await active(), true);
-  for (const event of ['hidden.bs.modal', 'shown.bs.modal', 'hidden.bs.modal', 'ticketmailer:compose-mounted']) {
-   await page.evaluate(name => {
-    const modal = document.querySelector('#external-modal');
-    modal.hidden = name === 'hidden.bs.modal';
-    modal.dispatchEvent(new Event(name, { bubbles: true }));
-   }, event);
-   await settle();
-   assert.equal(await active(), event !== 'hidden.bs.modal', event);
+  for (const hidden of [false, true, false]) {
+   await page.evaluate(state => {
+    const dock = document.querySelector('#itil-object-container .ticketmailer-dock');
+    dock.hidden = state;
+    dock.dispatchEvent(new Event('ticketmailer:compose-mounted', { bubbles: true }));
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+   }, hidden);
+   assert.equal(await page.evaluate(() => document.body.classList.contains('ticketmailer-compose-active')), false);
+   assert.equal(await page.evaluate(() => document.querySelector('.ticketmailer-timeline-action').hidden), false);
   }
  }
  await setup();

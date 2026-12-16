@@ -52,7 +52,7 @@ Use a synthetic ticket and a controlled test mailbox, not customer data.
 - To defaults to requesters, CC to observers, BCC is empty.
 - Send one test message and verify it in the receiving mailbox.
 - Verify one corresponding email followup and the send log. The email followup must not cause an additional native notification.
-- If you use status switches, verify permitted transitions and that an unchecked switch preserves the status.
+- Open Email and Internal note in the same ticket dock. Verify that texts stay separate, **Unchanged** preserves status and only permitted transitions are available.
 - From 2.6.2 onwards, verify that a sent upload appears among the ticket’s documents and can be selected in another reply.
 
 Internal notes are different: native private-followup notifications may apply. Do not use a note test as proof that email replies suppress native notification delivery.
@@ -60,7 +60,7 @@ Internal notes are different: native private-followup notifications may apply. D
 ## Upgrade
 
 1. Read the [version notes](https://github.com/rgruenewald/glpi-plugins/wiki/Version-Notes-EN) and the [full changelog](https://github.com/rgruenewald/glpi-plugins/blob/main/plugins/ticketmailer/CHANGELOG.md).
-2. Back up the database and plugin files; schedule the update so nobody sends from an old open dialog.
+2. Back up the database and plugin files; schedule the update so nobody sends from an outdated form.
 3. Disable the plugin, replace its files with the new package, then run the **Update** action if GLPI offers it.
 4. Enable the plugin, refresh GLPI’s cache if required, and repeat the smoke checks above.
 

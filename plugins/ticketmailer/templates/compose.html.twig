@@ -86,6 +86,9 @@
   data-mailbox-matches="{{ mailbox_matches|json_encode|e('html_attr') }}">
     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="delivery_mode" value="email">
+    {% if not proactive %}
+        <p hidden role="alert" class="alert alert-danger" data-missing-recipient>{{ __('At least one recipient is required (To, CC, or BCC).', 'ticketmailer') }}</p>
+    {% endif %}
     <input type="hidden" name="tickets_id" value="{{ tickets_id }}">
     {% if proactive %}
       <input type="hidden" name="compose_token" value="{{ compose_token }}">
@@ -333,19 +336,13 @@
             </button>
         {% else %}
             <a href="{{ path('front/ticket.form.php?id=' ~ tickets_id) }}"
-               class="btn btn-secondary" data-bs-dismiss="modal">
+               class="btn btn-secondary" data-ticketmailer-dock-cancel>
                 {{ __('Cancel', 'ticketmailer') }}
             </a>
         {% endif %}
         {% endif %}
-        {% if unified_replies|default(false) and not proactive %}
-            <input type="hidden" name="reply_action" value="send"
-                   data-save-label="{{ __('Save', 'ticketmailer') }}"
-                   data-save-hint="{{ __('Visible on the ticket. No email will be sent.', 'ticketmailer') }}"
-                   data-default-waiting="{{ set_waiting and not errors ? 1 : 0 }}">
-            {% if can_assign_status|default(false) %}
-                <label hidden><input type="checkbox" name="set_assigned" value="1" {% if set_assigned|default(false) %}checked{% endif %}></label>
-            {% endif %}
+        {% if not proactive and can_assign_status|default(false) %}
+            <label hidden><input type="checkbox" name="set_assigned" value="1" {% if set_assigned|default(false) %}checked{% endif %}></label>
         {% endif %}
         {% if not proactive and can_set_waiting|default(false) %}<label class="form-check form-switch d-inline-flex align-items-center mb-0 px-2"
                title="{{ __('Set ticket status to waiting after sending.', 'ticketmailer') }}">
@@ -374,7 +371,6 @@
             {{ proactive ? __('Create ticket and send', 'ticketmailer') : __('Send email', 'ticketmailer') }}
         </button>
     </div>
-    {% if unified_replies|default(false) %}<div class="small text-secondary" data-save-hint-output role="status"></div>{% endif %}
 </form>
 </div>
 {% if native_followup_form %}

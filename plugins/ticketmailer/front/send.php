@@ -8,6 +8,12 @@ require_once __DIR__ . '/../inc/bootstrap.php';
 
 Session::checkLoginUser();
 
+if (($_POST['delivery_mode'] ?? 'email') !== 'email' || ($_POST['reply_action'] ?? 'send') !== 'send') {
+    $error = new \Glpi\Exception\Http\BadRequestHttpException();
+    $error->setMessageToDisplay(__('Unsupported delivery mode.', 'ticketmailer'));
+    throw $error;
+}
+
 $tickets_id = (int) ($_POST['tickets_id'] ?? 0);
 $ticket = new Ticket();
 $user_id = (int) Session::getLoginUserID();
@@ -42,47 +48,29 @@ if ($proactive_context !== null) {
     PluginTicketmailerProactive::enterEntity($proactive_context);
 }
 $web = PluginTicketmailerConfig::getWebDir();
-$delivery_mode = (string) ($_POST['delivery_mode'] ?? 'email');
-if ($delivery_mode !== 'email') {
-    $error = new \Glpi\Exception\Http\BadRequestHttpException();
-    $error->setMessageToDisplay(__('Unsupported delivery mode.', 'ticketmailer'));
-    throw $error;
-}
 $errors = [];
-$unified = $proactive_context === null && PluginTicketmailerConfig::unifiedReplies();
-if (($_POST['reply_action'] ?? '') === 'save' && !$unified) {
-    PluginTicketmailerConfig::displayRightError();
-}
 $submission = null;
 try {
-    $submission = PluginTicketmailerSubmission::fromPost($_POST, $proactive_context !== null, $unified);
+    $submission = PluginTicketmailerSubmission::fromPost($_POST, $proactive_context !== null);
     if ($submission->action !== PluginTicketmailerSubmission::CREATE) {
         $submission->validate($ticket);
     }
 } catch (InvalidArgumentException $error) {
     $errors[] = $error->getMessage();
 }
-$save_only = $submission?->action === PluginTicketmailerSubmission::SAVE;
-$new_conversation = $submission?->newConversation ?? false;
 $message = PluginTicketmailerComposer::readMessage($_POST, $tickets_id, $submission);
 $errors = array_merge($errors, $message['errors']);
 $recipients_to = $message['recipients_to'];
 $recipients_cc = $message['recipients_cc'];
-$recipients_bcc = $message['recipients_bcc'];
 $body_html = $message['body_html'];
 $selected_history_attachments = $message['selected_history_attachments'];
 
-$all_recipients = array_values(array_unique(array_merge(
-    $recipients_to,
-    $recipients_cc,
-    $recipients_bcc,
-)));
-$mailbox_matches = PluginTicketmailerMailboxGuard::findMatches($all_recipients);
 $mailbox_context = $proactive_context === null
     ? 'ticket:' . $tickets_id
     : 'new:' . $proactive_context['token'] . ':' . $proactive_context['entities_id'];
-$mailbox_override = PluginTicketmailerMailboxGuard::confirmed($_POST, $all_recipients, $mailbox_matches, $mailbox_context);
-$mailbox_evidence = PluginTicketmailerMailboxGuard::evidence($all_recipients, $mailbox_matches, $mailbox_context);
+$mailbox = PluginTicketmailerComposer::checkMailbox($_POST, $message, $mailbox_context);
+$mailbox_matches = $mailbox['mailbox_matches'];
+$mailbox_override = $mailbox['mailbox_override'];
 if ($mailbox_matches !== [] && !$mailbox_override) {
     $errors[] = sprintf(
         __('Recipient(s) match an active incoming mailbox login: %s. Confirm the override to send anyway. Aliases, forwarding, and non-email logins are not detected.', 'ticketmailer'),
@@ -98,11 +86,9 @@ if ($proactive_context === null && $selected_history_attachments !== []) {
     }
 }
 
-if (!$save_only) {
-    $sender = Config::getEmailSender((int) ($proactive_context['entities_id'] ?? $ticket->getField('entities_id')));
-    if (!filter_var($sender['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
-        $errors[] = __('No valid sender is configured for the ticket entity.', 'ticketmailer');
-    }
+$sender = Config::getEmailSender((int) ($proactive_context['entities_id'] ?? $ticket->getField('entities_id')));
+if (!filter_var($sender['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
+    $errors[] = __('No valid sender is configured for the ticket entity.', 'ticketmailer');
 }
 $ticket_files = GLPI_PLUGIN_DOC_DIR . '/ticketmailer/';
 $upload_root = $proactive_context === null
@@ -115,20 +101,8 @@ if ($proactive_context !== null) {
     $details = PluginTicketmailerTicketDetails::resolve((int) $proactive_context['entities_id'], (array) ($_POST['details'] ?? []), true, ['cc' => $recipients_cc !== []]);
     $errors = array_merge($errors, $details['errors']);
 }
-if (!$errors && $save_only) {
-    $error = PluginTicketmailerTicketupdate::save($ticket, $submission, $action, $body_html, $uploaded_attachments);
-    if ($error === null) {
-        Session::addMessageAfterRedirect(__('Saved without sending an email.', 'ticketmailer'), false, INFO);
-        Html::redirect(Ticket::getFormURLWithID($tickets_id));
-        exit;
-    }
-    $errors[] = $error;
-}
-if ($errors !== []) {
-    $values = compact(
-        'errors', 'body_html',
-        'uploaded_attachments', 'uploaded_images', 'mailbox_matches', 'mailbox_override', 'mailbox_evidence',
-    );
+if ($errors !== [] || $submission === null) {
+    $values = $mailbox + compact('errors', 'body_html', 'uploaded_attachments', 'uploaded_images');
     $values['subject'] = $message['human_subject'];
     $values['recipients_to_raw'] = $message['recipients_to_raw'];
     $values['recipients_cc_raw'] = $message['recipients_cc_raw'];
@@ -140,6 +114,8 @@ if ($errors !== []) {
         echo PluginTicketmailerComposeform::reply($ticket, $values + [
             'reply_token' => $action['token'],
             'editor_id' => 'body_html',
+            'form_id' => 'ticketmailer-compose',
+            'initial_mode' => 'email',
             'requesttypes_id' => $message['requesttypes_id'],
             'new_conversation' => !empty($_POST['new_conversation']),
             'include_history' => $message['include_history'],
@@ -169,48 +145,18 @@ if ($proactive_context !== null) {
         exit;
     }
     PluginTicketmailerProactive::adoptUploads($proactive_context, $tickets_id);
-    $signature = PluginTicketmailerConfig::contentForTicket($ticket)['signature'];
-    if ($signature !== '') {
-        $body_html .= '<div class="ticketmailer-signature">' . $signature . '</div>';
-    }
-}
-
-$subject = PluginTicketmailerConfig::assembleSubject($message['human_subject'], $tickets_id, $new_conversation);
-$attachments = $uploaded_attachments;
-$inline_images = $uploaded_images;
-$files_root = $ticket_files . $tickets_id;
-foreach ($attachments as $index => $attachment) {
-    $attachments[$index]['path'] = $files_root . '/' . $attachment['stored'];
-}
-foreach ($inline_images as $index => $image) {
-    $inline_images[$index]['path'] = $files_root . '/' . $image['stored'];
-}
-
-if ($message['include_history']) {
-    $body_html = PluginTicketmailerHistory::appendToMessage(
-        $body_html,
-        PluginTicketmailerHistory::render($ticket),
-    );
-}
-if ($proactive_context === null && $selected_history_attachments !== []) {
-    $attachments = array_merge(
-        $attachments,
-        PluginTicketmailerHistory::copySelectedAttachments($ticket, $selected_history_attachments),
-    );
 }
 
 try {
-    $payload = PluginTicketmailerComposer::build(
-        $tickets_id,
-        (int) Session::getLoginUserID(),
-        $recipients_to,
-        $recipients_cc,
-        $recipients_bcc,
-        $subject,
-        $body_html,
-        $attachments,
-        $inline_images,
+    $payload = PluginTicketmailerComposer::prepareDelivery(
+        $ticket, $submission, $message, $uploaded_attachments, $uploaded_images,
     );
+    if ($proactive_context === null && $selected_history_attachments !== []) {
+        $payload['attachments'] = array_merge(
+            $payload['attachments'],
+            PluginTicketmailerHistory::copySelectedAttachments($ticket, $selected_history_attachments),
+        );
+    }
 } catch (InvalidArgumentException $error) {
     Html::addErrorMessage($error->getMessage());
     Html::back();

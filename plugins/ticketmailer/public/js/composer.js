@@ -612,7 +612,7 @@
 					return;
 				}
 				delivery.dataset.ticketmailerInitialized = "true";
-				// Apply UI switches only to the private form mounted in our modal.
+				// Apply UI switches only to the private form mounted in our workspace.
                 [['showAnswerTemplates', 'itilfollowuptemplates_id'], ['showFollowupSource', 'requesttypes_id']].forEach(([setting, name]) => {
                     if (delivery.dataset[setting] === "0") {
                         delivery.querySelector('[data-ticketmailer-panel="internal_note"] [name="' + name + '"]')
@@ -640,17 +640,6 @@
 							);
 						}
 					});
-					var modal =
-						typeof delivery.closest === "function"
-							? delivery.closest(".modal")
-							: null;
-					var title = modal ? modal.querySelector(".modal-title") : null;
-					if (title) {
-						title.textContent =
-							selectedMode === "internal_note"
-								? delivery.dataset.noteTitle
-								: delivery.dataset.emailTitle;
-					}
 					var notePanel = delivery.querySelector(
 						'[data-ticketmailer-panel="internal_note"]',
 					);
@@ -771,9 +760,8 @@
 							cancel.className = "btn btn-secondary ticketmailer-note-cancel";
 							cancel.textContent = delivery.dataset.cancelLabel;
 							cancel.addEventListener("click", () => {
-								var modal = delivery.closest(".modal");
-								if (modal && typeof bootstrap !== "undefined") {
-									bootstrap.Modal.getOrCreateInstance(modal).hide();
+								if (!delivery.closest('.ticketmailer-dock') && !delivery.dataset.closeTarget) {
+									delivery.querySelector('[data-ticketmailer-dock-cancel]')?.click();
 								} else if (delivery.dataset.closeTarget) {
 									var inlineCancel = delivery.querySelector(
 										'[data-bs-toggle="collapse"][data-bs-target="' +

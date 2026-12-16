@@ -87,12 +87,13 @@ ROOT=. bash scripts/verify/score.sh
 
 ## Submission boundaries
 
-- `Composeform` builds the same dialog on open and after validation errors. `Composer` validates fields and uploads. `public/js/compose-recipients.js` owns recipient controls and collector warnings.
+- `Composeform` builds the same email form on open and after validation errors. `Composer` validates fields and uploads. `public/js/compose-recipients.js` owns recipient controls and collector warnings.
 - `History` quotes public message bodies without generated recipient headers or file links. An unrecognizable linked outbound entry is omitted, never replaced with an audit copy.
 
-- `Submission` resolves one action (reply, create or public save) and at most one target status. Revalidate at the point of mutation.
+- Email and Internal note share the ticket dock, with separate text and no persistent drafts. Narrow layouts switch between timeline and editor. The direct compose page is a fallback, not a modal entry point.
+- `Submission` resolves an email action (reply or create) and at most one target status. No public save without sending. Revalidate at the point of mutation.
 - `Actionstate` owns reply tokens, filesystem locks, persisted phases and expiry. `Proactive` owns sender selection and ticket creation.
-- `Ticketupdate` saves public entries transactionally and applies native status changes. Only `Sendservice` delivers email. `Deliveryresult` distinguishes acceptance, documentation and status change. Native private notes bypass both submission paths.
+- `Ticketupdate` applies permitted native status changes after email delivery and recording. Without a transition the status stays unchanged. Waiting, assigned and solved depend on mode and rights. Choosing Solved for an email requests a native solution, not a separate plugin action. Only `Sendservice` delivers email. `Deliveryresult` distinguishes acceptance, documentation and status change. Native private notes bypass the email pipeline.
 
 ## Manual ticket creation
 

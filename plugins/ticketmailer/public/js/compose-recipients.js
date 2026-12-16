@@ -194,7 +194,8 @@ window.ticketmailerRecipients = function ({ getAjaxCsrf, setAjaxCsrf, queueAjax,
 		function render() {
 			if (clear) clear.hidden = !recipients.length && !input.value;
 			value.value = recipients.map((recipient) => recipient.email).join(", ");
-			if (form.elements?.reply_action) form.dispatchEvent(new Event('ticketmailer:recipients'));
+            const missing = form.querySelector('[data-missing-recipient]');
+            if (recipients.length && missing) missing.hidden = true;
 			validateRecipients();
 			chips.replaceChildren();
 			recipients.forEach((recipient) => {
