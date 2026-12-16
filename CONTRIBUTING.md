@@ -12,7 +12,7 @@
 
 ## Development setup
 
-Use the bundled synthetic test stack:
+For parallel manual development, use [isolated worktrees and synthetic snapshots](docs/development/local-environment.md). For the shared test recipe, use the bundled synthetic test stack:
 
 ```bash
 scripts/dev up

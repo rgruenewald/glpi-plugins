@@ -137,6 +137,7 @@ build_packages() {
 
 gate_package_and_contracts() {
   echo "=== Gate: Package, Contracts, UI & Performance ==="
+  timed dev-contracts python3 -m unittest discover -s scripts/development -v
   timed wiki-links bash scripts/sync-wiki --dry-run
   timed superpowers-ui node --test plugins/superpowers/tests/*.test.mjs
   timed release-contracts python3 -m unittest discover -s plugins/superpowers/tests/release -v

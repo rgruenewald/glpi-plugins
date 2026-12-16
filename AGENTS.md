@@ -18,6 +18,11 @@ Read [CONTEXT.md](CONTEXT.md), the affected plugin’s AGENTS.md and CONTEXT.md,
   Cite checks and blockers; if ready, ask for approval. A recommendation alone
   never authorizes a merge.
 
+## Local development
+
+- Use [isolated worktree stacks](docs/development/local-environment.md) for parallel manual checks. Keep data-changing automated tests on disposable stacks, not a developer's stack or template.
+- Use synthetic scenarios. Never reset, replace or remove manually curated data without explicit approval. Test changes to development tooling with the corresponding lifecycle and isolation checks.
+
 ## After changes
 
 Run relevant plugin checks. For shared tooling changes, check all affected paths. Verify handbook changes with scripts/sync-wiki --dry-run. Do not publish without approval.
