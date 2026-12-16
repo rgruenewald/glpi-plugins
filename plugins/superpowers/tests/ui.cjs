@@ -100,7 +100,14 @@ async function check(browser) {
     expect(await y('[data-testid=last-update]')).toBeGreaterThan(await y('[data-glpi-kb-content]'));
   }
   await page.goto('/front/ticket.form.php?id=' + ticket);
-  await expect(page.locator('.sp-options')).toBeVisible();
+  const options = page.locator('.sp-options');
+  await expect(options).toBeVisible();
+  await options.locator('.dropdown-toggle').click();
+  await expect(options.locator('.dropdown-item').first()).toBeVisible();
+  const tabNames = await page.locator('#tabspanel [data-bs-toggle="tab"]').evaluateAll(links =>
+    links.map(link => (link.getAttribute('aria-label') || link.textContent).trim().replace(/\s+/g, ' ')));
+  for (const label of await options.locator('.dropdown-item').allTextContents()) expect(tabNames).toContain(label);
+  await page.keyboard.press('Escape');
   await expect(page.locator('#itil-footer')).toBeVisible();
   if (mode === 'both') {
     await page.locator('.ticketmailer-action-reply').click();
@@ -108,6 +115,11 @@ async function check(browser) {
   } else {
     await expect(page.locator('.ticketmailer-timeline-action')).toHaveCount(0);
     await expect(page.locator('#itil-footer button:visible').first()).toBeVisible();
+    // Simulate a changed GLPI tab contract after an AJAX update.
+    await page.locator('#tabspanel [data-bs-target^="#tab-Ticket_main-"]').first().evaluate(link => link.removeAttribute('data-bs-target'));
+    await expect(options).toBeHidden();
+    await expect(page.locator('#tabspanel')).toBeVisible();
+    await expect(page.locator('#itil-footer')).toBeVisible();
   }
 }
 

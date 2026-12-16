@@ -5,12 +5,14 @@ Strictly release-gated: default is dry-run mode (offline verification).
 Actual publishing to GitHub requires the explicit --publish flag.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -77,7 +79,7 @@ def verify_release_candidate(root: Path, expected_head: str) -> None:
 
 def check_gh_auth() -> tuple[bool, str]:
     """Check if GitHub CLI is installed and authenticated."""
-    if not shutil_which("gh"):
+    if not shutil.which("gh"):
         return False, "gh CLI not found on PATH"
     proc = subprocess.run(
         ["gh", "auth", "status"],
@@ -89,20 +91,25 @@ def check_gh_auth() -> tuple[bool, str]:
     return True, "authenticated"
 
 
-def shutil_which(cmd: str) -> bool:
-    import shutil
-    return shutil.which(cmd) is not None
-
-
-def run_local_ci(mode: str = "all", root: Path = ROOT) -> None:
+def run_local_ci(mode: str = "all", root: Path = ROOT) -> Path:
     """Run local CI gate before release."""
     ci_script = root / "scripts/ci"
     if not ci_script.is_file():
         raise RuntimeError(f"CI script not found at {ci_script}")
     print(f"Running local CI gate ({mode})...")
-    proc = subprocess.run(["bash", str(ci_script), mode], cwd=root)
+    proc = subprocess.run(["bash", str(ci_script), mode, "--print-run"], cwd=root, stdout=subprocess.PIPE, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"Local CI gate failed with exit code {proc.returncode}")
+    run = Path(proc.stdout.strip())
+    if run.parent != root / ".cache/ci" or not run.name.startswith("run-"):
+        raise RuntimeError("Missing CI run directory")
+    return run
+
+
+def check_asset_hashes(assets: list[Path], hashes: dict[str, str]) -> None:
+    for asset in assets:
+        if asset.is_symlink() or hashlib.sha256(asset.read_bytes()).hexdigest() != hashes[asset.name]:
+            raise ValueError(f"CI asset changed: {asset.name}")
 
 
 def plan_or_publish(
@@ -136,18 +143,9 @@ def plan_or_publish(
 
     # 3. Local CI verification
     if not skip_ci:
-        run_local_ci(ci_mode, root)
+        run = run_local_ci(ci_mode, root)
     if publish:
         verify_release_candidate(root, candidate_head)
-
-    # 4. Build and verify release assets
-    epoch_val = os.environ.get("SOURCE_DATE_EPOCH")
-    if epoch_val is None:
-        epoch_val = subprocess.check_output(
-            ["git", "show", "-s", "--format=%ct", "HEAD"], cwd=root, text=True
-        ).strip()
-    archive = release.build(root, out, int(epoch_val))
-    release.verify(root, out)
 
     expected_assets = [
         out / f"ticketmailer-{version}.tar.gz",
@@ -155,6 +153,25 @@ def plan_or_publish(
         out / "ticketmailer.spdx.json",
         out / "SHA256SUMS",
     ]
+    # Only an explicitly CI-free dry run builds locally. Otherwise stage the
+    # exact Ticketmailer bytes from this invocation, never an earlier run.
+    if skip_ci:
+        epoch = os.environ.get("SOURCE_DATE_EPOCH")
+        if epoch is None:
+            epoch = subprocess.check_output(["git", "show", "-s", "--format=%ct", "HEAD"], cwd=root)
+        release.build(root, out, int(epoch))
+    else:
+        report = json.loads((run / "summary.json").read_text())
+        if report["status"] != "passed" or report["mode"] != ci_mode:
+            raise RuntimeError("CI evidence does not match the requested gates")
+        hashes = report["release_assets"]
+        check_asset_hashes([run / "package" / asset.name for asset in expected_assets], hashes)
+        release.verify(root, run / "package")
+        release.prepare_output(out, version)
+        for asset in expected_assets:
+            shutil.copyfile(run / "package" / asset.name, asset)
+        check_asset_hashes(expected_assets, hashes)
+    release.verify(root, out)
     for asset in expected_assets:
         if not asset.is_file():
             raise FileNotFoundError(f"Missing expected asset: {asset}")
@@ -216,6 +233,7 @@ def plan_or_publish(
             str(notes_file),
         ]
         verify_release_candidate(root, candidate_head)
+        check_asset_hashes(expected_assets, hashes)
         subprocess.run(cmd, cwd=root, check=True)
         result["published"] = True
         print(f"Successfully published release {release_tag} to GitHub!")

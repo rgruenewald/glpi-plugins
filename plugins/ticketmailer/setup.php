@@ -63,7 +63,7 @@ function plugin_init_ticketmailer(): void
             }
             if ($page === 'ticket.form.php') {
                 $scripts[] = 'public/js/ticket-timeline.js';
-                $scripts[] = 'public/js/compose-modal.js';
+                $scripts[] = 'public/js/compose-entry.js';
                 $scripts[] = 'public/js/compose-dock.js';
             }
             $PLUGIN_HOOKS['add_javascript']['ticketmailer'] = $scripts;

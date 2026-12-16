@@ -16,8 +16,8 @@ Sichern Sie die Datenbank und die Plugindateien. Entpacken Sie das Verzeichnis s
 ## Module auswählen
 
 - **Navigation:** Ausgewählte Agentenprofile erhalten zusätzliche Verknüpfungen. Mit der Startoption öffnet sich einmal pro Sitzung die Ticketliste statt des Dashboards. Direktlinks mit Abfrageparametern bleiben erhalten.
-- **Ticketübersicht:** Gruppen gespeicherter Suchen sind anfangs geöffnet. Der Browser merkt sich geschlossene Gruppen. Sie können alle Tickets durchsuchen oder die aktuelle Ansicht filtern, Filter zurücksetzen, Einheiten auswählen und die Ergebnisse bei Inaktivität aktualisieren.
-- **Ticketdetails:** Agenten erhalten ein kompaktes Menü. Sind Ticketmailer-Aktionen vorhanden, nutzt das Menü diese. Andernfalls bleiben die GLPI-Funktionen verfügbar.
+- **Ticketübersicht:** Gruppen gespeicherter Suchen sind anfangs geöffnet. Der Browser merkt sich geschlossene Gruppen. Sie können alle Tickets durchsuchen oder die aktuelle Ansicht filtern, Filter zurücksetzen, Einheiten auswählen und die Ergebnisse bei Inaktivität aktualisieren. Wenn Superpowers das Suchformular nicht erkennt, verwenden Sie die Filter von GLPI.
+- **Ticketdetails:** Agenten wechseln über **Ticketoptionen** zwischen den GLPI-Reitern. Erkennt Superpowers die Reiter nicht, bleibt die normale Navigation sichtbar. Antworten, Aufgaben und Dokumente finden Sie direkt im Ticketverlauf. Das Menü übernimmt keine Aktionen aus Ticketmailer.
 - **Wissensdatenbank:** Hat der Artikel eine eigene H1-Überschrift, entfällt im Lesemodus der doppelte Titel. Angaben zur Aktualisierung stehen unter dem Artikel.
 - **Agentenbenachrichtigungen:** Prüfen Sie vor dem Einschalten die folgenden Hinweise zu E-Mail-Regeln.
 

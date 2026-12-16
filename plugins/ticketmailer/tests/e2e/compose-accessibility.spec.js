@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { compose, useComposeModalFallback } = require('./status-helpers');
+const { compose, openDock } = require('./status-helpers');
 
 async function login(page) {
   await page.goto('/');
@@ -9,41 +9,36 @@ async function login(page) {
   await expect(page.locator('#login_name')).toHaveCount(0);
 }
 
-for (const entry of ['dock', 'fallback modal']) {
- for (const mode of ['email', 'internal_note']) {
- test('Escape retains the ' + mode + ' draft in the ' + entry, async ({ page }) => {
-  const { ticket } = JSON.parse(compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '/usr/local/bin/e2e-fixture.php', 'basic'));
-  await login(page);
-  await page.goto('/front/ticket.form.php?id=' + ticket);
-  if (entry === 'fallback modal') await useComposeModalFallback(page);
-  const reply = page.locator('.ticketmailer-action-reply');
-  await reply.click();
-  const composer = page.locator(entry === 'dock' ? '#ticketmailer-dock' : '[data-ticketmailer-compose-modal][id$=_email]');
-  await composer.locator('[data-delivery-mode][value=' + mode + ']').check();
-  const body = composer.locator('[data-ticketmailer-panel=' + mode + ']').frameLocator('iframe').first().locator('body');
-  if (mode === 'email') {
-    await page.setViewportSize({ width: 1600, height: 1100 });
-    const options = composer.locator('.ticketmailer-options');
-    const trigger = options.locator('summary');
-    await trigger.click();
-    await body.click({ position: { x: 25, y: 15 } });
-    await expect(options).not.toHaveAttribute('open', '');
-    await trigger.click();
-    for (let i = 0; i < 10 && await options.evaluate(el => el.open); i++) {
-      await page.keyboard.press('Tab');
+for (const mode of ['email', 'internal_note']) {
+  test('Escape retains the ' + mode + ' draft in the dock', async ({ page }) => {
+    const { ticket } = JSON.parse(compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '/usr/local/bin/e2e-fixture.php', 'basic'));
+    await login(page);
+    await page.goto('/front/ticket.form.php?id=' + ticket);
+    const trigger = page.locator(mode === 'email' ? '.ticketmailer-action-reply' : '.ticketmailer-action-internal_note');
+    const composer = await openDock(page, mode);
+    const body = composer.locator('[data-ticketmailer-panel=' + mode + ']').frameLocator('iframe').first().locator('body');
+    if (mode === 'email') {
+      await page.setViewportSize({ width: 1600, height: 1100 });
+      const options = composer.locator('.ticketmailer-options');
+      const trigger = options.locator('summary');
+      await trigger.click();
+      await body.click({ position: { x: 25, y: 15 } });
+      await expect(options).not.toHaveAttribute('open', '');
+      await trigger.click();
+      for (let i = 0; i < 10 && await options.evaluate(el => el.open); i++) {
+        await page.keyboard.press('Tab');
+      }
+      await expect(options).not.toHaveAttribute('open', '');
+      await expect(composer).toBeVisible();
     }
-    await expect(options).not.toHaveAttribute('open', '');
-    await expect(composer).toBeVisible();
-  }
-  await body.fill('Synthetic retained text');
-  await body.press('Escape');
-  await expect(composer).toBeHidden();
-  if (entry === 'dock') await expect(reply).toBeFocused();
-  await reply.click();
-  await expect(composer.locator('[data-delivery-mode][value=' + mode + ']')).toBeChecked();
-  await expect(body).toContainText('Synthetic retained text');
- });
- }
+    await body.fill('Synthetic retained text');
+    await body.press('Escape');
+    await expect(composer).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(composer.locator('[data-delivery-mode][value=' + mode + ']')).toBeChecked();
+    await expect(body).toContainText('Synthetic retained text');
+  });
 }
 
 for (const theme of ['light', 'dark']) {

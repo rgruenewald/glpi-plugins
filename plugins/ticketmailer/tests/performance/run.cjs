@@ -9,7 +9,7 @@ fs.mkdirSync(output,{recursive:true});
 function measure(name,script,observerChecks,stylesheet) {
  const destination=path.join(output,name+'.json');
  const result=spawnSync(process.execPath,[path.join(root,'scripts/benchmark-ui.cjs'),pluginRoot,destination],{
-  cwd:root,stdio:'inherit',env:{...process.env,REPETITIONS:'9',TIMELINE_SCRIPT:script,UI_STYLESHEET:stylesheet,OBSERVER_CHECKS:observerChecks?'1':'0'}
+  cwd:root,stdio:'inherit',env:{...process.env,REPETITIONS:'9',TIMELINE_SCRIPT:script,UI_STYLESHEET:stylesheet,OBSERVER_CHECKS:observerChecks?'1':'0',DOCK_CHECKS:name==='candidate'?'1':'0'}
  });
  if(result.error)throw result.error;
  if(result.status!==0)throw new Error(name+' browser measurement failed (exit '+result.status+')');

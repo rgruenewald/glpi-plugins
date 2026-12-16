@@ -214,14 +214,18 @@ def check_archive(tar, members, expected):
             raise ValueError("Archive content differs: " + member.name)
 
 
+def prepare_output(out, version):
+    out.mkdir(parents=True, exist_ok=True)
+    expected = {"ticketmailer-" + version + ".tar.gz", "ticketmailer.xml", "ticketmailer.spdx.json", "SHA256SUMS"}
+    if any(p.name not in expected or p.is_symlink() or not p.is_file() for p in out.iterdir()):
+        raise ValueError("Output directory must be empty or contain only this release")
+
+
 def build(root, out, epoch):
     meta = check(root)
     if epoch < 0:
         raise ValueError("SOURCE_DATE_EPOCH must be non-negative")
-    out.mkdir(parents=True, exist_ok=True)
-    expected = {"ticketmailer-" + meta["version"] + ".tar.gz", "ticketmailer.xml", "ticketmailer.spdx.json", "SHA256SUMS"}
-    if any(p.name not in expected or p.is_symlink() or not p.is_file() for p in out.iterdir()):
-        raise ValueError("Output directory must be empty or contain only this release")
+    prepare_output(out, meta["version"])
     archive = out / ("ticketmailer-" + meta["version"] + ".tar.gz")
     write_archive(archive, {"ticketmailer/" + n: source for n, source in package_files(root).items()}, epoch)
     (out / "ticketmailer.xml").write_bytes(catalog(meta))

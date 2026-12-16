@@ -4,6 +4,10 @@
 
 These notes explain the behavior relevant to users and administrators since the previous wiki, which described 2.4.0. They are not a replacement for release artifacts or the full changelog. Check your installed version before assuming an unreleased feature is available.
 
+## Unreleased: replies in the ticket dock
+
+Email and native private notes use the same dock but keep separate text. The unified replies setting and public save without sending are gone. Choose status separately. To send a solution, choose **Solved** in Email mode instead of looking for a Ticketmailer Solution button.
+
 ## 3.0.0: GLPI 12 required
 
 Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0.

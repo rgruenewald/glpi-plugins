@@ -43,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 Html::header(__('Outbound email', 'ticketmailer'), $config_url, 'config', 'plugins');
 
 $settings = PluginTicketmailerConfig::forEntity(0);
-$settings['unified_replies'] = PluginTicketmailerConfig::unifiedReplies();
 echo '<div id="ticketmailer-settings" class="row g-3" data-discard="'
     . $escape(__('Saving this section will discard unsaved changes in other sections. Continue?', 'ticketmailer')) . '">';
 echo '<div class="col-12 col-xl-6"><form class="card" method="post" action="' . $escape($config_url) . '">';
@@ -57,10 +56,8 @@ $groups = [
         'timeline_newest_first' => __('Newest timeline entries first', 'ticketmailer'),
     ]],
     [__('Ticket actions', 'ticketmailer'), __('Choose which actions appear as buttons on the ticket. Other actions stay in the GLPI menu.', 'ticketmailer'), [
-        'unified_replies' => __('Combine replies and solutions; allow saving without recipients', 'ticketmailer'),
         'show_action_reply' => __('Answer', 'ticketmailer'),
         'show_action_task' => __('Task', 'ticketmailer'),
-        'show_action_solution' => __('Solution', 'ticketmailer'),
         'show_action_document' => __('Document', 'ticketmailer'),
         'show_action_internal_note' => __('Internal note', 'ticketmailer'),
     ]],

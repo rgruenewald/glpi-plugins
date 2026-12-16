@@ -29,7 +29,7 @@ final class SendserviceTest extends TestCase
 
     public function testNonMailAndConflictingActionsCannotReachAuditOrTransport(): void
     {
-        foreach (['save', 'conflict', 'assigned-conflict'] as $scenario) {
+        foreach (['save', 'create-save', 'solution-denied', 'solution-empty', 'conflict', 'assigned-conflict'] as $scenario) {
             $r = $this->probe($scenario);
             self::assertArrayHasKey('error', $r['result']);
             self::assertSame(0, $r['attempts']);
@@ -49,6 +49,36 @@ final class SendserviceTest extends TestCase
         self::assertTrue($assigned['result']['statusUpdated']);
         self::assertSame(2, $assigned['ticket_status']);
         self::assertFalse($this->probe('status-update-failure')['result']['statusUpdated']);
+    }
+
+    public function testSolvedUsesNativeSolutionOnlyAfterDocumentedDelivery(): void
+    {
+        $r = $this->probe('solution');
+        self::assertTrue($r['result']['statusUpdated']);
+        self::assertSame(5, $r['ticket_status']);
+        self::assertSame([], $r['updates']);
+        self::assertCount(1, $r['solutions']);
+        [$input, $audit] = $r['solutions'][0];
+        self::assertSame([['intent',7], ['smtp','sent'], ['timeline','recorded']], $audit);
+        self::assertSame(42, $input['items_id']);
+        self::assertSame('<p>Example</p>', $input['content']);
+        self::assertTrue($input['_disablenotif']);
+        self::assertTrue($input['_disable_auto_assign']);
+        foreach (['smtp-failure', 'timeline-failure'] as $scenario) {
+            self::assertSame([], $this->probe($scenario)['solutions']);
+        }
+    }
+
+    public function testSolutionFailureNeverFallsBackToDirectUpdateOrResends(): void
+    {
+        foreach (['solution-revoked', 'solution-throws'] as $scenario) {
+            $r = $this->probe($scenario);
+            self::assertSame(1, $r['attempts']);
+            self::assertTrue($r['result']['timelineRecorded']);
+            self::assertFalse($r['result']['statusUpdated']);
+            self::assertSame([], $r['updates']);
+            self::assertStringContainsString('Do not send the email again.', $r['messages'][0]);
+        }
     }
 
     public function testDeniedFollowupStopsBeforeAuditAndSmtp(): void

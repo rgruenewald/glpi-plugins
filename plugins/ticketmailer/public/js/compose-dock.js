@@ -36,13 +36,13 @@
     }
 
     function createSplitter(state) {
-        const { left, modal, history, panel } = state;
+        const { left, entry, history, panel } = state;
         const bar = document.createElement('div');
         bar.className = 'ticketmailer-dock-splitter';
         bar.tabIndex = 0;
         bar.setAttribute('role', 'separator');
         bar.setAttribute('aria-orientation', 'vertical');
-        bar.setAttribute('aria-label', modal.dataset.dockResizeLabel || modal.dataset.dockHistoryLabel);
+        bar.setAttribute('aria-label', entry.dataset.dockResizeLabel || entry.dataset.dockHistoryLabel);
         bar.setAttribute('aria-controls', 'ticketmailer-dock');
         bar.title = bar.getAttribute('aria-label');
         bar.innerHTML = '<i class="ti ti-grip-vertical" aria-hidden="true"></i>';
@@ -280,7 +280,7 @@
         });
         state.panel.remove();
         state.controls.remove();
-        drafts.delete(state.modal);
+        drafts.delete(state.entry);
     }
 
     function switchPanel(state, next) {
@@ -348,7 +348,7 @@
         focus.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     }
 
-    function open(left, history, trigger, modal, load) {
+    function open(left, history, trigger, entry, mount, fallback) {
         const panel = document.createElement('section');
         panel.className = 'ticketmailer-dock';
         panel.innerHTML = '<header class="ticketmailer-dock-header">'
@@ -357,20 +357,20 @@
             + '</header><div class="ticketmailer-dock-body">'
             + '<div class="spinner-border" aria-hidden="true"></div></div>';
         const title = panel.querySelector('h2');
-        title.id = modal.id + '-dock-title';
+        title.id = entry.id + '-dock-title';
         panel.setAttribute('aria-labelledby', title.id);
-        title.textContent = modal.querySelector('.modal-title').textContent;
+        title.textContent = entry.dataset.title;
         const dismiss = (button) => {
             button.type = 'button';
             button.className = 'btn-close';
-            button.setAttribute('aria-label', modal.dataset.dockCloseLabel);
+            button.setAttribute('aria-label', entry.dataset.dockCloseLabel);
             button.addEventListener('click', () => close());
             return button;
         };
         dismiss(panel.querySelector('.btn-close'));
         const controls = document.createElement('div');
         controls.className = 'ticketmailer-dock-switch';
-        const state = { left, history, modal, panel, controls, body: panel.querySelector('.ticketmailer-dock-body'),
+        const state = { left, history, entry, panel, controls, body: panel.querySelector('.ticketmailer-dock-body'),
             tabs: left.closest('.card-tabs'), siteHeader: document.querySelector('header.navbar.sticky-lg-top'),
             historyScroll: 0, draftScroll: 0, draftOffset: null, anchor: null,
             listeners: new AbortController() };
@@ -378,8 +378,8 @@
         state.desktopObserver = new ResizeObserver(() => {
             if (dock === state) fitDesktop(state);
         });
-        drafts.set(modal, state);
-        for (const [view, label] of [['history', modal.dataset.dockHistoryLabel], ['draft', modal.dataset.dockDraftLabel]]) {
+        drafts.set(entry, state);
+        for (const [view, label] of [['history', entry.dataset.dockHistoryLabel], ['draft', entry.dataset.dockDraftLabel]]) {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn ' + (view === 'draft' ? 'btn-primary' : 'btn-outline-secondary');
@@ -425,20 +425,11 @@
         panel.addEventListener('change', (event) => {
             if (event.target.matches('[data-delivery-mode]')) updateTitle();
         });
-        // Bootstrap's dismiss plugin listens on document and would look for a modal
-        // parent that the dock copy does not have. The modal host keeps the attribute.
-        panel.addEventListener('ticketmailer:compose-mounted', () => {
-            state.body.querySelectorAll('.ticketmailer-actions [data-bs-dismiss="modal"]').forEach((link) => {
-                link.removeAttribute('data-bs-dismiss');
-                link.dataset.ticketmailerDockCancel = '';
-            });
-        }, { signal: state.listeners.signal });
-
-        load(state.body).then(updateTitle).catch(() => {
-            if (drafts.get(modal) !== state) return;
-            const fallback = dock === state && left.isConnected && modal.isConnected;
+        mount(entry, state).then(updateTitle).catch(() => {
+            if (drafts.get(entry) !== state) return;
+            const active = dock === state && left.isConnected && entry.isConnected;
             destroy(state);
-            if (fallback) modal.dispatchEvent(new CustomEvent('ticketmailer:compose-fallback', { bubbles: true, detail: trigger }));
+            if (active) fallback(state.trigger);
         });
     }
 
@@ -456,25 +447,34 @@
         if (dock?.tabs && dock.tabs.contains(event.target) && event.target.closest('#tabspanel')) close(false);
     });
     document.addEventListener('ticketmailer:compose-open', (event) => {
-        const modal = event.target;
-        if (!modal.hasAttribute('data-ticketmailer-dock-entry') || modal.querySelector('.ticketmailer-compose')) return;
-        const { trigger, load } = event.detail;
+        const entry = event.target;
+        const { trigger, mount, fallback } = event.detail;
         const left = trigger.closest('#itil-object-container')?.querySelector('.itil-object > .itil-left-side');
         const history = left?.querySelector(':scope > .itil-timeline');
-        const draft = drafts.get(modal);
+        const draft = drafts.get(entry);
         if (draft && (draft.left !== left || draft.history !== history)) destroy(draft);
-        // Fail closed on markup variants: leave the modal in charge.
+        // Unknown GLPI layout: use the protected standalone page instead of nesting forms.
         if (!history?.querySelector('#new-itilobject-form') || left.closest('form')) return;
         event.preventDefault();
-        if (dock) return;
-        if (drafts.has(modal)) show(drafts.get(modal), trigger);
-        else open(left, history, trigger, modal, load);
+        if (!drafts.has(entry)) {
+            if (!dock) open(left, history, trigger, entry, mount, fallback);
+            return;
+        }
+        const state = drafts.get(entry);
+        if (dock && dock !== state) return;
+        if (!dock) show(state, trigger);
+        else {
+            state.trigger = trigger;
+            switchPanel(state, 'draft');
+        }
+        const input = state.body.querySelector('[data-delivery-mode][value="' + trigger.dataset.composeMode + '"]');
+        if (input && !input.checked) input.click();
     });
     $(document).on('show.bs.collapse', '#new-itilobject-form > .collapse', function () {
         if (dock?.history.contains(this) && dock.controls.getClientRects().length) switchPanel(dock, 'history');
     }).ajaxComplete(() => {
         drafts.forEach((state) => {
-            if (!state.modal.isConnected || !state.left.isConnected || !state.history.isConnected) destroy(state);
+            if (!state.entry.isConnected || !state.left.isConnected || !state.history.isConnected) destroy(state);
         });
     });
 })();

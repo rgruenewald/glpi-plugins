@@ -1,5 +1,5 @@
 <?php
-/** Native ticket changes, with a transaction only for a public entry without email. */
+/** Native status changes after successful email delivery and documentation. */
 final class PluginTicketmailerTicketupdate
 {
     private static ?ITILSolution $activeSolution = null;
@@ -24,6 +24,24 @@ final class PluginTicketmailerTicketupdate
         }
     }
 
+    private static function solutionInput(Ticket $ticket, string $body): array
+    {
+        return [
+            'itemtype' => Ticket::class,
+            'items_id' => (int) $ticket->getField('id'),
+            'content' => PluginTicketmailerTimeline::sanitizeHtml($body),
+            'solutiontypes_id' => 0,
+            '_disablenotif' => true,
+            '_disable_auto_assign' => true,
+        ];
+    }
+
+    public static function canAddSolution(Ticket $ticket, string $body): bool
+    {
+        $input = self::solutionInput($ticket, $body);
+        return (new ITILSolution())->can(-1, CREATE, $input);
+    }
+
     // ITILSolution owns the parent status, duplicate propagation and approval lifecycle.
     public static function applyStatus(Ticket $ticket, int $expected, int $target, ?string $solution): bool
     {
@@ -32,9 +50,11 @@ final class PluginTicketmailerTicketupdate
             || !PluginTicketmailerTimeline::canChangeStatus($ticket, $target)) {
             return false;
         }
-        if ($target === Ticket::SOLVED && $solution !== null) {
-            $input = ['itemtype' => Ticket::class, 'items_id' => $id, 'content' => PluginTicketmailerTimeline::sanitizeHtml($solution),
-                'solutiontypes_id' => 0, '_disablenotif' => true, '_disable_auto_assign' => true];
+        if ($target === Ticket::SOLVED) {
+            if ($solution === null) {
+                return false;
+            }
+            $input = self::solutionInput($ticket, $solution);
             $record = new ITILSolution();
             if (!$record->can(-1, CREATE, $input)) {
                 return false;
@@ -49,49 +69,5 @@ final class PluginTicketmailerTicketupdate
         }
         return $ticket->update(['id' => $id, 'status' => $target, '_disablenotif' => 1])
             && $ticket->getFromDB($id) && (int) $ticket->getField('status') === $target;
-    }
-
-    public static function save(Ticket $ticket, PluginTicketmailerSubmission $submission, array $action,
-        string $body_html, array $uploaded_attachments): ?string
-    {
-        global $DB;
-        if ($submission->action !== PluginTicketmailerSubmission::SAVE || $submission->expectedStatus === null) {
-            throw new LogicException('Expected a public entry on an existing ticket.');
-        }
-        $tickets_id = (int) $ticket->getField('id');
-        $expected = $submission->expectedStatus;
-        $target = $submission->target;
-        PluginTicketmailerActionstate::saveState($action, ['phase' => 'saving', 'tickets_id' => $tickets_id]);
-        $DB->beginTransaction();
-        try {
-            $submission->validate($ticket);
-            if ($uploaded_attachments) {
-                PluginTicketmailerHistory::attachOutboundDocuments($ticket, $uploaded_attachments, true);
-            }
-            if ($target === Ticket::SOLVED) {
-                $ok = self::applyStatus($ticket, $expected, $target, $submission->solution);
-            } else {
-                $followup = new ITILFollowup();
-                $ok = (bool) $followup->add(PluginTicketmailerTimeline::preserveStatus([
-                    'itemtype' => Ticket::class, 'items_id' => $tickets_id, 'users_id' => (int) Session::getLoginUserID(),
-                    'content' => PluginTicketmailerTimeline::sanitizeHtml($body_html), 'is_private' => 0,
-                    'requesttypes_id' => $submission->requestType, '_disablenotif' => 1,
-                ]));
-                if ($ok && $target !== null) {
-                    $ok = self::applyStatus($ticket, $expected, $target, null);
-                }
-            }
-            if (!$ok) {
-                throw new RuntimeException('Ticket update rejected.');
-            }
-        } catch (Throwable $failure) {
-            $DB->rollBack();
-            PluginTicketmailerActionstate::saveState($action, ['phase' => 'open', 'tickets_id' => $tickets_id]);
-            return $failure instanceof InvalidArgumentException ? $failure->getMessage()
-                : __('Save incomplete. Check the ticket before trying again.', 'ticketmailer');
-        }
-        $DB->commit();
-        PluginTicketmailerActionstate::saveState($action, ['phase' => 'saved', 'tickets_id' => $tickets_id]);
-        return null;
     }
 }

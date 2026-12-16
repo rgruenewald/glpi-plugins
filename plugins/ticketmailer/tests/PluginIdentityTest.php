@@ -54,7 +54,7 @@ final class PluginIdentityTest extends TestCase
                 '/glpi/plugins/ticketmailer/front/config.form.php' => ['settings'],
                 '/marketplace/ticketmailer/front/new.php' => ['proactive-images', 'compose-attachments', 'compose-recipients', 'composer', 'compose-workspace'],
                 '/plugins/ticketmailer/front/compose.php' => ['compose-attachments', 'compose-recipients', 'composer', 'compose-workspace'],
-                '/front/ticket.form.php?id=42' => ['compose-attachments', 'compose-recipients', 'composer', 'compose-workspace', 'ticket-timeline', 'compose-modal', 'compose-dock'],
+                '/front/ticket.form.php?id=42' => ['compose-attachments', 'compose-recipients', 'composer', 'compose-workspace', 'ticket-timeline', 'compose-entry', 'compose-dock'],
             ] as $uri => $scripts) {
                 $_SERVER['REQUEST_URI'] = $uri;
                 $GLOBALS['PLUGIN_HOOKS'] = [];

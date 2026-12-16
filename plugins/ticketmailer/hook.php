@@ -15,7 +15,10 @@ function plugin_ticketmailer_uninstall(): bool
     }
     $keys = array_keys(Config::getConfigurationValues('plugin:ticketmailer'));
     $policies = preg_grep('/^creation_[0-9]+_[0-9]+$/D', $keys);
-    Config::deleteConfigurationValues('plugin:ticketmailer', array_merge(array_keys(PluginTicketmailerConfig::interfaceOptions()), $policies));
+    // Older installations can still have keys retired with the shared workspace.
+    Config::deleteConfigurationValues('plugin:ticketmailer', array_merge(
+        array_keys(PluginTicketmailerConfig::interfaceOptions()), $policies, ['unified_replies', 'show_action_solution'],
+    ));
     unset($_SESSION['glpimenu'], $_SESSION['ticketmailer_creation_menu']);
     $files_root = GLPI_PLUGIN_DOC_DIR . '/ticketmailer';
     if (is_dir($files_root)) {

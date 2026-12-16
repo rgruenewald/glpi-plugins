@@ -52,7 +52,7 @@ Ein synthetisches Ticket und ein kontrolliertes Testpostfach verwenden, keine Ku
 - To enthält anfangs die Anforderer, CC die Beobachter, BCC ist leer.
 - Genau eine Testnachricht senden und im Zielpostfach prüfen.
 - Den zugehörigen E-Mail-Folgeeintrag und das Versandprotokoll prüfen. Der E-Mail-Folgeeintrag darf keine zusätzliche native Benachrichtigung auslösen.
-- Bei verwendeten Statusschaltern die erlaubten Wechsel prüfen. Ohne gewählten Wechsel muss der Status erhalten bleiben.
+- E-Mail und interne Notiz im selben Ticket öffnen. Prüfen, dass die Texte getrennt bleiben, **Unverändert** den Status erhält und nur erlaubte Wechsel möglich sind.
 - Ab 2.6.2 prüfen, ob ein gesendeter Upload als Ticketdokument erscheint und in einer weiteren Antwort auswählbar ist.
 
 Interne Notizen verhalten sich anders: Native Benachrichtigungen für private Folgeeinträge können gelten. Ein Notiztest belegt daher nicht die Unterdrückung nativer Benachrichtigungen bei E-Mail-Antworten.
@@ -60,7 +60,7 @@ Interne Notizen verhalten sich anders: Native Benachrichtigungen für private Fo
 ## Update
 
 1. [Versionshinweise](https://github.com/rgruenewald/glpi-plugins/wiki/Versionshinweise-DE) und [vollständiges Changelog](https://github.com/rgruenewald/glpi-plugins/blob/main/plugins/ticketmailer/CHANGELOG.md) lesen.
-2. Datenbank und Plugin-Dateien sichern. Das Update so planen, dass niemand aus einem alten geöffneten Dialog sendet.
+2. Datenbank und Plugin-Dateien sichern. Das Update so planen, dass niemand aus einem veralteten Formular sendet.
 3. Plugin deaktivieren, Dateien durch das neue Paket ersetzen und die Aktion **Aktualisieren** ausführen, falls GLPI sie anbietet.
 4. Plugin aktivieren, bei Bedarf den GLPI-Cache aktualisieren und die obigen Prüfungen wiederholen.
 

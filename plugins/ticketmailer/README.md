@@ -22,7 +22,7 @@ A ticket reply often needs more than a notification: the right recipients, a cle
 
 ## From ticket to email
 
-Open a ticket and select **Email reply** or **Answer**. Write beside the timeline, or switch between **Timeline** and **Draft** on narrow screens. Check recipients, attachments and **Status afterwards**, then select **Send email** once. The **Email delivery log** shows SMTP delivery and timeline recording separately.
+Open a ticket and select **Email reply** or **Answer**. Write beside the timeline, or switch between the timeline and editor on narrow screens. Check recipients, attachments and **Status afterwards**, then select **Send email** once. The **Email delivery log** shows SMTP delivery and timeline recording separately.
 
 <p align="center">
   <img src="assets/readme/email-compose-current.png" width="960" alt="Ticketmailer email composer in GLPI showing To, CC, BCC, subject, rich-text editor, public ticket history option, attachments, and Send action">
@@ -35,7 +35,8 @@ Open a ticket and select **Email reply** or **Answer**. Write beside the timelin
 - **A full email composer:** GLPI's built-in rich-text editor, inline images, normal attachments, and To/CC/BCC, with up to 50 entries combined. Ticket replies can use BCC alone; **New email** requires at least one To recipient.
 - **Relevant ticket context:** optionally append public ticket history and select attachments from the ticket or public followups. Private followups and their documents are never offered or sent.
 - **Start a conversation, too:** use **Assistance → New email** to create a ticket and send a proactive message in one workflow. The ticket description starts with a single period (`.`) to satisfy required-description fields; the email body is recorded in the timeline.
-- **Email or internal note:** choose Email by default, or switch to GLPI's native private-followup form for an internal note. GLPI's configured native followup notifications remain unchanged.
+- **Email or internal note:** the same dock keeps the two texts separate while the page stays open. Email requires a recipient. Ticketmailer cannot save a public reply without sending it. Internal notes use GLPI's native private followup and its configured notifications.
+- **Ticket status:** keep the current status or choose a permitted transition separately. To send a solution, choose **Solved** in Email mode. Ticketmailer records the email before adding the native solution.
 - **Ticket-aware subjects:** keep the ticket routing marker, or explicitly start a new conversation with a warning that replies may create a new ticket.
 - **Fit your team's workflow:** entity-specific ticket templates, entity/profile reply policies, and English and German interfaces.
 - **Visible delivery outcomes:** a durable audit intent before SMTP, one send attempt, and distinct SMTP and timeline outcomes. No automatic resend.

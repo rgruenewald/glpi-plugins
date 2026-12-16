@@ -67,9 +67,11 @@ Speichern Sie globale Vorgaben mit **Global speichern**. Unter **Vorlage je Einh
 - **Neueste Ticketeinträge zuerst:** standardmäßig aktiviert.
 - **Native GLPI-Antwortaktion ausblenden:** standardmäßig deaktiviert. Die Ersetzung verwendet GLPIs unterstützten Timeline-Hook, keine reine CSS-/DOM-Verdeckung. Das native Formular für interne Notizen bleibt erhalten.
 
-### Schaltflächen und Dialogfelder
+### Ticketaktionen und Editor
 
-Die globale Konfiguration gruppiert Antworten und Ticketverlauf, Ticketaktionen und E-Mail-Dialog. Unter anderem sind E-Mail-/Antwort-, Lösungs-, Interne-Notiz-, Aufgaben- und Dokumentaktionen sowie Antwortvorlagen, Lösungsvorlagen, Quelle und Wissensdatenbank steuerbar. Aktivierte Ersetzungen entfernen doppelte native Menüeinträge über GLPI-Deskriptoren. Deaktivierte Ersetzungen lassen die nativen Einträge bestehen.
+**Antworten** und **Interne Notiz** öffnen denselben Editorbereich im Ticket. Bei wenig Platz wechseln Sie zwischen Verlauf und Editor. Die Texte bleiben beim Wechsel getrennt und werden nicht dauerhaft als Entwürfe gespeichert. Aufgabe und Dokument öffnen native GLPI-Formulare. Für native Aktionen gelten die GLPI-Rechte. Es gibt keinen Schalter für einheitliche Antworten mehr.
+
+Ticketmailer speichert keinen öffentlichen Beitrag ohne E-Mail-Versand. Wählen Sie den Status getrennt: aktuellen Status beibehalten oder je nach Modus und Berechtigung auf Wartend, Zugewiesen oder Gelöst wechseln. Für eine Lösung wählen Sie bei der E-Mail **Status danach → Gelöst**. Eine eigene Lösungsschaltfläche hat Ticketmailer nicht.
 
 Auch das private Notizformular berücksichtigt die Schalter für Antwortvorlagen und Quelle. Die Schalter liegen im GLPI-Plugin-Konfigurationsbereich; dafür ist keine eigene Schemamigration nötig.
 

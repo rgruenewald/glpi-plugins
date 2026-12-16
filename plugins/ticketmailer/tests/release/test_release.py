@@ -1,4 +1,5 @@
 """Offline contract tests for the release tooling (stdlib only)."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -85,6 +86,32 @@ class ReleaseTest(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def make_run(self):
+        run = Path(self.tmp.name) / 'run'
+        package = run / 'package'
+        release.build(self.root, package, 1700000000)
+        hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in package.iterdir()}
+        (run / 'summary.json').write_text(json.dumps({
+            'mode': 'all', 'status': 'passed', 'release_assets': hashes,
+        }))
+        return run
+
+    def test_publisher_stages_only_current_verified_bytes(self):
+        spec = importlib.util.spec_from_file_location('publish', ROOT / 'scripts/release/publish.py')
+        publisher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publisher)
+        run = self.make_run()
+        with (patch.object(publisher, 'run_local_ci', return_value=run),
+              patch.object(publisher, 'check_gh_auth', return_value=(False, 'offline')),
+              patch.object(publisher.release, 'build', side_effect=AssertionError('unexpected rebuild'))):
+            publisher.plan_or_publish(self.root, self.out, allow_dirty=True)
+            self.assertEqual({p.name: p.read_bytes() for p in self.out.iterdir()},
+                             {p.name: p.read_bytes() for p in (run / 'package').iterdir()})
+            # Even a valid, re-checksummed package built with another epoch is not the tested one.
+            release.build(self.root, run / 'package', 1700000001)
+            with self.assertRaisesRegex(ValueError, 'CI asset changed'):
+                publisher.plan_or_publish(self.root, self.out, allow_dirty=True)
 
     def test_checked_in_versions_agree(self):
         meta = release.check(self.root)
@@ -270,7 +297,9 @@ class ReleaseTest(unittest.TestCase):
                                          cwd=self.root, check=True)
 
                     def ci(*args):
+                        run = self.make_run()
                         if stage == 'after_ci': change()
+                        return run
 
                     def notes(*args):
                         result = original_notes(*args)

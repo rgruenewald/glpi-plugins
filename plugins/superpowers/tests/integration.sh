@@ -21,6 +21,7 @@ cleanup() {
 }
 php() { dc exec -T --user www-data glpi php "$@"; }
 plugin() { local op=$1; shift; php bin/console --no-interaction "plugin:$op" "$@"; }
+lifecycle() { php -- "$@" < scripts/release/lifecycle.php; }
 install() {
     plugin install "$1" --username=glpi
     plugin activate "$1"
@@ -30,21 +31,36 @@ queue() { php /opt/superpowers-tests/queue.php "$1"; }
 
 dc config -q >/dev/null 2>&1
 trap cleanup EXIT
-python3 scripts/release/release.py build --out "$work/mail"
-archive=$(python3 scripts/release/superpowers.py build --out "$work/tools")
-python3 scripts/release/superpowers.py verify --out "$work/tools"
-tar -xzf "$archive" -C "$SP_PACKAGES"
+source scripts/release/extract.sh
+if [[ $# == 0 ]]; then
+    RELEASE_ASSET_DIR="$work/mail"
+    SUPERPOWERS_ASSET_DIR="$work/tools"
+    unset RELEASE_ARCHIVE_HASHES
+    python3 scripts/release/release.py build --out "$RELEASE_ASSET_DIR"
+    python3 scripts/release/superpowers.py build --out "$SUPERPOWERS_ASSET_DIR"
+elif [[ $* != --ci ]]; then
+    echo "Usage: $0 [--ci]" >&2
+    exit 2
+else
+    test -s "${RELEASE_ARCHIVE_HASHES:?CI archive hashes required}"
+fi
+archive=$(python3 scripts/release/superpowers.py verify --out "$SUPERPOWERS_ASSET_DIR")
+extract_package "$archive" "$SP_PACKAGES"
 [[ ! -e $SP_PACKAGES/ticketmailer ]]
 dc up -d --build --wait --wait-timeout 120 >"$work/start.log" 2>&1
 install superpowers
+lifecycle superpowers:active
 SP_FIXTURE=$(php /opt/superpowers-tests/fixture.php)
 export SP_FIXTURE
 ui on
 queue off
-tar -xzf "$work"/mail/ticketmailer-*.tar.gz -C "$SP_PACKAGES"
+python3 scripts/release/release.py verify --out "$RELEASE_ASSET_DIR"
+extract_package "$RELEASE_ASSET_DIR/ticketmailer-$(<plugins/ticketmailer/VERSION).tar.gz" "$SP_PACKAGES"
 install ticketmailer
+lifecycle superpowers:active ticketmailer:active
 ui both
 plugin deactivate ticketmailer
+lifecycle ticketmailer:disabled superpowers:active
 ui fallback
 plugin activate ticketmailer
 ui disable
@@ -52,10 +68,11 @@ queue enable
 queue on
 ui preferences
 plugin deactivate superpowers
+lifecycle superpowers:disabled ticketmailer:active
 ui off
 plugin activate superpowers
 queue on
-php -r 'require "vendor/autoload.php"; (new Glpi\Kernel\Kernel())->boot(); if (!Plugin::isPluginActive("ticketmailer") || !Plugin::isPluginActive("superpowers")) exit(1);'
+lifecycle superpowers:active ticketmailer:active
 if [[ -n ${SP_LEGACY_DIR:-} ]]; then
     fixture() { php /opt/superpowers-tests/legacy.php "$1"; }
     transition() { php plugins/superpowers/bin/legacy.php agentnotifications "$1" --offline; }
@@ -80,4 +97,11 @@ if [[ -n ${SP_LEGACY_DIR:-} ]]; then
     transition switch
     fixture verify
 fi
+plugin deactivate ticketmailer
+plugin uninstall ticketmailer
+lifecycle ticketmailer:uninstalled superpowers:active
+plugin deactivate superpowers
+lifecycle superpowers:disabled
+plugin uninstall superpowers
+lifecycle superpowers:uninstalled ticketmailer:uninstalled
 echo 'Packaged Superpowers integration OK'

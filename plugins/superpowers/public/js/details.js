@@ -22,7 +22,23 @@
     const header = document.querySelector('#navigationheader');
     const tabs = document.querySelector('.card-tabs > #tabspanel');
     const main = tabs?.querySelector('[data-bs-target^="#tab-Ticket_main-"]');
-    if (!window.bootstrap?.Dropdown || !header || !main || header.querySelector('.sp-options')) return;
+    const content = tabs?.parentElement.querySelector(':scope > .tab-content');
+    if (typeof window.bootstrap?.Dropdown !== 'function' || typeof window.bootstrap?.Tab !== 'function'
+      || !header || !main || !content || header.querySelector('.sp-options')) return;
+    const available = link => !link.closest('[hidden], .nav-item.d-none, .nav-link.d-none, .disabled, [aria-disabled=true], [disabled]');
+    const name = link => (link.getAttribute('aria-label') || link.textContent).trim().replace(/\s+/g, ' ');
+    const links = () => [...tabs.querySelectorAll('a, button')].filter(available);
+    const supported = link => {
+      if (!name(link) || link.dataset.bsToggle !== 'tab') return false;
+      if (link.dataset.showAllTabs === 'true') return true;
+      const target = link.dataset.bsTarget;
+      return target?.startsWith('#') && content.contains(document.getElementById(target.slice(1)));
+    };
+    const canCompact = () => {
+      const items = links();
+      return items.includes(main) && items.length > 1 && items.every(supported);
+    };
+    if (!canCompact()) return;
     const wrapper = element('div', 'dropdown sp-options');
     const toggle = button(t('Ticket options', 'Ticketoptionen'), 'btn btn-sm btn-outline-secondary dropdown-toggle');
     toggle.dataset.bsToggle = 'dropdown';
@@ -30,13 +46,15 @@
     const list = element('div', 'dropdown-menu dropdown-menu-end');
     wrapper.append(toggle, list);
     header.append(wrapper);
-    tabs.classList.add('sp-tabs');
     const back = button(t('‹ Back to ticket', '‹ Zum Ticket'), 'btn btn-sm btn-outline-secondary sp-back');
     back.addEventListener('click', () => main.click());
     wrapper.before(back);
     const current = () => main.classList.contains('active');
     const sync = () => {
-      back.hidden = current();
+      const compact = canCompact();
+      tabs.classList.toggle('sp-tabs', compact);
+      wrapper.hidden = !compact;
+      back.hidden = !compact || current();
       if (!current()) return;
       const card = document.querySelector('#itil-object-container');
       const heading = card?.querySelector('.ITILContent .read-only-content > .card-title.card-header');
@@ -45,10 +63,14 @@
         heading.hidden = !!title && !!header.querySelector('h1')?.textContent.includes(title);
       }
       const panel = card?.querySelector('.itil-right-side #item-main');
-      if (!panel || panel.querySelector('.sp-fields-toggle')) return;
-      const fields = [...panel.querySelectorAll('.form-field[data-testid]')].filter(field =>
-        /^form-field-(date|type|itilcategories_id|requesttypes_id|urgency|impact|priority|locations_id|actiontime|externalid)$/.test(field.dataset.testid)
-        && !field.querySelector('[required], [aria-required=true], .required, .is-invalid'));
+      const body = panel?.querySelector('.accordion-body');
+      if (!body || panel.querySelector('.sp-fields-toggle')) return;
+      const fields = [...body.querySelectorAll('.form-field')].filter(field => {
+        if (field.querySelector('[required], [aria-required=true], .required, .is-invalid')) return false;
+        const inputs = field.querySelectorAll('input[name], select[name], textarea[name]');
+        return inputs.length && [...inputs].every(input =>
+          /^(date|type|itilcategories_id|requesttypes_id|urgency|impact|priority|locations_id|actiontime|externalid)$/.test(input.name));
+      });
       if (fields.length) {
         const details = button(t('More details', 'Weitere Angaben'), 'btn btn-sm btn-link sp-fields-toggle');
         details.setAttribute('aria-expanded', 'false');
@@ -59,40 +81,32 @@
         };
         details.addEventListener('click', () => show(panel.classList.contains('sp-fields-compact')));
         panel.addEventListener('invalid', () => show(true), true);
-        panel.querySelector('.accordion-body')?.append(details);
+        body.append(details);
         if (details.isConnected) show(false);
       }
       const actors = card.querySelector('#actors.collapse:not(.show)');
-      if (actors) window.bootstrap?.Collapse?.getOrCreateInstance(actors, {toggle: false}).show();
+      if (actors) window.bootstrap.Collapse?.getOrCreateInstance?.(actors, {toggle: false})?.show?.();
     };
     tabs.addEventListener('shown.bs.tab', sync);
-    const content = tabs.parentElement.querySelector('.tab-content');
-    if (content) new MutationObserver(sync).observe(content, {childList: true, subtree: true});
-    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(content, {childList: true, subtree: true});
+    observer.observe(tabs, {childList: true, subtree: true, attributes: true,
+      attributeFilter: ['class', 'hidden', 'disabled', 'aria-disabled', 'data-bs-target', 'data-bs-toggle']});
     toggle.addEventListener('show.bs.dropdown', () => {
       list.replaceChildren();
       const footerTop = document.querySelector('#itil-footer')?.getBoundingClientRect().top || innerHeight;
       const room = Math.min(innerHeight, footerTop) - toggle.getBoundingClientRect().bottom - 12;
       list.style.setProperty('--sp-room', Math.max(130, room) + 'px');
-      const add = (target, label) => {
-        if (!target || target.hidden || target.disabled || target.matches('.disabled, [aria-disabled=true]')) return;
-        const entry = button(label, 'dropdown-item');
-        entry.addEventListener('click', () => target.click());
+      for (const link of links()) {
+        if (link === main || link.classList.contains('active')) continue;
+        const entry = button(name(link), 'dropdown-item');
+        entry.addEventListener('click', () => {
+          if (tabs.contains(link) && available(link)) link.click();
+        });
         list.append(entry);
-      };
-      // Only offer shortcuts to actions already supplied by Ticketmailer.
-      // Leave GLPI's footer and reply controls intact in every mode.
-      const footer = current() && document.querySelector('#itil-footer:has([data-ticket-actions=compact])');
-      if (footer && !footer.querySelector('.ticketmailer-timeline-action[hidden], .main-actions[style*="display: none"]')) {
-        add(footer.querySelector('.ticketmailer-action-task'), t('Add task', 'Aufgabe hinzufügen'));
-        add(footer.querySelector('.ticketmailer-action-document'), t('Add document', 'Dokument hinzufügen'));
-      }
-      for (const link of tabs.querySelectorAll('.nav-link:not(.active)')) {
-        if (link === main || link.closest('[hidden], .nav-item.d-none, .nav-link.d-none')) continue;
-        const name = link.textContent.trim().replace(/\s+/g, ' ');
-        add(link, name);
       }
     });
+    sync();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ticketOptions, {once: true});

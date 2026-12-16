@@ -297,7 +297,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 44
+			count: 42
 			path: plugins/ticketmailer/front/config.form.php
 
 		-
@@ -507,7 +507,7 @@ parameters:
 		-
 			message: '#^Call to static method addMessageAfterRedirect\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 5
+			count: 4
 			path: plugins/ticketmailer/front/send.php
 
 		-
@@ -537,13 +537,13 @@ parameters:
 		-
 			message: '#^Call to static method getFormURLWithID\(\) on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 4
+			count: 3
 			path: plugins/ticketmailer/front/send.php
 
 		-
 			message: '#^Call to static method getLoginUserID\(\) on an unknown class Session\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 1
 			path: plugins/ticketmailer/front/send.php
 
 		-
@@ -561,7 +561,7 @@ parameters:
 		-
 			message: '#^Call to static method redirect\(\) on an unknown class Html\.$#'
 			identifier: class.notFound
-			count: 6
+			count: 5
 			path: plugins/ticketmailer/front/send.php
 
 		-
@@ -577,12 +577,6 @@ parameters:
 			path: plugins/ticketmailer/front/send.php
 
 		-
-			message: '#^Constant INFO not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/ticketmailer/front/send.php
-
-		-
 			message: '#^Constant WARNING not found\.$#'
 			identifier: constant.notFound
 			count: 1
@@ -591,7 +585,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 9
+			count: 8
 			path: plugins/ticketmailer/front/send.php
 
 		-
@@ -723,7 +717,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 11
+			count: 10
 			path: plugins/ticketmailer/inc/composer.class.php
 
 		-
@@ -825,13 +819,13 @@ parameters:
 		-
 			message: '#^Call to static method setConfigurationValues\(\) on an unknown class Config\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 1
 			path: plugins/ticketmailer/inc/config.class.php
 
 		-
 			message: '#^Class Config not found\.$#'
 			identifier: class.notFound
-			count: 2
+			count: 1
 			path: plugins/ticketmailer/inc/config.class.php
 
 		-
@@ -861,7 +855,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 14
+			count: 13
 			path: plugins/ticketmailer/inc/config.class.php
 
 		-
@@ -1221,7 +1215,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 1
+			count: 2
 			path: plugins/ticketmailer/inc/sendservice.class.php
 
 		-
@@ -1375,12 +1369,6 @@ parameters:
 			path: plugins/ticketmailer/inc/timelineaction.class.php
 
 		-
-			message: '#^Call to static method getSolvedStatusArray\(\) on an unknown class Ticket\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/ticketmailer/inc/timelineaction.class.php
-
-		-
 			message: '#^Call to static method show\(\) on an unknown class Dropdown\.$#'
 			identifier: class.notFound
 			count: 2
@@ -1401,7 +1389,7 @@ parameters:
 		-
 			message: '#^Function __ not found\.$#'
 			identifier: function.notFound
-			count: 13
+			count: 10
 			path: plugins/ticketmailer/inc/timelineaction.class.php
 
 		-
@@ -1442,18 +1430,6 @@ parameters:
 
 		-
 			message: '#^Parameter \$ticket of method PluginTicketmailerTimelineAction\:\:entitySignature\(\) has invalid type Ticket\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/ticketmailer/inc/timelineaction.class.php
-
-		-
-			message: '#^Parameter \$ticket of method PluginTicketmailerTimelineAction\:\:modal\(\) has invalid type Ticket\.$#'
-			identifier: class.notFound
-			count: 1
-			path: plugins/ticketmailer/inc/timelineaction.class.php
-
-		-
-			message: '#^Parameter \$ticket of method PluginTicketmailerTimelineAction\:\:modalName\(\) has invalid type Ticket\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/ticketmailer/inc/timelineaction.class.php
@@ -1523,7 +1499,6 @@ parameters:
 			identifier: function.notFound
 			count: 2
 			path: plugins/ticketmailer/setup.php
-
 
 		-
 			message: '#^Call to static method checkLoginUser\(\) on an unknown class Session\.$#'
@@ -1840,43 +1815,25 @@ parameters:
 		-
 			message: '#^Access to constant SOLVED on an unknown class Ticket\.$#'
 			identifier: class.notFound
-			count: 4
-			path: plugins/ticketmailer/inc/ticketupdate.class.php
-
-		-
-			message: '#^Call to static method getLoginUserID\(\) on an unknown class Session\.$#'
-			identifier: class.notFound
-			count: 1
+			count: 3
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
 			message: '#^Class Ticket not found\.$#'
 			identifier: class.notFound
-			count: 3
+			count: 2
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
 			message: '#^Constant CREATE not found\.$#'
 			identifier: constant.notFound
-			count: 1
-			path: plugins/ticketmailer/inc/ticketupdate.class.php
-
-		-
-			message: '#^Function __ not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: plugins/ticketmailer/inc/ticketupdate.class.php
-
-		-
-			message: '#^Instantiated class ITILFollowup not found\.$#'
-			identifier: class.notFound
-			count: 1
+			count: 2
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
 			message: '#^Instantiated class ITILSolution not found\.$#'
 			identifier: class.notFound
-			count: 1
+			count: 2
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
@@ -1898,13 +1855,49 @@ parameters:
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
-			message: '#^Parameter \$ticket of method PluginTicketmailerTicketupdate\:\:save\(\) has invalid type Ticket\.$#'
+			message: '#^Property PluginTicketmailerTicketupdate\:\:\$activeSolution has unknown class ITILSolution as its type\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
 
 		-
-			message: '#^Property PluginTicketmailerTicketupdate\:\:\$activeSolution has unknown class ITILSolution as its type\.$#'
+			message: '#^Call to static method getLoginUserID\(\) on an unknown class Session\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/composer.class.php
+
+		-
+			message: '#^Constant GLPI_PLUGIN_DOC_DIR not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/composer.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerComposer\:\:prepareDelivery\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/composer.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTicketupdate\:\:canAddSolution\(\) has invalid type Ticket\.$#'
 			identifier: class.notFound
 			count: 1
 			path: plugins/ticketmailer/inc/ticketupdate.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTicketupdate\:\:solutionInput\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/ticketupdate.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTimelineAction\:\:entryId\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/timelineaction.class.php
+
+		-
+			message: '#^Parameter \$ticket of method PluginTicketmailerTimelineAction\:\:workspace\(\) has invalid type Ticket\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugins/ticketmailer/inc/timelineaction.class.php

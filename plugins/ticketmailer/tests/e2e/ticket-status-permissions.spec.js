@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const { mailIDs } = require('./status-helpers');
+const { mailIDs, openDock } = require('./status-helpers');
 let capturedMail;
 test.beforeEach(async ({request}) => { capturedMail = await mailIDs(request); });
 test.afterEach(async ({request}, info) => {
@@ -18,17 +18,23 @@ async function login(page,user,ticket) {
 function sendInput(token,ticket,extra={}) {
  return {_glpi_csrf_token:token,tickets_id:String(ticket),expected_status:'1',delivery_mode:'email',recipients_to:'status@example.test',subject:'Denied operation',body_html:'<p>Synthetic permissions test</p>',...extra};
 }
-test('German solved button and tooltip are translated',async({page})=>{
+test('German solved option and unchanged status notice are translated',async({page})=>{
  const f=fixture();
  sql("UPDATE glpi_users SET language='de_DE' WHERE name='"+f.users.writer.login+"'");
- sql('UPDATE glpi_tickets SET status=5 WHERE id='+f.ownTicket);
  await login(page,f.users.writer.login,f.ownTicket);
- await page.locator('.ticketmailer-action-dropdown .dropdown-toggle-split, .ticketmailer-action-more').click();
- const button=page.locator('.ticketmailer-action-solution'); await expect(button).toHaveAttribute('aria-disabled','true');
- await expect(button).toHaveText('Gelöst');
- await expect(button).toHaveAttribute('aria-label','Dieses Ticket ist bereits gelöst.');
- await button.hover();
- await expect(page.getByRole('tooltip')).toHaveText('Dieses Ticket ist bereits gelöst.');
+ const dock=await openDock(page);
+ const picker=dock.locator('form.ticketmailer-compose .ticketmailer-status select');
+ await expect(picker).toHaveAccessibleName('Status danach');
+ await expect(picker.locator('option[value=solved]')).toHaveText('Gelöst');
+ const initial=await picker.inputValue();
+ await picker.selectOption({label:'Gelöst'});
+ await expect(dock.locator('[name=set_solved]')).toBeChecked();
+ await picker.selectOption(initial);
+ sql('UPDATE glpi_tickets SET status=5 WHERE id='+f.ownTicket);
+ await page.reload();
+ await openDock(page);
+ await expect(dock.locator('.alert[role=status]')).toContainText('Dieses Ticket ist gelöst oder geschlossen.');
+ await expect(picker).toHaveCount(0);
 });
 test('ticket UPDATE alone cannot bypass followup CREATE permission',async({page})=>{
  const f=fixture();
@@ -46,12 +52,12 @@ test('profile lifecycle hides status actions and rejects forged waiting',async({
  sql("UPDATE glpi_profilerights SET rights=rights | 2 WHERE profiles_id="+f.users.writer.profile+" AND name='ticket'");
  sql("UPDATE glpi_profiles SET ticket_status='"+JSON.stringify({1:{4:0,5:0}})+"' WHERE id="+f.users.writer.profile);
  await login(page,f.users.writer.login,f.ownTicket);
- await page.locator('.ticketmailer-action-reply').click();
- const modal=page.locator(':is([data-ticketmailer-compose-modal], .ticketmailer-dock):visible');
- await expect(modal.locator('form.ticketmailer-compose')).toBeVisible();
- await expect(modal.locator('[name=set_waiting]')).toHaveCount(0); await expect(modal.locator('[name=set_solved]')).toHaveCount(0);
- const token=await modal.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
- const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await modal.locator('[name=reply_token]').inputValue(),set_waiting:'1'})});
+ const dock=await openDock(page);
+ await expect(dock.locator('form.ticketmailer-compose')).toBeVisible();
+ await expect(dock.locator('form.ticketmailer-compose .ticketmailer-status option:is([value=waiting],[value=solved])')).toHaveCount(0);
+ await expect(dock.locator('[name=set_waiting]')).toHaveCount(0); await expect(dock.locator('[name=set_solved]')).toHaveCount(0);
+ const token=await dock.locator('form.ticketmailer-compose [name=_glpi_csrf_token]').inputValue();
+ const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await dock.locator('[name=reply_token]').inputValue(),set_waiting:'1'})});
  expect(await response.text()).toContain('GLPI does not allow the selected ticket status change.');
  expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('0');
 });
@@ -70,8 +76,9 @@ for (const allowed of [false,true]) {
    expect(sql('SELECT COUNT(*) FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('0');
    expect(await mailIDs(request)).toEqual(before);
   } else {
-   await page.locator('.ticketmailer-action-reply').click();
-   const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
+   await openDock(page);
+   const form=page.locator('#ticketmailer-dock form.ticketmailer-compose'); await expect(form).toBeVisible();
+   await expect(form.locator('.ticketmailer-status select')).toHaveCount(0);
    await expect(form.locator('[name=set_waiting],[name=set_solved]')).toHaveCount(0);
    const token=await form.locator('[name=_glpi_csrf_token]').inputValue();
    await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),expected_status:'6'})});
@@ -86,8 +93,8 @@ test('authorized agent who is also the requester does not reopen the solved tick
  const user=sql("SELECT id FROM glpi_users WHERE name='"+f.users.writer.login+"'");
  sql('UPDATE glpi_tickets SET status=5,users_id_recipient='+user+' WHERE id='+f.ownTicket);
  sql('INSERT INTO glpi_tickets_users (tickets_id,users_id,type) VALUES ('+f.ownTicket+','+user+',1)');
- await login(page,f.users.writer.login,f.ownTicket); await page.locator('.ticketmailer-action-reply').click();
- const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
+ await login(page,f.users.writer.login,f.ownTicket); await openDock(page);
+ const form=page.locator('#ticketmailer-dock form.ticketmailer-compose'); await expect(form).toBeVisible();
  const token=await form.locator('[name=_glpi_csrf_token]').inputValue(); const before=await mailIDs(request);
  await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),expected_status:'5'})});
  expect(sql('SELECT timeline_status FROM glpi_plugin_ticketmailer_logs WHERE tickets_id='+f.ownTicket)).toBe('recorded');
@@ -97,8 +104,9 @@ test('authorized agent who is also the requester does not reopen the solved tick
 test('missing mandatory location hides solving and rejects forged solution',async({page,request})=>{
  const f=JSON.parse(compose('exec','-T','--user','www-data','glpi','php','/usr/local/bin/e2e-fixture.php','status-required'));
  sql("UPDATE glpi_profilerights SET rights=rights | 2 WHERE profiles_id="+f.users.writer.profile+" AND name='ticket'");
- await login(page,f.users.writer.login,f.ownTicket); await page.locator('.ticketmailer-action-reply').click();
- const form=page.locator('form.ticketmailer-compose:visible'); await expect(form).toBeVisible();
+ await login(page,f.users.writer.login,f.ownTicket); await openDock(page);
+ const form=page.locator('#ticketmailer-dock form.ticketmailer-compose'); await expect(form).toBeVisible();
+ await expect(form.locator('.ticketmailer-status option[value=solved]')).toHaveCount(0);
  await expect(form.locator('[name=set_solved]')).toHaveCount(0);
  const token=await form.locator('[name=_glpi_csrf_token]').inputValue(); const before=await mailIDs(request);
  const response=await page.request.post('/plugins/ticketmailer/front/send.php',{form:sendInput(token,f.ownTicket,{reply_token:await form.locator('[name=reply_token]').inputValue(),set_solved:'1'})});
@@ -109,6 +117,7 @@ test('missing mandatory location hides solving and rejects forged solution',asyn
  // A filled required field restores the action; the fixture has solution rights.
  sql('UPDATE glpi_tickets SET locations_id='+f.location+' WHERE id='+f.ownTicket);
  await page.goto('/front/ticket.form.php?id='+f.ownTicket);
- await page.locator('.ticketmailer-action-reply').click();
- await expect(page.locator('form.ticketmailer-compose:visible [name=set_solved]')).toHaveCount(1);
+ await openDock(page);
+ await form.locator('.ticketmailer-status select').selectOption('solved');
+ await expect(form.locator('[name=set_solved]')).toBeChecked();
 });

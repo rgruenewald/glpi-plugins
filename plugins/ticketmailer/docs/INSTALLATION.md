@@ -45,7 +45,7 @@ Native internal notes are separate: they do not use Ticketmailer SMTP/audit, but
    ```
 
 5. Configure SMTP under GLPI's core mail settings. GLPI Ticket Email Client has no SMTP host, credentials, or transport settings of its own.
-6. Open a ticket as an authorized agent and verify that **Email reply** appears beside **Answer**.
+6. Open a ticket as an authorized agent and verify that the configured email action opens the editor beside the timeline.
 
 ### Upgrade
 
@@ -89,14 +89,10 @@ Before enabling this mode, test the sender address, SMTP, ticket creation, read 
 
 ### Configurable ticket actions
 
-Global settings select the buttons in Ticketmailer's grouped action bar: Answer,
-Task, Solution, Document and Internal note. Task and Document open GLPI's native
-forms. Solution opens the email editor with Solved preselected;
-Internal note opens a private-note dialog. Existing GLPI permissions
-still apply. All buttons default to enabled. Hiding replaced native actions is
-optional: GLPI's supported timeline descriptor hook hides only actions with an
-enabled, permitted replacement. Disabled replacement buttons leave native actions
-available. Other plugins and approval actions are not suppressed.
+**Answer** and **Internal note** open the same ticket dock in the selected mode.
+On narrow screens switch between timeline and editor. Task and Document open
+native GLPI forms. Native actions remain subject to GLPI permissions. There is
+no separate Ticketmailer Solution button or unified replies setting.
 
 Answer templates, solution templates and followup source are independent global
 UI switches. These affect only Ticketmailer's editor, not standalone GLPI forms.
@@ -111,13 +107,15 @@ Suggestions show the user name and email; selected chips show the user name.
 The action bar uses short localized labels and native solid GLPI buttons.
 Enabled replacements automatically remove duplicate native menu entries through
 GLPI descriptors; disabled replacements keep their native entries. Settings are
-grouped into Replies and timeline, Ticket actions and Email dialog.
+grouped into Replies and timeline, Ticket actions and email editor controls.
 
 ## Email or Internal note
 
 Open **Email reply**, then choose a mode. **Email** is selected by default. Each mode keeps its own entered text and attachments while the forms remain mounted. This is not persistent draft storage; do not rely on recovery after navigation, reload, or session expiry.
 
 **Internal note** uses GLPI's native private-followup form, with private visibility enforced. Native permissions, CSRF, editor/uploads, templates, source, pending reasons/status, timeline/history, merged tickets, and notification configuration remain authoritative.
+
+Ticketmailer cannot save a public entry without email delivery. Choose status separately: keep the current status or select waiting, assigned or solved where permitted for that mode. With **Solved** in Email mode, Ticketmailer adds a native solution after recording the sent email.
 
 ## Sending an email
 

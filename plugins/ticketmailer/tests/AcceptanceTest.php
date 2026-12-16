@@ -460,12 +460,11 @@ final class AcceptanceTest extends TestCase
         $this->assertStringContainsString('solutiontemplates_id', $action);
         $this->assertStringContainsString("'emptylabel' => __('Answer templates', 'ticketmailer')", $action);
         $this->assertStringContainsString("'emptylabel' => __('Solution templates', 'ticketmailer')", $action);
-        $modal = (string) file_get_contents(self::REPO_ROOT . '/templates/compose_modal.html.twig');
-        $this->assertStringContainsString('modal-dialog modal-xl', $modal);
+        $entry = (string) file_get_contents(self::REPO_ROOT . '/templates/compose_entry.html.twig');
+        $this->assertStringContainsString('data-ticketmailer-entry', $entry);
+        $this->assertStringNotContainsString('modal-dialog', $entry);
         $this->assertStringContainsString('data-ticketmailer-compose-target', $action);
-        $this->assertStringContainsString('PluginTicketmailerTimelineAction::modal', $timeline);
-        $this->assertSame(3, substr_count($timeline . $action, 'echo self::modal($ticket)')
-            + substr_count($timeline, 'PluginTicketmailerTimelineAction::modal'));
+        $this->assertSame(1, substr_count($timeline, 'PluginTicketmailerTimelineAction::workspace'));
         $this->assertStringContainsString('$(document).on(', $js);
         $this->assertStringContainsString('applyTemplate', $js);
         $this->assertStringContainsString('X-Glpi-Csrf-Token', $js);
@@ -683,7 +682,7 @@ final class AcceptanceTest extends TestCase
         $this->assertStringContainsString("\$_SESSION['glpifollowup_private'] = 1", $action);
         $this->assertStringContainsString('finally', $action);
         $this->assertStringContainsString('native_followup_form', $compose);
-        $this->assertStringContainsString("(\$inline ? 'inline' : 'modal')", $action);
+        $this->assertStringContainsString("(\$inline ? 'inline' : 'page')", $action);
         $this->assertStringContainsString('value="email"', $compose);
         $this->assertStringContainsString('value="internal_note"', $compose);
         $this->assertStringContainsString('data-delivery-mode', $compose);

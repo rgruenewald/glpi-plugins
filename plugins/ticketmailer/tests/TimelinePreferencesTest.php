@@ -258,23 +258,21 @@ final class TimelinePreferencesTest extends TestCase
         self::assertStringContainsString('>Answer</button>', $html);
         self::assertStringContainsString('>Task</button>', $html);
         preg_match_all('/ticketmailer-action-(reply|solution|internal_note|task|document)"/', $html, $matches);
-        self::assertSame(['reply', 'solution', 'internal_note', 'task', 'document'], $matches[1]);
+        self::assertSame(['reply', 'internal_note', 'task', 'document'], $matches[1]);
     }
 
     #[Test]
-    public function solved_button_stays_between_answer_and_note_without_an_action(): void
+    public function solved_tickets_share_one_workspace_without_a_solution_shortcut(): void
     {
         $ticket = new TimelineActionTicket();
         $ticket->fields['status'] = 5;
         ob_start();
         PluginTicketmailerTimelineAction::displayActions(['item' => $ticket]);
         $html = ob_get_clean();
-        self::assertStringContainsString('title="This ticket is already solved."', $html);
-        self::assertStringContainsString('aria-disabled="true"', $html);
-        self::assertStringContainsString('>Solved</button>', $html);
-        self::assertStringNotContainsString('_solution"', $html);
-        self::assertLessThan(strpos($html, 'ticketmailer-action-solution'), strpos($html, 'ticketmailer-action-reply'));
-        self::assertLessThan(strpos($html, 'ticketmailer-action-internal_note'), strpos($html, 'ticketmailer-action-solution'));
+        self::assertStringNotContainsString('ticketmailer-action-solution', $html);
+        self::assertSame(2, substr_count($html, 'data-ticketmailer-compose-target="ticketmailerEmailReply'));
+        self::assertStringContainsString('data-compose-mode="internal_note"', $html);
+        self::assertStringContainsString('data-compose-mode="email"', $html);
     }
 
     #[Test]
@@ -312,7 +310,7 @@ final class TimelinePreferencesTest extends TestCase
             'hide_native_answer' => 1,
         ];
         $enabled = PluginTicketmailerTimelineAction::getAnswerActions(['item' => $ticket]);
-        self::assertSame(['ticketmailer_email_reply', 'answer', 'task', 'solution', 'document'], array_keys($enabled));
+        self::assertSame(['ticketmailer_email_reply', 'answer', 'task', 'document'], array_keys($enabled));
         self::assertSame(ITILFollowup::class, $enabled['answer']['type']);
         self::assertSame(ITILFollowup::class, $enabled['answer']['class']);
         self::assertSame(ITILFollowup::getIcon(), $enabled['answer']['icon']);

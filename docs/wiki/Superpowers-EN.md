@@ -16,8 +16,8 @@ Open **Setup → Plugins → GLPI Superpowers** with permission to update config
 ## Choose what changes
 
 - **Navigation:** Selected central agent profiles also get shortcuts. Enable the separate landing option to open tickets instead of the dashboard once per session. Direct links with query parameters are preserved.
-- **Ticket overview:** Expand or collapse groups of saved searches. Groups start expanded and the browser remembers collapsed groups. Search all tickets or filter the current view, reset filters, select entities and refresh idle results.
-- **Ticket details:** Agents get a compact menu. It uses existing Ticketmailer actions when present, otherwise GLPI controls remain available.
+- **Ticket overview:** Expand or collapse groups of saved searches. Groups start expanded and the browser remembers collapsed groups. Search all tickets or filter the current view, reset filters, select entities and refresh idle results. If Superpowers cannot read the search form, use GLPI’s filters.
+- **Ticket details:** Agents use **Ticket options** to switch between GLPI tabs. If Superpowers cannot identify the tabs, GLPI’s navigation stays visible. Use the timeline for replies, tasks and documents. The menu does not duplicate Ticketmailer actions.
 - **Knowledge base:** In reading mode, an article with its own H1 does not need a duplicate heading. Update information moves below the article.
 - **Agent notifications:** Read the rule checks below before enabling this module.
 

@@ -18,7 +18,7 @@ Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/spe
 
 | Path | Role |
 |---|---|
-| `front/compose.php` | compose form |
+| `front/compose.php` | ticket dock content and direct fallback page |
 | `front/send.php` | POST send |
 | `front/new.php` | proactive email |
 | `inc/composeform.class.php` | common initial and error form |
@@ -28,6 +28,13 @@ Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/spe
 | `front/log.php` / `log_entry.php` | audit list / detail |
 | `ajax/validate_recipients.php` | live validation + mailbox warn |
 | `ajax/upload.php` / `upload_image.php` | attachments / inline images |
+
+## Ticket dock
+
+- Email and Internal note use the same dock, never a modal. Keep their texts and files separate while mounted. No persistent drafts. Narrow layouts switch between timeline and editor.
+- Email always requires a recipient. Reject obsolete public-save requests; never reinterpret one as a send. No unified replies switch or plugin Solution button.
+- Native private notes bypass Ticketmailer recipients, audit and SMTP. Preserve GLPI private-followup permissions and notifications. Task and Document use native forms.
+- Keep status unless a transition is selected. Validate at most one of waiting, assigned or solved against the current mode, ticket and rights. Changing recipients does not choose a transition. Recheck before delivery and before applying the status. For Solved by email, record the sent followup before creating the native solution. Never resend on status failure.
 
 ## Actor defaults (open compose)
 

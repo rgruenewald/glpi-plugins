@@ -478,9 +478,6 @@ msgstr "Show Answer button"
 msgid "Show Task button"
 msgstr "Show Task button"
 
-msgid "Show Solution button"
-msgstr "Show Solution button"
-
 msgid "Show Document button"
 msgstr "Show Document button"
 
@@ -501,9 +498,6 @@ msgstr "Hide replaced native actions."
 
 msgid "Create a task"
 msgstr "Create a task"
-
-msgid "Solution"
-msgstr "Solution"
 
 msgid "Document"
 msgstr "Document"
@@ -556,10 +550,6 @@ msgid "Solved"
 msgstr "Solved"
 
 #: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "This ticket is already solved."
-msgstr "This ticket is already solved."
-
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
 msgid "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
 msgstr "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
 
@@ -598,11 +588,11 @@ msgstr "BCC is hidden in the email headers, but visible to everyone who can read
 msgid "Unable to send email."
 msgstr "Unable to send email."
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Timeline"
 msgstr "Timeline"
 
-#: templates/compose_modal.html.twig
+#: templates/compose_entry.html.twig
 msgid "Draft"
 msgstr "Draft"
 
@@ -823,26 +813,8 @@ msgstr "Technician"
 msgid "Ticket creation settings saved."
 msgstr "Ticket creation settings saved."
 
-msgid "Combine replies and solutions; allow saving without recipients"
-msgstr "Combine replies and solutions; allow saving without recipients"
-
-msgid "Check recipients. History and embedded images require email delivery."
-msgstr "Check recipients. History and embedded images require email delivery."
-
-msgid "Saved without sending an email."
-msgstr "Saved without sending an email."
-
-msgid "Save incomplete. Check the ticket before trying again."
-msgstr "Save incomplete. Check the ticket before trying again."
-
-msgid "Save"
-msgstr "Save"
-
 msgid "In progress"
 msgstr "In progress"
-
-msgid "Visible on the ticket. No email will be sent."
-msgstr "Visible on the ticket. No email will be sent."
 
 #, php-format
 msgid "This plugin requires GLPI %1$s through %2$s (you have %3$s)."

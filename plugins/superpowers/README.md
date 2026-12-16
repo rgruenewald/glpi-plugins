@@ -23,8 +23,9 @@ after changing the configuration.
   for all central ticket viewers. Use local saved-search IDs, for example
   `{"landing":0,"groups":[{"label":"Support","ids":[101,102]}]}`. Zero uses the
   native ticket list. GLPI still decides access to searches and entities.
-* Ticket details give agents a compact options menu. With Ticketmailer, its
-  existing actions are used when present; otherwise GLPI's controls remain.
+* Ticket details give agents a compact menu for GLPI tabs. Use the timeline
+  for replies, tasks and documents. Superpowers does not move or duplicate
+  Ticketmailer actions. If the tab layout is unfamiliar, use GLPI's tabs.
 * Knowledge base removes a duplicate title when the article has its own H1
   and places native update metadata below the content in reading mode.
 * Agent notifications require GLPI email notifications, working queue processing

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { openDock, mailIDs } = require('./status-helpers');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../../..');
@@ -31,7 +32,7 @@ test('recipient lookup shows name or login and bracketed email in To, CC and BCC
   const fixture = JSON.parse(compose('exec', '-T', '--user', 'www-data', 'glpi', 'php', '/usr/local/bin/e2e-fixture.php', 'recipients'));
   await login(page);
   await page.goto('/front/ticket.form.php?id=' + fixture.ticket);
-  await page.locator('.ticketmailer-action-reply').click();
+  await openDock(page);
   const form = page.locator('form.ticketmailer-compose:visible');
   await expect(form).toBeVisible();
   const unrelated = await post(page, '/plugins/ticketmailer/ajax/autocomplete_users.php', {
@@ -137,11 +138,11 @@ test('browser compose delivers once and creates audit and timeline; anonymous ac
   expect(await download.text()).toBe('Synthetic E2E attachment');
   await page.goto('/front/ticket.form.php?id=' + fixture.ticket);
   await expect(page.locator('body')).toContainText('Ticketmailer browser E2E content');
-  // Uploaded attachments become ordinary ticket documents and survive a new modal.
+  // Uploaded attachments become ordinary ticket documents and remain available when the dock reopens.
   const documentId = sql('SELECT d.id FROM glpi_documents d JOIN glpi_documents_items di ON di.documents_id=d.id WHERE di.itemtype="Ticket" AND di.items_id=' + fixture.ticket + ' AND d.filename="e2e.txt"');
   expect(Number(documentId)).toBeGreaterThan(0);
   expect(sql('SELECT entities_id FROM glpi_documents WHERE id=' + documentId)).toBe(sql('SELECT entities_id FROM glpi_tickets WHERE id=' + fixture.ticket));
-  await page.locator('.ticketmailer-action-reply').click();
+  await openDock(page);
   const form = page.locator('form.ticketmailer-compose:visible');
   await form.locator('[data-history-attachments] summary').click();
   const selected = form.locator('[name="history_attachments[]"][value="' + documentId + '"]');
@@ -238,7 +239,6 @@ async function captured(request, subject) {
 }
 
 test('Enter in the ticket file filter never submits a send-ready email', async ({ page, request }) => {
-  const { mailIDs } = require('./status-helpers');
   const { ticket } = fixture('file-filter');
   await login(page);
   await composeMail(page, ticket, 'E2E-filter-' + Date.now());
@@ -264,7 +264,7 @@ test('Enter in the ticket file filter never submits a send-ready email', async (
   expect(await mailIDs(request)).toEqual(before);
 });
 
-test('correcting a rejected reply preserves uploads and disabled dialog controls', async ({ page, request }) => {
+test('correcting a rejected reply preserves uploads and disabled compose controls', async ({ page, request }) => {
   const { ticket } = fixture('history');
   const subject = 'E2E-correct-' + Date.now();
   const settings = ['show_answer_templates', 'show_solution_templates', 'show_followup_source'];
@@ -274,7 +274,7 @@ test('correcting a rejected reply preserves uploads and disabled dialog controls
     for (const name of settings) sql("INSERT INTO glpi_configs (context,name,value) VALUES ('plugin:ticketmailer','" + name + "','0') ON DUPLICATE KEY UPDATE value='0'");
     await login(page);
     await page.goto('/front/ticket.form.php?id=' + ticket);
-    await page.locator('.ticketmailer-action-reply').click();
+    await openDock(page);
     const form = page.locator('form.ticketmailer-compose:visible');
     await expect(form).toBeVisible();
     const disabled = form.locator('[name=itilfollowuptemplates_id], [name=solutiontemplates_id], [name=requesttypes_id]');
@@ -327,7 +327,7 @@ test('quoted history keeps the message but not previous BCC or delivery metadata
   expect(preview.body_html).not.toContain('blind@example.test');
   expect(preview.body_text).not.toContain('blind@example.test');
 
-  await page.locator('.ticketmailer-action-reply').click();
+  await openDock(page);
   const form = page.locator('form.ticketmailer-compose:visible');
   await form.getByRole('combobox', { name: 'To', exact: true }).fill('supplier@example.test');
   await form.locator('[name=subject]').fill(subject + '-next');
@@ -583,7 +583,7 @@ for (const proactive of [false, true]) {
       await page.goto('/plugins/ticketmailer/front/new.php');
     } else {
       await page.goto('/front/ticket.form.php?id=' + f.ticket);
-      await page.locator('.ticketmailer-action-reply').click();
+      await openDock(page);
     }
     const form = page.locator('form.ticketmailer-compose:visible');
     for (const field of ['to', 'cc', 'bcc']) {

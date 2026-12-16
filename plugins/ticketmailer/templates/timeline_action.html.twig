@@ -1,4 +1,1 @@
-{# Keep the hook-rendered form modal-based instead of occupying the timeline collapse. #}
-{{ call('PluginTicketmailerTimelineAction::modal', [item])|raw }}
-{{ call('PluginTicketmailerTimelineAction::modal', [item, 'solution'])|raw }}
-{{ call('PluginTicketmailerTimelineAction::modal', [item, 'internal_note'])|raw }}
+{{ call('PluginTicketmailerTimelineAction::workspace', [item])|raw }}

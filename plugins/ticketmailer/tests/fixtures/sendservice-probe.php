@@ -1,5 +1,6 @@
 <?php
 // Runs in a fresh PHP process so GLPI test doubles cannot leak between suites.
+define('CREATE', 4);
 define('ERROR', 1);
 define('INFO', 2);
 define('READ', 1);
@@ -11,6 +12,7 @@ class Ticket {
     public static bool $allowed = true;
     public const ASSIGNED = 2;
     public const SOLVED = 5;
+    public const CLOSED = 6;
     public const WAITING = 4;
     public function getField(string $name): int { return $name === 'status' ? self::$status : 42; }
     public function update(array $input): bool {
@@ -22,6 +24,19 @@ class Ticket {
     public function getFromDB(int $id): bool { return true; }
     public function can(int $id, int $right): bool {
         return $id === 42 && ($right === READ || ($right === UPDATE && $GLOBALS['argv'][1] !== 'item-update-denied'));
+    }
+}
+class ITILSolution {
+    public static array $added = [];
+    public function can(int $id, int $right, array &$input): bool {
+        return $id === -1 && $right === CREATE && $GLOBALS['argv'][1] !== 'solution-denied'
+            && ($GLOBALS['argv'][1] !== 'solution-revoked' || PluginTicketmailerMailer::$attempts === 0);
+    }
+    public function add(array $input): int {
+        self::$added[] = [$input, $GLOBALS['DB']->calls];
+        if ($GLOBALS['argv'][1] === 'solution-throws') throw new RuntimeException('solution failed');
+        Ticket::$status = Ticket::SOLVED;
+        return 12;
     }
 }
 class Session {
@@ -100,12 +115,13 @@ try {
         'conflict' => ['set_waiting'=>1, 'set_solved'=>1],
         'assigned-conflict' => ['set_assigned'=>1, 'set_solved'=>1],
         'assigned' => ['set_assigned'=>1],
-        'save' => ['reply_action'=>'save'],
+        'save', 'create-save' => ['reply_action'=>'save'],
+        'solution', 'solution-denied', 'solution-revoked', 'solution-throws', 'solution-empty', 'timeline-failure', 'smtp-failure' => ['set_solved'=>1],
         default => [],
     };
-    $submission = PluginTicketmailerSubmission::fromPost($post, $argv[1] === 'create', true);
+    $submission = PluginTicketmailerSubmission::fromPost($post, in_array($argv[1], ['create', 'create-save'], true));
     $result = PluginTicketmailerSendservice::deliver(new Ticket(), $submission, ['token'=>'synthetic'], [
-        'subject'=>'Example', 'to'=>['customer@example.test'], 'cc'=>[], 'bcc'=>$bcc, 'body_html'=>'<p>Example</p>', 'body_text'=>'Example',
+        'subject'=>'Example', 'to'=>$argv[1] === 'solution-empty' ? [] : ['customer@example.test'], 'cc'=>[], 'bcc'=>$bcc, 'body_html'=>'<p>Example</p>', 'body_text'=>'Example',
         'attachments'=>[], 'inline_images'=>[],
     ], false, []);
     $result->report();
@@ -115,4 +131,4 @@ try {
 echo json_encode(['result'=>$result, 'attempts'=>PluginTicketmailerMailer::$attempts,
     'audit'=>$DB->calls, 'timeline_ids'=>$DB->timelineIds, 'authors'=>PluginTicketmailerTimeline::$authors,
     'phases'=>PluginTicketmailerActionstate::$phases, 'updates'=>Ticket::$updates,
-    'ticket_status'=>Ticket::$status, 'messages'=>Session::$messages], JSON_THROW_ON_ERROR);
+    'solutions'=>ITILSolution::$added, 'ticket_status'=>Ticket::$status, 'messages'=>Session::$messages], JSON_THROW_ON_ERROR);
