@@ -7,7 +7,7 @@ defaults:
   - scope:
       path: wiki
     values:
-      layout: handbook
+      layout: guide
 exclude:
   - handbook
   - RELEASE-MEDIA.md
