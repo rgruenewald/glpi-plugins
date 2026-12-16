@@ -1,4 +1,4 @@
-// NODE_PATH=/tmp/ticketmailer-ui-bench/node_modules node scripts/compare-ui-screenshots.cjs BEFORE AFTER
+// NODE_PATH=/tmp/superpowers-ui-bench/node_modules node scripts/compare-ui-screenshots.cjs BEFORE AFTER
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { PNG } = require('pngjs');

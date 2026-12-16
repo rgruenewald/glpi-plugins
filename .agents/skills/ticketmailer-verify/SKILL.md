@@ -11,7 +11,7 @@ After any non-trivial code, SQL, template, locale, or contract-surface change. B
 
 ## 1. Structural verifier (canonical)
 
-From the repository root (not plugins/ticketmailer/):
+From the repository root (not plugins/superpowers/):
 
 ```bash
 ROOT=. bash scripts/verify/score.sh
@@ -20,7 +20,7 @@ ROOT=. bash scripts/verify/score.sh
 Expect `PASS: N, FAIL: 0` and exit 0.
 
 - Covers required files, key patterns, and forbidden notification-delivery greps.
-- **v1** `plugins/ticketmailer/docs/archive/contracts/ticket-mailer/score.sh` is **legacy** — do not treat as gate when it conflicts with v2.
+- **v1** `plugins/superpowers/docs/archive/contracts/ticket-mailer/score.sh` is **legacy** — do not treat as gate when it conflicts with v2.
 
 ## 2. PHPUnit
 
@@ -29,9 +29,9 @@ composer install   # if vendor/ missing
 vendor/bin/phpunit
 ```
 
-- Config: `phpunit.xml`, suite under `plugins/ticketmailer/tests/`
-- Bootstrap: `plugins/ticketmailer/tests/bootstrap.php`
-- Acceptance coverage lives mainly in `plugins/ticketmailer/tests/AcceptanceTest.php`
+- Config: `phpunit.xml`, suite under `plugins/superpowers/tests/`
+- Bootstrap: `plugins/superpowers/tests/bootstrap.php`
+- Acceptance coverage lives mainly in `plugins/superpowers/tests/AcceptanceTest.php`
 
 If PHP/GLPI stubs are incomplete in a bare checkout, still keep score.sh green; note PHPUnit blockers honestly.
 
@@ -85,7 +85,7 @@ npm run test:ui
 npm run test:performance
 ~~~
 
-See plugins/ticketmailer/docs/performance/regression-tests.md for fixed JS/CSS references, timing tolerances,
+See plugins/superpowers/docs/performance/regression-tests.md for fixed JS/CSS references, timing tolerances,
 negative-case evidence and scope limits. Local CI runs these via `scripts/ci package` (or `make package-check` / `make ci`).
 `./scripts/install-hooks` enables the fail-closed pre-push gate;
 `./scripts/check-local` runs these plus offline checks and disposable full E2E.

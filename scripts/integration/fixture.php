@@ -1,8 +1,18 @@
 <?php
 // Only in the disposable release stack. Reuse its synthetic ticket and mail settings.
+if (($argv[1] ?? '') === 'standard') {
+    if (PHP_SAPI !== 'cli' || getenv('SUPERPOWERS_E2E') !== '1' || getenv('GLPI_SMTP_HOST') !== 'mailpit') {
+        exit(1);
+    }
+    require '/var/www/html/vendor/autoload.php';
+    (new Glpi\Kernel\Kernel())->boot();
+    Config::setConfigurationValues('plugin:superpowers', ['creation_0_0' => 'standard']);
+    exit;
+}
 ob_start();
 require '/usr/local/bin/e2e-fixture.php';
 $data = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+Config::setConfigurationValues('plugin:superpowers', ['modules' => '{}', 'creation_0_0' => 'exclusive']);
 $user = new User();
 if (!$user->getFromDBbyName('glpi')) {
     throw new RuntimeException('Missing local admin');

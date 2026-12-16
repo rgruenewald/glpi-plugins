@@ -49,7 +49,7 @@ CodeQL lock. Review dependency changes together, compare upstream release digest
 run policy tests and the packaged GLPI 12 tests before merging.
 The drift contracts reject inconsistent default GLPI versions and service images.
 
-Ticketmailer 3.x targets GLPI 12.0.x only. Historical
+GLPI Superpowers 3.x targets GLPI 12.0.x only. Historical
 measurements, media and released catalog compatibility remain historical facts.
 
 The project deliberately uses local CI. Hooks can be bypassed. Independent merge

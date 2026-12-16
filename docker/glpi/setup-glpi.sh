@@ -24,10 +24,6 @@ php bin/console db:install \
   --db-user="${GLPI_DB_USER}" \
   --db-password="${GLPI_DB_PASSWORD}"
 
-# Install + activate the ticketmailer plugin.
-if [ -d plugins/ticketmailer ]; then
-  php bin/console plugin:install ticketmailer --username=glpi --allow-superuser --no-interaction || true
-  php bin/console plugin:activate ticketmailer --allow-superuser --no-interaction || true
-fi
+# Activation is explicit: an upgrade may require an offline import first.
 
 echo "[glpi] first-boot setup complete."

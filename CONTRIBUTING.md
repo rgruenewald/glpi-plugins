@@ -4,8 +4,8 @@
 
 - Discuss behavior changes in an issue before implementing them.
 - Target GLPI 12.0.x only and PHP 8.3+ within the GLPI host range.
-- Keep each plugin independently installable. Place product code, tests and documentation under `plugins/<identifier>/`. Run shared tools from the repository root.
-- Preserve opt-in defaults for the three new plugins. Keep queue isolation and rule conflict checks in Agent Notifications.
+- Keep one installable plugin and isolate module behavior. Place product code, tests and documentation under `plugins/superpowers/`. Run shared tools from the repository root.
+- Preserve opt-in defaults for all modules. Keep queue isolation and rule conflict checks in Agent Notifications.
 - For Ticketmailer do not add SMTP settings, notification-engine delivery, inbound mail handling, drafts, queues, editor libraries, or GLPI core patches.
 - Preserve the Ticketmailer send invariant: validate → create audit intent → exactly one SMTP attempt → create one `_disablenotif` timeline followup after SMTP success.
 - Preserve ticket authorization and CSRF checks on every controller and AJAX endpoint.
@@ -41,7 +41,7 @@ Prerequisites: Docker (rootless context by default), mise with the versions in
 local CodeQL bundle (`python3 scripts/security/install-codeql.py`). CI always uses the pinned Composer container and builds extension-complete PHP
 8.3–8.6 test images; it does not substitute host PHP or Composer. `scripts/composer`
 provides the same Composer entrypoint for standalone commands. Set
-`TICKETMAILER_DOCKER_CONTEXT` to select another Docker context. Allow several
+`SUPERPOWERS_DOCKER_CONTEXT` to select another Docker context. Allow several
 minutes plus image downloads on the first run. The isolated test stack uses
 dynamically selected loopback ports (stable across service restarts) and removes its own containers/data on exit.
 Never use production data or an external SMTP server.
@@ -80,11 +80,11 @@ Add a focused regression test for behavior changes. Tests must cover externally 
 
 ## Translations
 
-For each new plugin update `plugins/<identifier>/locales/` (POT, English and German PO and MO files). Ticketmailer strings must appear in all three files under `plugins/ticketmailer/`:
+For each module update `plugins/superpowers/locales/` (POT, English and German PO and MO files). Ticketmailer strings must appear in all three files under `plugins/superpowers/`:
 
-- `locales/ticketmailer.pot`
-- `locales/ticketmailer.en.po`
-- `locales/ticketmailer.de.po`
+- `locales/superpowers.pot`
+- `locales/superpowers.en.po`
+- `locales/superpowers.de.po`
 
 Keep English and German translations complete and do not introduce raw untranslated UI strings.
 
@@ -94,7 +94,7 @@ Use a focused branch and describe the problem, behavior change, verification per
 
 ## Releases
 
-Ticketmailer releases are published to GitHub via the local release tool `python3 scripts/release/publish.py`.
+GLPI Superpowers releases are published to GitHub via the local release tool `python3 scripts/release/publish.py`.
 Releases require passing all local CI gates (`make ci`), version alignment, and deterministic
 build verification. The publisher defaults to all and rejects `--publish --ci-mode quick`
 and `--publish --skip-ci`; release approval is an explicitly authorized local

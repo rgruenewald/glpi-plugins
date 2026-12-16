@@ -2,7 +2,21 @@
 
 [Start](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [English](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN) · [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE) · [Benutzerhandbuch](https://github.com/rgruenewald/glpi-superpowers/wiki/Benutzerhandbuch-DE)
 
-## Umfang und Berechtigungen
+## Module einrichten
+
+Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Wählen Sie die benötigten Module unter `front/config.php` aus und speichern Sie. Laden Sie offene Seiten neu.
+
+**Navigation:** Wählen Sie als Ziel für das Logo die Ticketliste oder den GLPI-Standard. Ausgewählte zentrale Agentenprofile erhalten zusätzliche Verknüpfungen. Für diese Profile können Sie die Ticketliste einmal pro Sitzung als Startseite öffnen. Direktlinks mit Abfrageparametern bleiben erhalten.
+
+**Erscheinungsbild:** Aktivieren Sie kompakte Tabellen, wenn Sie mehr Zeilen auf dem Bildschirm sehen möchten. Speichern Sie und laden Sie die Ansicht neu.
+
+Anleitungen für die weiteren Module:
+
+- [Ticket Workspace](https://github.com/rgruenewald/glpi-superpowers/wiki/Ticketworkspace-DE)
+- [Knowledge Base](https://github.com/rgruenewald/glpi-superpowers/wiki/Knowledgebase-DE)
+- [Agent Notifications](https://github.com/rgruenewald/glpi-superpowers/wiki/Agentnotifications-DE)
+
+## Ticketmailer: Umfang und Berechtigungen
 
 Ticketmailer ist ein E-Mail-Client im Ticketkontext, kein Postfach und keine Benachrichtigungs-Engine. Es gibt keinen IMAP-Leser, keine Entwurfsspeicherung und keine eigene SMTP-Konfiguration. Empfängervorschläge für sichtbare GLPI-Benutzer stehen ab zwei eingegebenen Zeichen bereit. Eingehende Antworten hängen weiterhin von GLPI-Mailkollektoren und der Routing-Konfiguration ab.
 
@@ -93,7 +107,7 @@ Scheitert die Dokumentverknüpfung nach dem Versand, wird ein Teilfehler gemelde
 
 **Vollständige BCC-Adressen sind für jeden Ticketleser im Folgeeintrag und Auditdetail sichtbar.** Nur in den sichtbaren To-/CC-Headern der E-Mail wird BCC nicht aufgeführt. Dies vor dem Einsatz mit den Verantwortlichen für die Daten klären.
 
-Das Plugin speichert Empfängerlisten, Betreff, bereinigtes HTML/Klartext, Anhangsmetadaten, Auditstatus, Konfiguration und Benutzervorgaben in der GLPI-Datenbank. Dateien liegen unter `GLPI_PLUGIN_DOC_DIR/ticketmailer/`. Der aktuelle Code kann zusätzlich GLPI-Dokumentdatensätze für gesendete Dateien anlegen. Datenbank und relevante GLPI-Dateien in Backups aufnehmen. Es gibt keine automatische Ablauf- oder Aufbewahrungsbereinigung.
+Das Plugin speichert Empfängerlisten, Betreff, bereinigtes HTML/Klartext, Anhangsmetadaten, Auditstatus, Konfiguration und Benutzervorgaben in der GLPI-Datenbank. Dateien liegen unter `GLPI_PLUGIN_DOC_DIR/superpowers/`. Der aktuelle Code kann zusätzlich GLPI-Dokumentdatensätze für gesendete Dateien anlegen. Datenbank und relevante GLPI-Dateien in Backups aufnehmen. Es gibt keine automatische Ablauf- oder Aufbewahrungsbereinigung.
 
 Eine Deinstallation löscht die Plugin-Tabellen einschließlich Auditprotokoll. Deaktivieren erhält sie. Aufbewahrung und Export vor einer Deinstallation klären. Siehe [Installation und Entfernung](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-DE).
 

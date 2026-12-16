@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish ticketmailer release assets to GitHub. Python 3.11+.
+"""Publish superpowers release assets to GitHub. Python 3.11+.
 
 Strictly release-gated: default is dry-run mode (offline verification).
 Actual publishing to GitHub requires the explicit --publish flag.
@@ -148,13 +148,13 @@ def plan_or_publish(
         verify_release_candidate(root, candidate_head)
 
     expected_assets = [
-        out / f"ticketmailer-{version}.tar.gz",
-        out / "ticketmailer.xml",
-        out / "ticketmailer.spdx.json",
+        out / f"superpowers-{version}.tar.gz",
+        out / "superpowers.xml",
+        out / "superpowers.spdx.json",
         out / "SHA256SUMS",
     ]
     # Only an explicitly CI-free dry run builds locally. Otherwise stage the
-    # exact Ticketmailer bytes from this invocation, never an earlier run.
+    # exact Superpowers bytes from this invocation, never an earlier run.
     if skip_ci:
         epoch = os.environ.get("SOURCE_DATE_EPOCH")
         if epoch is None:
@@ -223,9 +223,9 @@ def plan_or_publish(
             "release",
             "create",
             release_tag,
-            str(out / f"ticketmailer-{version}.tar.gz"),
-            str(out / "ticketmailer.xml"),
-            str(out / "ticketmailer.spdx.json"),
+            str(out / f"superpowers-{version}.tar.gz"),
+            str(out / "superpowers.xml"),
+            str(out / "superpowers.spdx.json"),
             str(out / "SHA256SUMS"),
             "--title",
             release_tag,

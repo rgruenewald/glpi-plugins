@@ -5,4 +5,4 @@ services:
       - ${SP_PACKAGES:?set extracted package directory}:/var/www/html/plugins:ro
       - ../../docker/glpi/e2e-fixture.php:/usr/local/bin/e2e-fixture.php:ro
       - ../../scripts/integration/fixture.php:/opt/suite/fixture.php:ro
-      - ../../plugins/agentnotifications/tests/queue.php:/opt/suite/queue.php:ro
+      - ../../plugins/superpowers/tests/queue.php:/opt/suite/queue.php:ro

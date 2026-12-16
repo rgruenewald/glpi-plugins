@@ -1,8 +1,8 @@
 const { defineConfig } = require('@playwright/test');
 const path = require('node:path');
-const reportDir = process.env.TICKETMAILER_E2E_REPORT_DIR || path.join(__dirname, '.cache', 'playwright');
+const reportDir = process.env.SUPERPOWERS_E2E_REPORT_DIR || path.join(__dirname, '.cache', 'playwright');
 module.exports = defineConfig({
-  testDir: './plugins/ticketmailer/tests/e2e',
+  testDir: './plugins/superpowers/tests/e2e',
   workers: 1,
   // Allow extra time for browser scenarios under Docker load.
   timeout: 120000,
@@ -12,6 +12,6 @@ module.exports = defineConfig({
     ['junit', { outputFile: path.join(reportDir, 'junit.xml') }],
     ['html', { outputFolder: path.join(reportDir, 'html'), open: 'never' }],
   ],
-  use: { baseURL: process.env.TICKETMAILER_BASE_URL || 'http://127.0.0.1:8080', headless: true,
+  use: { baseURL: process.env.SUPERPOWERS_BASE_URL || 'http://127.0.0.1:8080', headless: true,
     screenshot: 'only-on-failure', trace: 'retain-on-failure' },
 });

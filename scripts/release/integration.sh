@@ -13,8 +13,8 @@ esac
 prefix="glpi-${RELEASE_GLPI_VERSION:-12.0.3}"
 if [ "$shards" -gt 1 ]; then prefix="$prefix-shard-$shard"; fi
 timed "$prefix-package-verify" python3 scripts/release/release.py verify --out "$asset_dir"
-version=$(tr -d '\n' < plugins/ticketmailer/VERSION)
-context=${RELEASE_DOCKER_CONTEXT:-${TICKETMAILER_DOCKER_CONTEXT:-}}
+version=$(tr -d '\n' < plugins/superpowers/VERSION)
+context=${RELEASE_DOCKER_CONTEXT:-${SUPERPOWERS_DOCKER_CONTEXT:-}}
 if [ -z "$context" ]; then
   if docker context inspect rootless >/dev/null 2>&1; then
     context=rootless
@@ -23,14 +23,14 @@ if [ -z "$context" ]; then
   fi
 fi
 export COMPOSE_FILE="$PWD/scripts/release/compose.yml"
-export COMPOSE_PROJECT_NAME="ticketmailer-release-$$"
-if [ -n "${TICKETMAILER_EVIDENCE_DIR:-}" ]; then
-  export TICKETMAILER_E2E_REPORT_DIR="$TICKETMAILER_EVIDENCE_DIR/$prefix"
-  mkdir -p "$TICKETMAILER_E2E_REPORT_DIR"
+export COMPOSE_PROJECT_NAME="superpowers-release-$$"
+if [ -n "${SUPERPOWERS_EVIDENCE_DIR:-}" ]; then
+  export SUPERPOWERS_E2E_REPORT_DIR="$SUPERPOWERS_EVIDENCE_DIR/$prefix"
+  mkdir -p "$SUPERPOWERS_E2E_REPORT_DIR"
 fi
-export TICKETMAILER_DOCKER_CONTEXT="$context"
-export TICKETMAILER_BASE_URL="http://127.0.0.1:${RELEASE_HTTP_PORT:-18080}"
-export TICKETMAILER_MAIL_URL="http://127.0.0.1:${RELEASE_MAIL_PORT:-18025}"
+export SUPERPOWERS_DOCKER_CONTEXT="$context"
+export SUPERPOWERS_BASE_URL="http://127.0.0.1:${RELEASE_HTTP_PORT:-18080}"
+export SUPERPOWERS_MAIL_URL="http://127.0.0.1:${RELEASE_MAIL_PORT:-18025}"
 tmp=$(mktemp -d)
 chmod 755 "$tmp"
 export RELEASE_PLUGIN_DIR="$tmp/plugin"
@@ -56,26 +56,26 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 # Candidate archive was validated above, including all paths and entry types.
 source scripts/release/extract.sh
-extract_package "$asset_dir/ticketmailer-$version.tar.gz" "$tmp"
-cp -R "$tmp/ticketmailer/." "$RELEASE_PLUGIN_DIR/"
+extract_package "$asset_dir/superpowers-$version.tar.gz" "$tmp"
+cp -R "$tmp/superpowers/." "$RELEASE_PLUGIN_DIR/"
 export RELEASE_FIXTURE_DIR="$tmp/fixtures"
 mkdir -p "$RELEASE_FIXTURE_DIR"
 cp docker/glpi/e2e-fixture.php scripts/release/migration.php "$RELEASE_FIXTURE_DIR/"
 chmod -R a+rX "$tmp"
 timed "$prefix-startup" compose up -d --build --wait --wait-timeout 360 glpi mailpit
 # Read actual bindings, including Docker-assigned ports (requested port 0).
-TICKETMAILER_BASE_URL="http://$(compose port glpi 80)"
-TICKETMAILER_MAIL_URL="http://$(compose port mailpit 8025)"
+SUPERPOWERS_BASE_URL="http://$(compose port glpi 80)"
+SUPERPOWERS_MAIL_URL="http://$(compose port mailpit 8025)"
 # Record the actual installed runtime, not just the build argument.
 compose exec -T --user www-data glpi php bin/console --version | tee "$tmp/runtime-version.txt"
 grep -Fxq "GLPI CLI ${RELEASE_GLPI_VERSION:-12.0.3}" "$tmp/runtime-version.txt"
-if [ -n "${TICKETMAILER_E2E_REPORT_DIR:-}" ]; then
-  cp "$tmp/runtime-version.txt" "$TICKETMAILER_E2E_REPORT_DIR/runtime-version.txt"
+if [ -n "${SUPERPOWERS_E2E_REPORT_DIR:-}" ]; then
+  cp "$tmp/runtime-version.txt" "$SUPERPOWERS_E2E_REPORT_DIR/runtime-version.txt"
 fi
-timed "$prefix-plugin-install" compose exec -T --user www-data glpi php bin/console plugin:install ticketmailer --username=glpi --no-interaction --force
-timed "$prefix-plugin-activate" compose exec -T --user www-data glpi php bin/console plugin:activate ticketmailer --no-interaction
+timed "$prefix-plugin-install" compose exec -T --user www-data glpi php bin/console plugin:install superpowers --username=glpi --no-interaction --force
+timed "$prefix-plugin-activate" compose exec -T --user www-data glpi php bin/console plugin:activate superpowers --no-interaction
 lifecycle() {
-  compose exec -T --user www-data glpi php -- "ticketmailer:$1" < scripts/release/lifecycle.php
+  compose exec -T --user www-data glpi php -- "superpowers:$1" < scripts/release/lifecycle.php
 }
 lifecycle active
 # Exercise the GLPI migration from the legacy fixture and compare it with
@@ -94,9 +94,9 @@ if [ "$shards" -gt 1 ]; then e2e_args+=(--fully-parallel --workers=1 --shard="$s
 if [ "${RELEASE_E2E_ALL:-0}" = 1 ]; then
   timed "$prefix-e2e" npx playwright test "${e2e_args[@]}"
 else
-  timed "$prefix-e2e" npx playwright test plugins/ticketmailer/tests/e2e/compose.spec.js plugins/ticketmailer/tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
+  timed "$prefix-e2e" npx playwright test plugins/superpowers/tests/e2e/compose.spec.js plugins/superpowers/tests/e2e/exclusive-creation.spec.js "${e2e_args[@]}"
 fi
-timed "$prefix-plugin-deactivate" compose exec -T --user www-data glpi php bin/console plugin:deactivate ticketmailer --no-interaction
+timed "$prefix-plugin-deactivate" compose exec -T --user www-data glpi php bin/console plugin:deactivate superpowers --no-interaction
 lifecycle disabled
-timed "$prefix-plugin-uninstall" compose exec -T --user www-data glpi php bin/console plugin:uninstall ticketmailer --no-interaction
+timed "$prefix-plugin-uninstall" compose exec -T --user www-data glpi php bin/console plugin:uninstall superpowers --no-interaction
 lifecycle uninstalled

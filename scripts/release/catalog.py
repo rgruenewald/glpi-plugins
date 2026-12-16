@@ -14,14 +14,9 @@ import xml.etree.ElementTree as ET
 REPO = "rgruenewald/glpi-superpowers"
 BASE = "https://github.com/" + REPO
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
-# Immutable release XML may use either former repository name.
-LEGACY_BASES = (
-    "https://github.com/rgruenewald/glpi-ticket-email-client",
-    "https://github.com/rgruenewald/glpi-plugins",
-)
 ROOT = Path(__file__).resolve().parents[2]
 # Reuse the package builder's compatibility rules instead of duplicating them.
-_release_spec = importlib.util.spec_from_file_location("ticketmailer_release", Path(__file__).resolve().with_name("release.py"))
+_release_spec = importlib.util.spec_from_file_location("superpowers_release", Path(__file__).resolve().with_name("release.py"))
 release_module = importlib.util.module_from_spec(_release_spec)
 _release_spec.loader.exec_module(release_module)
 
@@ -58,10 +53,11 @@ def assemble(releases, assets):
         if release["draft"] or release["prerelease"]:
             continue
         tag = release["tag_name"]
-        if not re.fullmatch("v" + SEMVER, tag):
+        # Earlier stable tags belong to Ticketmailer, not this directory listing.
+        if not re.fullmatch("v" + SEMVER, tag) or int(tag[1:].split(".")[0]) < 3:
             continue
         version = tag[1:]
-        archive = "ticketmailer-" + version + ".tar.gz"
+        archive = "superpowers-" + version + ".tar.gz"
         bodies = assets(tag)
         checksums = {}
         for line in bodies["SHA256SUMS"].decode().splitlines():
@@ -69,19 +65,17 @@ def assemble(releases, assets):
             if not match or match[2] in checksums:
                 raise ValueError("Invalid release checksums: " + tag)
             checksums[match[2]] = match[1]
-        for name in (archive, "ticketmailer.xml"):
+        for name in (archive, "superpowers.xml"):
             if hashlib.sha256(bodies[name]).hexdigest() != checksums.get(name):
                 raise ValueError("Release checksum mismatch: " + tag)
-        root = ET.fromstring(bodies["ticketmailer.xml"])
+        root = ET.fromstring(bodies["superpowers.xml"])
         versions = root.findall("versions/version")
-        if root.tag != "root" or root.findtext("key") != "ticketmailer" or len(versions) != 1:
+        if root.tag != "root" or root.findtext("key") != "superpowers" or len(versions) != 1:
             raise ValueError("Unexpected release catalog: " + tag)
         entry = versions[0]
         asset = "/releases/download/" + tag + "/" + archive
-        allowed_urls = {base + asset for base in (BASE, *LEGACY_BASES)}
-        if entry.findtext("num") != version or entry.findtext("download_url") not in allowed_urls:
+        if entry.findtext("num") != version or entry.findtext("download_url") != BASE + asset:
             raise ValueError("Release identity mismatch: " + tag)
-        entry.find("download_url").text = BASE + asset
         bounds = compatibility(entry, tag)
         entry.find("compatibility").clear()
         entry.find("compatibility").text = bounds
@@ -136,12 +130,15 @@ def assemble(releases, assets):
 
 
 def refresh(output=None):
+    target = output if output is not None else ROOT / "catalog/superpowers.xml"
+    if target.resolve() in {(ROOT / name).resolve() for name in ("catalog/ticketmailer.xml", "ticketmailer.xml")}:
+        raise ValueError("Ticketmailer history is frozen")
     pages = subprocess.check_output(["gh", "api", "--paginate", "--slurp", "repos/" + REPO + "/releases"], text=True)
     releases = [release for page in json.loads(pages) for release in page]
 
     def download(tag):
         with tempfile.TemporaryDirectory() as directory:
-            names = ["SHA256SUMS", "ticketmailer.xml", "ticketmailer-" + tag[1:] + ".tar.gz"]
+            names = ["SHA256SUMS", "superpowers.xml", "superpowers-" + tag[1:] + ".tar.gz"]
             command = ["gh", "release", "download", tag, "--repo", REPO, "--dir", directory]
             for name in names:
                 command.extend(["--pattern", name])
@@ -150,16 +147,15 @@ def refresh(output=None):
 
     content = assemble(releases, download)
     # No partial catalog if any release is missing or invalid.
-    targets = [output] if output is not None else [ROOT / "catalog/ticketmailer.xml", ROOT / "ticketmailer.xml"]
-    for target in targets:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_suffix(target.suffix + ".tmp")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as directory:
+        temporary = Path(directory) / "catalog.xml"
         temporary.write_bytes(content)
         temporary.replace(target)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, help="write one preview instead of both repository catalogs")
+    parser.add_argument("--output", type=Path, help="write a preview instead of catalog/superpowers.xml")
     args = parser.parse_args()
     refresh(args.output)

@@ -1,39 +1,15 @@
 # Release management
 
-## Independent plugins
+## GLPI Superpowers release contract
 
-Run commands from the repository root. Each plugin has its own VERSION,
-setup.php, Release Please package and entry in .release-please-manifest.json.
-Only change the version surfaces of the plugin being released.
-
-| Plugin | Source | Tag | Release assets |
-| --- | --- | --- | --- |
-| [Ticketmailer](../plugins/ticketmailer/README.md) | plugins/ticketmailer | vX.Y.Z (unchanged) | dist/ |
-| [Ticket Workspace](../plugins/ticketworkspace/README.md) | plugins/ticketworkspace | ticketworkspace-vX.Y.Z | .cache/ticketworkspace/package/ |
-| [Agent Notifications](../plugins/agentnotifications/README.md) | plugins/agentnotifications | agentnotifications-vX.Y.Z | .cache/agentnotifications/package/ |
-| [Knowledge Base](../plugins/knowledgebase/README.md) | plugins/knowledgebase | knowledgebase-vX.Y.Z | .cache/knowledgebase/package/ |
-
-The three new manifest entries are development baselines, not published releases.
-Do not use the Ticketmailer publisher or catalog for them. The generic builder
-accepts --plugin IDENTIFIER to limit a run and --out to set a parent directory.
-
-    python3 scripts/release/plugins.py check --plugin ticketworkspace --tag ticketworkspace-v0.1.0
-    python3 scripts/release/plugins.py build
-    python3 scripts/release/plugins.py verify
-    node --test plugins/ticketworkspace/tests/board.test.mjs
-    php plugins/ticketworkspace/tests/board.php
-    php plugins/agentnotifications/tests/notifications.php
-    php plugins/knowledgebase/tests/knowledge.php
-    bash scripts/integration/suite.sh
-
-The standalone tests need PHP 8.3+ and SQLite3. The disposable integration
-uses the shared GLPI 12 and Mailpit pins, rootless Docker, Compose 2.24.4+,
-Node, Playwright and loopback ports 18763 and 18764 (SP_HTTP_PORT and
-SP_MAIL_PORT). It builds all four packages in a temporary directory, tests
-isolated installs and coexistence with synthetic data, then removes its own
-stack. It does not replace Ticketmailer's release gates.
-
-## Ticketmailer release contract
+Run commands from the repository root. [GLPI Superpowers](../plugins/superpowers/README.md)
+is one plugin with key `superpowers`, one VERSION, one Release Please package,
+tags `vX.Y.Z` and one set of assets in `dist/`. Appearance, navigation, workspace,
+mailer, agent notifications and knowledge base ship together. All modules default to off.
+Version 3.0.0 is the first Superpowers baseline, not evidence of publication.
+Do not overwrite a Ticketmailer installation in place. Back up the database and
+files, follow the [offline migration procedure](../plugins/superpowers/docs/INSTALLATION.md),
+then review settings before enabling individual modules.
 
 Short-lived branches and pull requests target main. Squash PRs using Conventional
 Commit titles: fix for patches, feat for minor versions, and a breaking-change
@@ -43,13 +19,13 @@ migration notes and required checks before merging. No automatic merge.
 Keep VERSION, setup.php, CHANGELOG.md and the version manifest aligned. The
 retained Release Please configuration is metadata/history, not an Actions
 dependency of the local release publisher.
-The initial development baseline is 2.3.1 at commit
+The original Ticketmailer development baseline was 2.3.1 at commit
 3c940f2db6c710dd556a6871eb08439366634187. There were no remote tags or releases
 when this process was introduced. The baseline is not a historical published
 release. The next version follows new Conventional Commits. Never invent old tags.
 The bootstrap SHA is ignored after the first managed release.
 
-Ticketmailer 3.x advertises GLPI 12.0.0 through 12.0.99 only (ADR 0003).
+GLPI Superpowers 3.x advertises GLPI 12.0.0 through 12.0.99 only (ADR 0003).
 Packaged integration targets GLPI 12.0.3 / PHP 8.6. Unit CI covers PHP 8.3–8.6.
 PHP 8.3 is the plugin minimum; GLPI host requirements also apply. Consult run
 evidence for actual verification.
@@ -85,7 +61,7 @@ The advertised compatibility range remains unchanged.
   full pipeline on the same candidate: the publisher already invokes it. The
   pre-push hook and the mandatory full publication check remain unchanged.
 - `scripts/check-local` is wired into `.githooks/pre-push` to prevent pushing unverified commits.
-- Update `VERSION`, `setup.php` and `CHANGELOG.md` in `plugins/ticketmailer/` and its entry in `.release-please-manifest.json`.
+- Update `VERSION`, `setup.php` and `CHANGELOG.md` in `plugins/superpowers/` and its entry in `.release-please-manifest.json`.
 - Review practical changes, upgrade notes, migration behavior, and known limitations.
 - Build and verify release assets, including one full CI pass, with dry-run protection:
   `python3 scripts/release/publish.py --dry-run`
@@ -98,8 +74,8 @@ The advertised compatibility range remains unchanged.
 - Only after every gate succeeds are assets uploaded and the release published.
   Do not publish manually around failed gates.
 
-Assets: ticketmailer-X.Y.Z.tar.gz, ticketmailer.xml, ticketmailer.spdx.json, SHA256SUMS. The archive has a
-single ticketmailer/ runtime tree, no vendor/dev/test/agent files, and includes
+Assets: superpowers-X.Y.Z.tar.gz, superpowers.xml, superpowers.spdx.json, SHA256SUMS. The archive has a
+single superpowers/ runtime tree (including src/ and bin/migrate.php), no vendor/dev/test/agent files, and includes
 the shared license and security documentation. Repository tooling, including
 root composer.json, is not shipped. No runtime Composer packages are currently
 needed; adding one deliberately blocks packaging until its inclusion is designed.
@@ -129,7 +105,7 @@ Optional media follows [Release media](RELEASE-MEDIA.md); it is not a release ga
 
 From the repository root, with Python 3.11+:
 
-    python3 -m unittest discover -s plugins/ticketmailer/tests/release -v
+    python3 -m unittest discover -s plugins/superpowers/tests/release -v
     python3 scripts/release/release.py check
     python3 scripts/release/release.py build
     python3 scripts/release/release.py verify
@@ -156,21 +132,18 @@ wall-clock elapsed duration (`duration_seconds`, not the sum of overlapping step
 Command arguments are not recorded in timing files. PHPStan JSON stays separate
 from timing diagnostics.
 
-Each full run builds and verifies one candidate per plugin in its own
-`package/` (Ticketmailer) and `superpowers/<identifier>/` directories. The run records all
-SHA-256 digests in `archives.sha256` and asset hashes in `summary.json` under
-`release_assets` and `superpowers_assets`. Each Ticketmailer shard and the
-Superpowers integration verify the packages they use, compare the digests
-before extraction and log them. A missing or changed candidate fails the
-run; workers never rebuild it. The standalone `scripts/ci integration` command
-prepares all candidates once before starting integrations. Offline packaging
-tests build their own disposable fixtures, never the CI candidates.
+Each full run builds and verifies a single candidate under `package/`. It records
+its SHA-256 digest in `archives.sha256` and asset hashes in `summary.json` under
+`release_assets`. Every shard and the module suite verify the package and compare
+the digest before extraction. A missing or changed candidate fails the run;
+workers never rebuild it. The standalone `scripts/ci integration` command prepares
+the candidate once. Offline packaging tests use separate disposable fixtures.
 
-The publisher copies only Ticketmailer's four verified assets from the CI run
+The publisher copies only the four verified assets from the CI run
 it just launched to `dist/` (or `--out`), compares their hashes with that run's
 summary and verifies the staged assets. It does not rebuild or accept an old
 run. Only the explicit dry-run-only `--skip-ci` path builds its own assets.
-Standalone Ticketmailer builds still default to `dist/`.
+Standalone Superpowers builds still default to `dist/`.
 
 In `all` mode, dependencies, package/contracts and the UI performance benchmark
 finish before the independent security, PHP-matrix and integration gates run
@@ -180,9 +153,9 @@ in `gate-security.log`, `gate-php-matrix.log` and `gate-integration.log`. Worker
 share the parent evidence directory but never initialize or finalize its summary.
 Interruption terminates their process groups and allows cleanup before escalating
 to SIGKILL after 60 seconds per worker. `quick` keeps its sequential execution.
-Set `TICKETMAILER_GATE_JOBS=1` to run the three gates sequentially (default: `3`).
-For a fully serial comparison also set `TICKETMAILER_INTEGRATION_SHARDS=1`
-and `TICKETMAILER_INTEGRATION_JOBS=1`.
+Set `SUPERPOWERS_GATE_JOBS=1` to run the three gates sequentially (default: `3`).
+For a fully serial comparison also set `SUPERPOWERS_INTEGRATION_SHARDS=1`
+and `SUPERPOWERS_INTEGRATION_JOBS=1`.
 Security can finish after integration starts, but never after successful CI or
 publication: all three exit statuses remain mandatory.
 
@@ -193,8 +166,8 @@ Each stack writes `integration-VERSION-shard-N.log` in the evidence directory
 (or `integration-VERSION.log` with one shard). A failing
 shard blocks the gate; the other shard is allowed to finish and clean up.
 On interruption, target process groups receive termination and execute cleanup.
-`TICKETMAILER_INTEGRATION_SHARDS` accepts `1` or `2` (default: `2`), and
-`TICKETMAILER_INTEGRATION_JOBS` caps concurrent stacks at `1` through `4`
+`SUPERPOWERS_INTEGRATION_SHARDS` accepts `1` or `2` (default: `2`), and
+`SUPERPOWERS_INTEGRATION_JOBS` caps concurrent stacks at `1` through `4`
 (default: `2`). At most two shards are scheduled.
 Playwright partitions individual tests with `--fully-parallel --workers=1`, so
 tests still execute serially inside each stack. No session state is cached.
@@ -205,7 +178,7 @@ See [Playwright sharding](https://playwright.dev/docs/test-sharding) for partiti
 semantics. More stacks require additional CPU and memory; no tests are omitted.
 
 For a serial run, use
-`TICKETMAILER_GATE_JOBS=1 TICKETMAILER_INTEGRATION_SHARDS=1 TICKETMAILER_INTEGRATION_JOBS=1 ./scripts/ci all`.
+`SUPERPOWERS_GATE_JOBS=1 SUPERPOWERS_INTEGRATION_SHARDS=1 SUPERPOWERS_INTEGRATION_JOBS=1 ./scripts/ci all`.
 All settings retain every gate. Compare the same source snapshot,
 toolchain and warm cache without concurrent unrelated test workloads. No CI
 evidence is reused to bypass publication gates.
@@ -218,13 +191,12 @@ on exit. It downloads dependencies and browser binaries and needs Docker, Node/n
 and Playwright host libraries. Install browser system dependencies explicitly when
 needed: npx playwright install --with-deps chromium.
 
-The isolated Ticketmailer shards check activation after installation and
-finish by deactivating and uninstalling Ticketmailer. The combined stack
-checks that disabling Ticket Workspace, Agent Notifications or Ticketmailer
-leaves the others active. It removes Ticketmailer first, checks the remaining
-plugins and then removes each of them. Fresh
-GLPI processes check plugin status and schema retention on deactivation,
-and removal of plugin tables and configuration after uninstall.
+The isolated shards check activation after installation, enable the mailer for
+browser tests, then deactivate and uninstall the plugin. Fresh GLPI processes
+check plugin status, schema retention on deactivation, and removal of plugin
+tables and configuration on uninstall. The separate module suite uses the same
+archive and tests offline import. Run it standalone with `bash scripts/integration/suite.sh`
+to build a disposable candidate instead.
 
 The migration fixture removes legacy columns from a fresh disposable schema,
 runs the real migrations twice, and compares columns to the clean installation.
@@ -271,48 +243,24 @@ can be stated; any other range, including exactly representable adjacent minor
 lines such as `11.0.0` to `11.1.99`, fails the build instead of being
 approximated.
 
-Historical entries keep the lines they actually published with; see
-the table below. The runtime compatibility in setup.php, the download URLs and
-the version numbers are not changed by this representation. Every XML points to
-that version's immutable GitHub asset URL. It follows the official example structure, but is not claimed
-to have passed catalog moderation or a server-side schema validator.
-
 ### Stable catalog and history
 
-`dist/ticketmailer.xml` describes the individual release. The historical catalog
-is `catalog/ticketmailer.xml`. Keep the identical root `ticketmailer.xml` as a
-transition mirror until the registered directory source has been migrated.
-The new source after merge is:
-https://raw.githubusercontent.com/rgruenewald/glpi-superpowers/main/catalog/ticketmailer.xml
+`dist/superpowers.xml` describes one candidate. Do not commit it as release history.
+After publication, run `python3 scripts/release/catalog.py` (authenticated GitHub CLI)
+to generate `catalog/superpowers.xml`. Review and commit that file. Its proposed
+stable URL after merge is:
+https://raw.githubusercontent.com/rgruenewald/glpi-superpowers/main/catalog/superpowers.xml
 
-Regenerate with `python3 scripts/release/catalog.py` (authenticated GitHub CLI).
-The script selects only public, stable `vX.Y.Z` tags, downloads their XML and packages,
-and checks both against published SHA256SUMS. Invalid or missing assets fail the
-whole refresh without replacing the catalog. Historical compatibility is copied
-from the published assets, not current development constants. Existing 2.3.2 and
-2.4.0 entries therefore retain 11.0.0 through 11.99.99; Ticketmailer 3.x targets GLPI 12.0.x only.
-The directory copy points to the current repository and plugin paths without
-modifying published assets. `--output PATH` writes only a preview, not the two
-repository copies.
+Only public stable `vX.Y.Z` tags starting at v3.0.0 are eligible. The refresh
+checks published XML and archive bytes against SHA256SUMS, validates the
+Superpowers key, version and asset URL, and preserves each published compatibility
+range. Missing or invalid assets or no eligible release abort the refresh without
+replacing the catalog. Use `--output PATH` for a separate preview.
 
-Published assets stay untouched. Their compatibility is only normalized into the
-scalar directory field, keeping each version's actual GLPI line:
-
-| Versions | Published bounds | Normalized scalar |
-| --- | --- | --- |
-| 2.3.2, 2.4.0 | 11.0.0 – 11.99.99 (all of GLPI 11) | `~11.0` |
-| 2.5.0 – 2.6.2 | 11.0.0 – 11.0.99 (GLPI 11.0 line) | `~11.0.0` |
-| 2.7.0 through 2.11.0 | 11.0.0 – 12.0.99 (GLPI 11.0 and 12.0) | `~11.0.0 \|\| ~12.0.0` |
-
-A wildcard bound is never turned into a narrower line such as `~11.99.0`, and a
-group of bounds is never widened. The offline test suite checks that the checked-in
-`catalog/ticketmailer.xml` matches the mirror and regenerates byte for byte from its own published entries.
-Review this historical range before submission.
-
-After successful publication, refresh the historical catalog with `python3 scripts/release/catalog.py`.
-Review and commit `catalog/ticketmailer.xml` and `ticketmailer.xml` together.
-To notify the registered GLPI directory after the release is public:
-Run `scripts/release/notify-catalog.sh` (or `make catalog-notify`).
+Earlier tags belong to Ticketmailer. Both `catalog/ticketmailer.xml` and the root
+`ticketmailer.xml` are frozen historical records. Never repurpose the old listing
+or its token for Superpowers. A generated XML file does not establish registration,
+moderation approval or Marketplace availability.
 
 ### Registration and refresh notification
 
@@ -323,7 +271,7 @@ require a human account. The notification workflow follows:
 1. Store the directory-issued API key in the environment as `GLPI_CATALOG_TOKEN`.
    Never commit the token or include it in plain logs.
 2. Run `scripts/release/notify-catalog.sh` to request directory refresh.
-   Use `scripts/release/notify-catalog.sh --dry-run` to test connectivity.
+   Use `scripts/release/notify-catalog.sh --dry-run` to preview the request without contacting the service.
 
 The POST to /api/plugin/update has a timeout and fails on HTTP errors. It is not
 automatically retried, because a timed-out request may have reached the server.

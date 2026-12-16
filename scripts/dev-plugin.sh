@@ -4,13 +4,13 @@ plugin_row() {
   compose exec -T db sh -c 'exec mariadb -uglpi -p"$MARIADB_PASSWORD" glpi --batch --skip-column-names -e "$1"' sh "$1"
 }
 plugin_preflight() {
-  [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]] || return 0
+
   command -v python3 >/dev/null
   code_version=$(python3 - <<'PY'
 import re
 from pathlib import Path
-s = Path('plugins/ticketmailer/setup.php').read_text()
-m = re.search(r"define[(]'PLUGIN_TICKETMAILER_VERSION', '([0-9]+[.][0-9]+[.][0-9]+)'[)]", s)
+s = Path('plugins/superpowers/setup.php').read_text()
+m = re.search(r"define[(]'PLUGIN_SUPERPOWERS_VERSION', '([0-9]+[.][0-9]+[.][0-9]+)'[)]", s)
 if not m:
     raise SystemExit('Cannot determine numeric plugin version from setup.php')
 print(m[1])
@@ -19,7 +19,7 @@ PY
   table_exists=$(plugin_row "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='glpi_plugins'")
   previous_row=''
   if [ "$table_exists" = 1 ]; then
-    previous_row=$(plugin_row "SELECT CONCAT(version, ':', state) FROM glpi_plugins WHERE directory='ticketmailer'")
+    previous_row=$(plugin_row "SELECT CONCAT(version, ':', state) FROM glpi_plugins WHERE directory='superpowers'")
   fi
   previous_version=${previous_row%:*}
   previous_state=${previous_row##*:}
@@ -46,7 +46,7 @@ PY
   if [ -z "$previous_row" ] || [ "$previous_version" != "$code_version" ] || [ "$previous_state" = 6 ] || [ "$previous_state" = 2 ] || [ "$previous_schema" != "$schema_hash" ]; then
     needs_install=1
     # No database/files contents go to logs or to the repository.
-    backup_root="$HOME/.local/state/ticketmailer-backups"
+    backup_root="$HOME/.local/state/superpowers-backups"
     mkdir -p "$backup_root"
     chmod 700 "$backup_root"
     backup_dir=$(mktemp -d "$backup_root/update-XXXXXXXX")
@@ -64,32 +64,15 @@ Target: %s
     echo "Pre-update backup: $backup_dir"
   fi
 }
-addons_apply() {
-  local addon state
-  for addon in "$@"; do
-    state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='$addon'")
-    if [[ $state != 1 ]]; then
-      compose exec -T --user www-data glpi php bin/console plugin:install "$addon" --username=glpi --no-interaction --force
-      compose exec -T --user www-data glpi php bin/console plugin:activate "$addon" --no-interaction
-    fi
-    state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='$addon'")
-    [[ $state == 1 ]] || { echo "$addon activation failed" >&2; return 1; }
-    echo "READY: $addon active; worktree $PWD; http://127.0.0.1:${TICKETMAILER_HTTP_PORT:-8080}"
-  done
-}
 plugin_apply() {
-  if [[ $GLPI_PLUGINS != ticketmailer ]]; then
-    addons_apply "$@"
-  fi
-  [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]] || return 0
   if [ "$needs_install" = 1 ]; then
-    compose exec -T --user www-data glpi php bin/console plugin:install ticketmailer --username=glpi --no-interaction --force
+    compose exec -T --user www-data glpi php bin/console plugin:install superpowers --username=glpi --no-interaction --force
   fi
-  active_state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='ticketmailer'")
+  active_state=$(plugin_row "SELECT state FROM glpi_plugins WHERE directory='superpowers'")
   if [ "$active_state" != 1 ]; then
-    compose exec -T --user www-data glpi php bin/console plugin:activate ticketmailer --no-interaction
+    compose exec -T --user www-data glpi php bin/console plugin:activate superpowers --no-interaction
   fi
-  actual=$(plugin_row "SELECT CONCAT(version, ':', state) FROM glpi_plugins WHERE directory='ticketmailer'")
+  actual=$(plugin_row "SELECT CONCAT(version, ':', state) FROM glpi_plugins WHERE directory='superpowers'")
   if [ "$actual" != "$code_version:1" ]; then
     echo "Plugin readiness failed: expected $code_version:1, got $actual" >&2
     return 1
@@ -102,5 +85,5 @@ plugin_apply() {
   # Installation can create glpi_plugins; resolve its identity after success.
   table_identity=$(plugin_row "SELECT COALESCE(CAST(CREATE_TIME AS CHAR), '') FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='glpi_plugins'")
   python3 scripts/dev-schema.py record --instance "$db_identity:$table_identity" --value "$schema_hash"
-  echo "READY: ticketmailer $code_version active; worktree $PWD; http://127.0.0.1:${TICKETMAILER_HTTP_PORT:-8080}"
+  echo "READY: superpowers $code_version active; worktree $PWD; http://127.0.0.1:${SUPERPOWERS_HTTP_PORT:-8080}"
 }

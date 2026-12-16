@@ -11,7 +11,7 @@ GATES = ('security', 'php-matrix', 'integration')
 
 def run_gates(jobs, environment, command=None):
     if jobs not in (1, 3):
-        raise ValueError('TICKETMAILER_GATE_JOBS must be 1 or 3')
+        raise ValueError('SUPERPOWERS_GATE_JOBS must be 1 or 3')
     command = command or ['bash', 'scripts/ci', '_worker']
     running = []
     results = []
@@ -24,8 +24,8 @@ def run_gates(jobs, environment, command=None):
         for offset in range(0, len(GATES), jobs):
             for gate in GATES[offset:offset + jobs]:
                 stream = None
-                if environment.get('TICKETMAILER_EVIDENCE_DIR'):
-                    stream = (Path(environment['TICKETMAILER_EVIDENCE_DIR']) / ('gate-' + gate + '.log')).open('w')
+                if environment.get('SUPERPOWERS_EVIDENCE_DIR'):
+                    stream = (Path(environment['SUPERPOWERS_EVIDENCE_DIR']) / ('gate-' + gate + '.log')).open('w')
                 print('Starting CI gate ' + gate, flush=True)
                 try:
                     process = subprocess.Popen([*command, gate], cwd=ROOT, env=environment,
@@ -65,7 +65,7 @@ def run_gates(jobs, environment, command=None):
             signal.signal(sig, handler)
 
 def main():
-    return run_gates(int(os.environ.get('TICKETMAILER_GATE_JOBS', '3')), dict(os.environ))
+    return run_gates(int(os.environ.get('SUPERPOWERS_GATE_JOBS', '3')), dict(os.environ))
 
 if __name__ == '__main__':
     try:

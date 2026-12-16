@@ -19,7 +19,7 @@ Bei **Neue E-Mail** kann das Ticket bereits existieren, obwohl der Versand noch 
 
 ## Antwortaktion fehlt oder Zugriff verweigert
 
-1. Plugin-Aktivierung und Kompatibilität mit GLPI 12.0.x / PHP ab 8.3 und die PHP-Anforderungen von GLPI prüfen.
+1. Aktivierung von GLPI Superpowers und dem Modul Ticketmailer sowie Kompatibilität mit GLPI 12.0.x / PHP ab 8.3 und die PHP-Anforderungen von GLPI prüfen.
 2. Zentrale Oberfläche, Ticketänderungsrecht im aktiven Profil, Einheitszugriff, Lese- und Änderungsrechte am Ticket sowie das Recht für Folgeeinträge prüfen.
 3. Antwortrichtlinie und globale Schaltflächensichtbarkeit prüfen. Eine hervorgehobene oder umgeleitete native Antwort kann den separaten Einstieg ersetzen.
 4. Nach Rechte- oder Konfigurationsänderungen neu laden. Sichtbarkeit umgeht keine Berechtigungen.

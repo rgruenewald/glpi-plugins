@@ -1,6 +1,6 @@
 # Version notes
 
-[Home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) · [Full changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/ticketmailer/CHANGELOG.md)
+[Home](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Versionshinweise-DE) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) · [Full changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/superpowers/CHANGELOG.md)
 
 These notes explain the behavior relevant to users and administrators since the previous wiki, which described 2.4.0. They are not a replacement for release artifacts or the full changelog. Check your installed version before assuming an unreleased feature is available.
 
@@ -8,11 +8,11 @@ These notes explain the behavior relevant to users and administrators since the 
 
 Email and native private notes use the same dock but keep separate text. The unified replies setting and public save without sending are gone. Choose status separately. To send a solution, choose **Solved** in Email mode instead of looking for a Ticketmailer Solution button.
 
-## 3.0.0: GLPI 12 required
+## GLPI Superpowers 3.0.0
 
-Ticketmailer 3.x requires GLPI 12.0.x and PHP 8.3 or later within the range supported by GLPI. For GLPI 11.0.x, use Ticketmailer 2.11.0.
+GLPI Superpowers requires GLPI 12.0.x and PHP 8.3 or later within GLPI’s supported range. Ticketmailer is one of six modules, all off on a fresh install. For standalone installations follow the [offline migration](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/superpowers/docs/migration.md) guide. Do not uninstall. Verify settings, delivery history and attachment access afterwards.
 
-Back up the database, configuration, plugin files and documents. On GLPI 11, deactivate Ticketmailer, upgrade GLPI and PHP first, then update the plugin in place. Do not uninstall it. Verify the settings, delivery history and attachment access after activation.
+The remaining notes describe earlier Ticketmailer versions.
 
 ## 2.11.0: manual ticket creation
 

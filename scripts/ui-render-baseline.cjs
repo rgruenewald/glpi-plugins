@@ -10,10 +10,10 @@ async function measure(page, control, mode) {
   await control.evaluate((element, mode) => {
     element.addEventListener('click', () => {
       const start = performance.now();
-      window.ticketmailerMeasurement = new Promise((resolve) => {
+      window.superpowersMeasurement = new Promise((resolve) => {
         function check() {
-          const panel = document.querySelector('#ticketmailer-dock [data-ticketmailer-initialized] '
-            + '[data-ticketmailer-panel=' + mode + ']:not([hidden])');
+          const panel = document.querySelector('#superpowers-dock [data-superpowers-initialized] '
+            + '[data-superpowers-panel=' + mode + ']:not([hidden])');
           const ready = panel?.getClientRects().length && [...panel.querySelectorAll('textarea')].some((field) => {
             const editor = window.tinymce?.get(field.id);
             return editor?.initialized && editor.getElement() === field && editor.getBody()?.isConnected;
@@ -27,7 +27,7 @@ async function measure(page, control, mode) {
     }, { capture: true, once: true });
   }, mode);
   await control.click();
-  const elapsed = await page.evaluate(() => window.ticketmailerMeasurement);
+  const elapsed = await page.evaluate(() => window.superpowersMeasurement);
   if (!Number.isFinite(elapsed)) throw new Error('Dock editor readiness timeout: ' + mode);
   return elapsed;
 }
@@ -55,10 +55,10 @@ function summarize(values) {
       await page.locator('#login_name').waitFor({ state: 'hidden' });
       await page.goto(base + '/front/ticket.form.php?id=' + ticket);
       await page.waitForLoadState('networkidle');
-      const reply = page.locator('.ticketmailer-action-reply');
-      const dock = page.locator('#ticketmailer-dock');
-      const close = dock.locator('.ticketmailer-dock-header > .btn-close')
-        .or(page.locator('.ticketmailer-dock-switch > .btn-close')).filter({ visible: true });
+      const reply = page.locator('.superpowers-action-reply');
+      const dock = page.locator('#superpowers-dock');
+      const close = dock.locator('.superpowers-dock-header > .btn-close')
+        .or(page.locator('.superpowers-dock-switch > .btn-close')).filter({ visible: true });
       const samples = {};
       const record = (name, value) => (samples[name] ||= []).push(value);
       for (let i = 0; i < runs; i++) {

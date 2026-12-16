@@ -1,6 +1,6 @@
 # Versionshinweise
 
-[Start](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [English](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) · [Vollständiges Changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/ticketmailer/CHANGELOG.md)
+[Start](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [English](https://github.com/rgruenewald/glpi-superpowers/wiki/Version-Notes-EN) · [Releases](https://github.com/rgruenewald/glpi-superpowers/releases) · [Vollständiges Changelog](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/superpowers/CHANGELOG.md)
 
 Diese Hinweise erklären die für Benutzer und Administratoren relevanten Änderungen seit dem bisherigen Wiki zu 2.4.0. Sie ersetzen weder Release-Pakete noch das vollständige Changelog. Vor der Nutzung unveröffentlichter Funktionen die tatsächlich installierte Version prüfen.
 
@@ -8,11 +8,11 @@ Diese Hinweise erklären die für Benutzer und Administratoren relevanten Änder
 
 E-Mail und native private Notiz nutzen denselben Editorbereich, behalten aber getrennte Texte. Der Schalter für einheitliche Antworten und das öffentliche Speichern ohne Versand entfallen. Den Status wählen Sie getrennt. Für eine Lösung wählen Sie im E-Mail-Modus **Gelöst** statt einer eigenen Lösungsschaltfläche von Ticketmailer.
 
-## 3.0.0: GLPI 12 erforderlich
+## GLPI Superpowers 3.0.0
 
-Ticketmailer 3.x benötigt GLPI 12.0.x und eine von GLPI unterstützte PHP-Version ab 8.3. Für GLPI 11.0.x bleibt Ticketmailer 2.11.0 die letzte kompatible Version.
+GLPI Superpowers benötigt GLPI 12.0.x und eine von GLPI unterstützte PHP-Version ab 8.3. Ticketmailer ist eines von sechs Modulen. Bei einer Neuinstallation sind alle Module aus. Für bisherige Einzelplugins gilt die Anleitung zur [Offline-Umstellung](https://github.com/rgruenewald/glpi-superpowers/blob/main/plugins/superpowers/docs/migration.md). Nicht deinstallieren. Prüfen Sie danach Einstellungen, Versandprotokoll und Anhänge.
 
-Sichern Sie Datenbank, Konfiguration, Plugin-Dateien und Dokumente. Deaktivieren Sie Ticketmailer unter GLPI 11. Aktualisieren Sie zuerst GLPI und PHP, danach das Plugin ohne Deinstallation. Prüfen Sie nach der Aktivierung die Einstellungen, das Versandprotokoll und den Zugriff auf Anhänge.
+Die folgenden Hinweise betreffen frühere Ticketmailer-Versionen.
 
 ## 2.11.0: manuelle Ticketerstellung
 

@@ -1,6 +1,3 @@
 {
-  "plugins/ticketmailer": "3.0.0",
-  "plugins/ticketworkspace": "0.1.0",
-  "plugins/agentnotifications": "0.1.0",
-  "plugins/knowledgebase": "0.1.0"
+  "plugins/superpowers": "3.0.0"
 }

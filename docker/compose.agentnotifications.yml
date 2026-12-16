@@ -1,9 +1,0 @@
-# Runtime files only.
-services:
-  glpi:
-    volumes:
-      - ./plugins/agentnotifications/front:/var/www/html/plugins/agentnotifications/front:ro
-      - ./plugins/agentnotifications/locales:/var/www/html/plugins/agentnotifications/locales:ro
-      - ./plugins/agentnotifications/setup.php:/var/www/html/plugins/agentnotifications/setup.php:ro
-      - ./plugins/agentnotifications/hook.php:/var/www/html/plugins/agentnotifications/hook.php:ro
-      - ./plugins/agentnotifications/src:/var/www/html/plugins/agentnotifications/src:ro

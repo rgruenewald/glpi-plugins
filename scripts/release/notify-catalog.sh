@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Notify GLPI plugins directory about an update to ticketmailer.
+# Notify GLPI plugins directory about an update to superpowers.
 # Replaces .github/workflows/catalog-notify.yml with a local CLI workflow.
 set -euo pipefail
 
@@ -44,5 +44,5 @@ echo "Notifying GLPI directory at https://plugins.glpi-project.org/api/plugin/up
 curl --fail-with-body --silent --show-error --connect-timeout 15 --max-time 60 \
   --request POST https://plugins.glpi-project.org/api/plugin/update \
   --data-urlencode "key=$token" \
-  --data-urlencode "plugin=ticketmailer"
+  --data-urlencode "plugin=superpowers"
 echo "Catalog notification sent successfully."

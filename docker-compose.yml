@@ -1,5 +1,5 @@
 # One shared local instance. Starting from another worktree switches the plugin.
-name: ticketmailer
+name: superpowers
 services:
   db:
     image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
@@ -18,7 +18,7 @@ services:
       retries: 20
   glpi:
     build: ./docker/glpi
-    image: ticketmailer/glpi:latest
+    image: superpowers/glpi:latest
     restart: unless-stopped
     depends_on:
       db:
@@ -26,28 +26,30 @@ services:
       mailpit:
         condition: service_started
     ports:
-      - "127.0.0.1:${TICKETMAILER_HTTP_PORT:-8080}:80"
+      - "127.0.0.1:${SUPERPOWERS_HTTP_PORT:-8080}:80"
     environment:
       GLPI_DB_HOST: db
       GLPI_DB_NAME: glpi
       GLPI_DB_USER: glpi
       GLPI_DB_PASSWORD: glpi
       GLPI_INSTALL: "1"
-      TICKETMAILER_E2E: "1"
+      SUPERPOWERS_E2E: "1"
       GLPI_SMTP_HOST: mailpit
       GLPI_SMTP_PORT: "1025"
       GLPI_SMTP_MODE: "1"
       GLPI_SMTP_CHECK_CERTIFICATE: "0"
     volumes:
-      - ./plugins/ticketmailer/inc:/var/www/html/plugins/ticketmailer/inc:ro
-      - ./plugins/ticketmailer/front:/var/www/html/plugins/ticketmailer/front:ro
-      - ./plugins/ticketmailer/ajax:/var/www/html/plugins/ticketmailer/ajax:ro
-      - ./plugins/ticketmailer/templates:/var/www/html/plugins/ticketmailer/templates:ro
-      - ./plugins/ticketmailer/locales:/var/www/html/plugins/ticketmailer/locales:ro
-      - ./plugins/ticketmailer/public:/var/www/html/plugins/ticketmailer/public:ro
-      - ./plugins/ticketmailer/sql:/var/www/html/plugins/ticketmailer/sql:ro
-      - ./plugins/ticketmailer/setup.php:/var/www/html/plugins/ticketmailer/setup.php:ro
-      - ./plugins/ticketmailer/hook.php:/var/www/html/plugins/ticketmailer/hook.php:ro
+      - ./plugins/superpowers/inc:/var/www/html/plugins/superpowers/inc:ro
+      - ./plugins/superpowers/src:/var/www/html/plugins/superpowers/src:ro
+      - ./plugins/superpowers/bin:/var/www/html/plugins/superpowers/bin:ro
+      - ./plugins/superpowers/front:/var/www/html/plugins/superpowers/front:ro
+      - ./plugins/superpowers/ajax:/var/www/html/plugins/superpowers/ajax:ro
+      - ./plugins/superpowers/templates:/var/www/html/plugins/superpowers/templates:ro
+      - ./plugins/superpowers/locales:/var/www/html/plugins/superpowers/locales:ro
+      - ./plugins/superpowers/public:/var/www/html/plugins/superpowers/public:ro
+      - ./plugins/superpowers/sql:/var/www/html/plugins/superpowers/sql:ro
+      - ./plugins/superpowers/setup.php:/var/www/html/plugins/superpowers/setup.php:ro
+      - ./plugins/superpowers/hook.php:/var/www/html/plugins/superpowers/hook.php:ro
       - ./docker/glpi/e2e-fixture.php:/usr/local/bin/e2e-fixture.php:ro
       - glpi_config:/var/www/html/config
       - glpi_files:/var/www/html/files
@@ -61,7 +63,7 @@ services:
     image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${TICKETMAILER_MAIL_PORT:-8025}:8025"
+      - "127.0.0.1:${SUPERPOWERS_MAIL_PORT:-8025}:8025"
   test:
     profiles: ["test"]
     build: ./docker/test

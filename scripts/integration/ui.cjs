@@ -3,7 +3,7 @@ const { chromium, expect } = require('@playwright/test');
 const { ticket, search, article } = JSON.parse(process.env.SP_FIXTURE);
 const mode = process.argv[2];
 const baseURL = 'http://127.0.0.1:' + Number(process.env.RELEASE_HTTP_PORT);
-const config = '/plugins/ticketworkspace/front/config.php';
+const config = '/plugins/superpowers/front/config.php';
 
 async function login(browser, user = 'glpi') {
   const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
@@ -20,19 +20,23 @@ async function login(browser, user = 'glpi') {
 async function settings(page, enable) {
   const response = await page.goto(config);
   expect(response.status()).toBe(200);
-  const form = page.locator('#ticketworkspace-settings');
+  const form = page.locator('#superpowers-settings');
   await expect(form).toBeVisible();
   if (enable) {
-    await expect(form.locator(':checked')).toHaveCount(0);
+    await expect(form.locator('input:checked')).toHaveCount(0);
     const denied = await page.request.post(config, {form: {navigation:'1'}, headers: {'Sec-Fetch-Site':'cross-site', Origin:'https://other.example.test'}});
     expect(denied.status()).toBe(403);
     await page.reload();
-    await expect(form.locator(':checked')).toHaveCount(0);
+    await expect(form.locator('input:checked')).toHaveCount(0);
   }
   for (const key of ['navigation', 'overview', 'details', 'landing']) {
     await form.locator('[name=' + key + ']').setChecked(enable);
   }
-  await form.locator('label').filter({hasText:'Super-Admin'}).locator('input').setChecked(enable);
+  for (const key of ['navigation','workspace','knowledge','appearance']) {
+    await form.locator('[name="modules[' + key + ']"]').setChecked(enable);
+  }
+  await form.locator('[name=logo]').selectOption(enable ? 'tickets' : 'default');
+  await form.locator('label').filter({hasText:'Super-Admin'}).locator('[name="agent_profiles[]"]').setChecked(enable);
   await form.locator('textarea').fill(JSON.stringify({ landing:0, groups:[{label:'Sample team', ids:[search]}] }));
   await form.locator('button[type=submit]').click();
   await expect(form.locator('[name=navigation]')).toBeChecked({checked:enable});
@@ -41,7 +45,7 @@ async function settings(page, enable) {
 async function off(page) {
   await page.goto('/front/ticket.php');
   await expect(page.locator('.search-controls')).toBeVisible();
-  await expect(page.locator('script[src*="/ticketworkspace/"],link[href*="/ticketworkspace/"],.sp-query')).toHaveCount(0);
+  await expect(page.locator('script[src*="/superpowers/"],link[href*="/superpowers/"],.sp-query')).toHaveCount(0);
 }
 
 async function check(browser) {
@@ -50,7 +54,7 @@ async function check(browser) {
   if (mode === 'preferences') {
     await page.goto('/front/preference.php');
     await page.getByText('Ticket notifications', {exact:true}).first().click();
-    const form = page.locator('form[action$="/agentnotifications/front/preferences.php"]');
+    const form = page.locator('form[action$="/superpowers/front/preferences.php"]');
     const root = form.locator('[name="prefs[0][notify_new]"]');
     await root.uncheck();
     await form.getByRole('button', {name:'Save preferences'}).click();
@@ -62,7 +66,29 @@ async function check(browser) {
     await expect(root).toBeChecked();
     return;
   }
+  const agent = mode === 'fallback' ? await login(browser) : null;
+  if (agent) {
+    await agent.goto('/front/ticket.php');
+    await expect(agent.locator('a[href$="/superpowers/front/new.php"]').first()).toBeAttached();
+  }
+  if (mode === 'both' || mode === 'fallback') {
+    await page.goto(config);
+    await page.locator('[name="modules[mailer]"]').setChecked(mode === 'both');
+    await page.locator('#superpowers-settings button[type=submit]').click();
+    await expect(page.locator('[name="modules[mailer]"]')).toBeChecked({checked:mode === 'both'});
+  }
+  if (agent) {
+    await agent.reload();
+    await expect(agent.locator('a[href$="/superpowers/front/new.php"]')).toHaveCount(0);
+    await expect(agent.locator('a[href$="/front/ticket.form.php"]').first()).toBeAttached();
+  }
   if (mode === 'disable') {
+    await page.goto(config);
+    await page.locator('[name="modules[workspace]"]').uncheck();
+    await page.locator('#superpowers-settings button[type=submit]').click();
+    await page.goto('/front/ticket.php');
+    await expect(page.locator('a.navbar-brand[href$="/front/ticket.php"]').first()).toBeAttached();
+    await expect(page.locator('.sp-query')).toHaveCount(0);
     await settings(page, false);
     return off(page);
   }
@@ -70,18 +96,7 @@ async function check(browser) {
     await off(page);
     const limited = await login(browser, 'tech');
     expect((await limited.goto(config)).status()).toBe(403);
-    for (const id of ['knowledgebase', 'agentnotifications']) {
-      const url = '/plugins/' + id + '/front/config.php';
-      expect((await limited.goto(url)).status()).toBe(403);
-      await page.goto(url);
-      const form = page.locator('#' + id + '-settings');
-      await expect(form.locator(':checked')).toHaveCount(0);
-      if (id === 'knowledgebase') {
-        await form.locator('[name=knowledge]').check();
-        await form.locator('button[type=submit]').click();
-        await expect(form.locator('[name=knowledge]')).toBeChecked();
-      }
-    }
+    expect((await page.request.get('/plugins/superpowers/front/new.php')).status()).toBe(403);
     await settings(page, true);
     await page.goto('/front/central.php');
     await expect(page).toHaveURL(/front\/ticket\.php/);
@@ -122,10 +137,10 @@ async function check(browser) {
   await page.keyboard.press('Escape');
   await expect(page.locator('#itil-footer')).toBeVisible();
   if (mode === 'both') {
-    await page.locator('.ticketmailer-action-reply').click();
-    await expect(page.locator('#ticketmailer-dock')).toBeVisible();
+    await page.locator('.superpowers-action-reply').click();
+    await expect(page.locator('#superpowers-dock')).toBeVisible();
   } else {
-    await expect(page.locator('.ticketmailer-timeline-action')).toHaveCount(0);
+    await expect(page.locator('.superpowers-timeline-action')).toHaveCount(0);
     await expect(page.locator('#itil-footer button:visible').first()).toBeVisible();
     // Simulate a changed GLPI tab contract after an AJAX update.
     await page.locator('#tabspanel [data-bs-target^="#tab-Ticket_main-"]').first().evaluate(link => link.removeAttribute('data-bs-target'));

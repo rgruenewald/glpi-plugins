@@ -2,13 +2,13 @@
 declare(strict_types=1);
 
 // Standalone, synthetic benchmark. No GLPI bootstrap, network, or persistent writes.
-$source = $argv[1] ?? dirname(__DIR__) . '/plugins/ticketmailer';
+$source = $argv[1] ?? dirname(__DIR__) . '/plugins/superpowers';
 function __(string $message, string $domain = ''): string { return $message; }
 require_once $source . '/inc/config.class.php';
 require_once $source . '/inc/recipients.class.php';
 require_once $source . '/inc/mailboxguard.class.php';
 require_once $source . '/inc/history.class.php';
-require_once __DIR__ . '/../plugins/ticketmailer/tests/fixtures/frequent-actions.php';
+require_once __DIR__ . '/../plugins/superpowers/tests/fixtures/frequent-actions.php';
 frequentActionsFile();
 class Ticket
 {
@@ -60,7 +60,7 @@ foreach ([10, 1000] as $size) {
         'glpi_documents_items' => $links,
     ]);
     $raw = implode(';', $recipients);
-    measure('parse/' . $size, fn() => PluginTicketmailerRecipients::parseRaw($raw), 30);
-    measure('mailboxes/' . $size, fn() => PluginTicketmailerMailboxGuard::findMatches($recipients), 20);
-    measure('attachments/' . $size, fn() => PluginTicketmailerHistory::availableAttachments(new Ticket()), 3);
+    measure('parse/' . $size, fn() => PluginSuperpowersRecipients::parseRaw($raw), 30);
+    measure('mailboxes/' . $size, fn() => PluginSuperpowersMailboxGuard::findMatches($recipients), 20);
+    measure('attachments/' . $size, fn() => PluginSuperpowersHistory::availableAttachments(new Ticket()), 3);
 }

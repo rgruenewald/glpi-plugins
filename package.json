@@ -3,8 +3,8 @@
   "engines": { "node": "26.x", "npm": "12.x" },
   "packageManager": "npm@12.2.3",
   "scripts": {
-    "test:ui": "node --test plugins/ticketmailer/tests/*.test.js plugins/ticketmailer/tests/performance/budgets.test.cjs",
-    "test:performance": "node plugins/ticketmailer/tests/performance/run.cjs",
+    "test:ui": "node --test plugins/superpowers/tests/*.test.js plugins/superpowers/tests/performance/budgets.test.cjs",
+    "test:performance": "node plugins/superpowers/tests/performance/run.cjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

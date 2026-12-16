@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "bootstrap-sha": "3c940f2db6c710dd556a6871eb08439366634187",
   "packages": {
-    "plugins/ticketmailer": {
+    "plugins/superpowers": {
       "release-type": "simple",
       "include-component-in-tag": false,
       "include-v-in-tag": true,
@@ -15,43 +15,7 @@
         "CONTEXT.md"
       ],
       "version-file": "VERSION",
-      "component": "ticketmailer"
-    },
-    "plugins/ticketworkspace": {
-      "release-type": "simple",
-      "component": "ticketworkspace",
-      "include-component-in-tag": true,
-      "include-v-in-tag": true,
-      "tag-separator": "-",
-      "draft": true,
-      "extra-files": [
-        "setup.php"
-      ],
-      "version-file": "VERSION"
-    },
-    "plugins/agentnotifications": {
-      "release-type": "simple",
-      "component": "agentnotifications",
-      "include-component-in-tag": true,
-      "include-v-in-tag": true,
-      "tag-separator": "-",
-      "draft": true,
-      "extra-files": [
-        "setup.php"
-      ],
-      "version-file": "VERSION"
-    },
-    "plugins/knowledgebase": {
-      "release-type": "simple",
-      "component": "knowledgebase",
-      "include-component-in-tag": true,
-      "include-v-in-tag": true,
-      "tag-separator": "-",
-      "draft": true,
-      "extra-files": [
-        "setup.php"
-      ],
-      "version-file": "VERSION"
+      "component": "superpowers"
     }
   }
 }

@@ -7,11 +7,11 @@ import os
 from pathlib import Path
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1] / 'plugins/ticketmailer'
+ROOT = Path(__file__).resolve().parents[1] / 'plugins/superpowers'
 
 
 def fingerprint(root=ROOT):
-    paths = [root / p for p in ('hook.php', 'inc/hook.class.php')]
+    paths = [root / p for p in ('hook.php', 'inc/hook.class.php', 'src/Preferences.php')]
     sql = sorted((root / 'sql').rglob('*.sql'))
     if not sql or not (root / 'sql/install.sql').is_file():
         raise ValueError('Missing schema SQL files')
@@ -30,7 +30,7 @@ def fingerprint(root=ROOT):
 def marker_path(instance):
     # Identity includes persistent DB volume creation and glpi_plugins creation.
     key = hashlib.sha256(instance.encode()).hexdigest()
-    return Path.home() / '.local/state/ticketmailer-schema' / (key + '.json')
+    return Path.home() / '.local/state/superpowers-schema' / (key + '.json')
 
 
 def migrations(root=ROOT):

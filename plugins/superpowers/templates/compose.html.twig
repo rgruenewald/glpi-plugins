@@ -1,0 +1,386 @@
+{# templates/compose.html.twig — v2 compose form, mail-client layout. #}
+{% set tickets_id = tickets_id|default(0) %}
+{% set proactive = proactive|default(false) %}
+{% set subject = subject|default('') %}
+{% set errors = errors|default([]) %}
+{% set recipients_to_raw = recipients_to_raw|default(recipients_to|default([])|join(', ')) %}
+{% set recipients_cc_raw = recipients_cc_raw|default(recipients_cc|default([])|join(', ')) %}
+{% set recipients_bcc_raw = recipients_bcc_raw|default(recipients_bcc|default([])|join(', ')) %}
+{% set mailbox_matches = mailbox_matches|default([]) %}
+{% set mailbox_override = mailbox_override|default(false) %}
+{% set mailbox_evidence = mailbox_evidence|default('') %}
+{% set new_conversation = new_conversation|default(false) %}
+{% set form_id = form_id|default('superpowers-compose') %}
+{% set close_target = close_target|default('') %}
+{% set followup_template_dropdown = followup_template_dropdown|default('') %}
+{% set solution_template_dropdown = solution_template_dropdown|default('') %}
+{% set followup_source_dropdown = followup_source_dropdown|default('') %}
+{% set include_history = include_history|default(false) %}
+{% set history_attachments = history_attachments|default([]) %}
+{% set selected_history_attachments = selected_history_attachments|default([]) %}
+{% set native_followup_form = native_followup_form|default('') %}
+<div data-superpowers-delivery
+     data-can-set-waiting="{{ can_set_waiting|default(false) ? 1 : 0 }}"
+     data-can-set-solved="{{ can_set_solved|default(false) ? 1 : 0 }}"
+     data-initial-mode="{{ initial_mode|default('email') }}"
+     data-show-answer-templates="{{ (show_answer_templates ?? true) ? 1 : 0 }}"
+     data-show-followup-source="{{ (show_followup_source ?? true) ? 1 : 0 }}"
+     data-email-title="{{ __('E-Mail antworten', 'superpowers') }}"
+     data-note-title="{{ __('Internal note', 'superpowers') }}"
+     data-hide-label="{{ __('Hide editor', 'superpowers') }}"
+     data-add-note="{{ __('Add internal note', 'superpowers') }}"
+     data-discard-confirm="{{ __('Discard unsaved changes in this editor?', 'superpowers') }}"
+     data-cancel-label="{{ __('Cancel', 'superpowers') }}"
+     data-close-target="{{ close_target }}"
+     data-knowledge-label="{{ __('Knowledge base', 'superpowers') }}"
+     data-knowledge-copy-failed="{{ __('Could not copy the knowledge base article to the clipboard.', 'superpowers') }}"
+     data-knowledge-copy-succeeded="{{ __('Text copied', 'superpowers') }}"
+     data-answer-templates-label="{{ __('Answer templates', 'superpowers') }}"
+     data-choose-files-label="{{ __('Choose files', 'superpowers') }}"
+     data-drop-files-label="{{ __('Drag & drop your file here, or choose files.', 'superpowers') }}"
+     data-private-label="{{ __('Private') }}"
+     {% if not proactive %}data-waiting-label="{{ __('Set ticket status to waiting after sending.', 'superpowers') }}"
+     data-solved-label="{{ __('Set ticket status to solved after sending.', 'superpowers') }}"{% endif %}>
+    {% if not proactive and ticket is defined and not ticket.isNotSolved() %}
+        <p class="alert alert-info" role="status">{{ __('This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly.', 'superpowers') }}</p>
+    {% endif %}
+    {% if not proactive %}<fieldset class="superpowers-delivery-mode">
+        <legend class="visually-hidden">{{ __('Reply mode', 'superpowers') }}</legend>
+        <label>
+            <input type="radio" name="delivery_mode_{{ form_id }}" data-delivery-mode value="email" checked>
+            <i class="ti ti-mail" aria-hidden="true"></i>
+            {{ __('Email', 'superpowers') }}
+        </label>
+        {% if native_followup_form is not empty %}
+        <label>
+            <input type="radio" name="delivery_mode_{{ form_id }}" data-delivery-mode value="internal_note">
+            <i class="ti ti-lock" aria-hidden="true"></i>
+            {{ __('Internal note', 'superpowers') }}
+        </label>
+        {% endif %}
+    </fieldset>{% else %}
+        <p class="text-secondary">{{ __('GLPI creates a ticket first, then sends the email.', 'superpowers') }}</p>
+    {% endif %}
+<div data-superpowers-panel="email">
+<form method="post"
+      action="{{ send_url }}"
+      enctype="multipart/form-data"
+      class="superpowers-compose"
+      {% if proactive %}data-proactive="1"{% endif %}
+      id="{{ form_id }}"
+  data-remove-attachment="{{ __('Remove attachment', 'superpowers') }}"
+  data-upload-url="{{ upload_url }}"
+  data-image-url="{{ image_url }}"
+  data-validate-url="{{ validate_url|default('') }}"
+  data-user-autocomplete-url="{{ user_autocomplete_url|default('') }}"
+  data-ajax-csrf="{{ ajax_csrf }}"
+  data-followup-template-url="{{ followup_template_url|default('') }}"
+  data-solution-template-url="{{ solution_template_url|default('') }}"
+  data-editor-id="{{ editor_id|default('body_html') }}"
+  data-template-copy-failed="{{ __('Could not copy the template to the clipboard.', 'superpowers') }}"
+  data-template-copy-succeeded="{{ __('Text copied', 'superpowers') }}"
+  data-i18n-remove-recipient="{{ __('Remove %s', 'superpowers') }}"
+  data-i18n-bytes="{{ __('bytes', 'superpowers') }}"
+  data-i18n-upload-failed="{{ __('Upload failed.', 'superpowers') }}"
+  data-i18n-mailbox-recipient="{{ __('This address may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket.', 'superpowers') }}"
+  data-mailbox-matches="{{ mailbox_matches|json_encode|e('html_attr') }}">
+    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="delivery_mode" value="email">
+    {% if not proactive %}
+        <p hidden role="alert" class="alert alert-danger" data-missing-recipient>{{ __('At least one recipient is required (To, CC, or BCC).', 'superpowers') }}</p>
+    {% endif %}
+    <input type="hidden" name="tickets_id" value="{{ tickets_id }}">
+    {% if proactive %}
+      <input type="hidden" name="compose_token" value="{{ compose_token }}">
+    {% else %}
+      <input type="hidden" name="reply_token" value="{{ reply_token }}">
+    {% endif %}
+
+    <input type="hidden" name="mailbox_evidence" value="{{ mailbox_evidence }}">
+    {% for image in uploaded_images|default([]) %}{% for key, value in image %}<input type="hidden" name="inline_images[{{ loop.parent.loop.index0 }}][{{ key }}]" value="{{ value }}">{% endfor %}{% endfor %}
+    <div class="superpowers-mail-panel">
+        {% if errors %}
+            <div class="superpowers-errors" tabindex="-1" role="alert">
+                <ul>
+                    {% for e in errors %}
+                        <li>{{ e }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if proactive %}
+        <div class="superpowers-mail-row">
+            <label class="superpowers-mail-label" for="{{ form_id }}-sender">{{ __('Sender', 'superpowers') }}</label>
+            <div class="superpowers-mail-field">
+                <select class="form-select" id="{{ form_id }}-sender" name="sender_entity">
+                    {% for option in sender_options %}<option value="{{ option.id }}" {% if option.id == sender_entity %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endif %}
+        <div class="superpowers-mail-row">
+            <label class="superpowers-mail-label" for="{{ form_id }}-recipients_to-input">{{ __('To', 'superpowers') }}</label>
+            <div class="superpowers-mail-field superpowers-recipient-control" data-recipient-control>
+                <div class="superpowers-recipient-chips"></div>
+                <input type="text" id="{{ form_id }}-recipients_to-input" class="superpowers-recipient-input"
+                       placeholder="{{ __('user@example.org, …', 'superpowers') }}" autocomplete="off">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                    <i class="ti ti-x" aria-hidden="true"></i>
+                </button>
+                <input type="hidden" id="{{ form_id }}-recipients_to" name="recipients_to"
+                       value="{{ recipients_to_raw }}">
+                {% for name in ['cc', 'bcc'] %}
+                    <button type="button" class="btn btn-link px-2" data-show-recipient="{{ name }}"
+                            aria-controls="{{ form_id }}-row-{{ name }}" hidden>+ {{ name == 'cc' ? __('CC', 'superpowers') : __('BCC', 'superpowers') }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="superpowers-mail-row" id="{{ form_id }}-row-cc">
+            <label class="superpowers-mail-label" for="{{ form_id }}-recipients_cc-input">{{ __('CC', 'superpowers') }}</label>
+            <div class="superpowers-mail-field superpowers-recipient-control" data-recipient-control>
+                <div class="superpowers-recipient-chips"></div>
+                <input type="text" id="{{ form_id }}-recipients_cc-input" class="superpowers-recipient-input" autocomplete="off">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                    <i class="ti ti-x" aria-hidden="true"></i>
+                </button>
+                <input type="hidden" id="{{ form_id }}-recipients_cc" name="recipients_cc"
+                       value="{{ recipients_cc_raw }}">
+            </div>
+        </div>
+
+        <div class="superpowers-mail-row" id="{{ form_id }}-row-bcc">
+            <label class="superpowers-mail-label" for="{{ form_id }}-recipients_bcc-input">{{ __('BCC', 'superpowers') }}</label>
+            <div class="superpowers-mail-field superpowers-recipient-control" data-recipient-control>
+                <div class="superpowers-recipient-chips"></div>
+                <input type="text" id="{{ form_id }}-recipients_bcc-input" class="superpowers-recipient-input" autocomplete="off" aria-describedby="{{ form_id }}-bcc-visibility">
+                <button type="button" class="superpowers-recipient-clear" aria-label="{{ __('Clear', 'superpowers') }}">
+                    <i class="ti ti-x" aria-hidden="true"></i>
+                </button>
+                <input type="hidden" id="{{ form_id }}-recipients_bcc" name="recipients_bcc"
+                       value="{{ recipients_bcc_raw }}">
+                <small id="{{ form_id }}-bcc-visibility" class="text-muted w-100">{{ __('BCC is hidden in the email headers, but visible to everyone who can read the ticket.', 'superpowers') }}</small>
+            </div>
+        </div>
+
+        <div class="superpowers-mail-row">
+            <label class="superpowers-mail-label" for="{{ form_id }}-subject">{{ __('Subject', 'superpowers') }}</label>
+            <span class="superpowers-subject-marker badge bg-secondary-lt" data-superpowers-subject-marker {% if new_conversation %}hidden{% endif %}>[GLPI #{{ tickets_id }}]</span>
+            <input type="text" class="superpowers-mail-field" id="{{ form_id }}-subject" name="subject" value="{{ subject }}" required>
+        </div>
+        {% if proactive and ticket_details is defined %}
+            <details class="p-2" data-ticket-details="{{ details_url }}" data-blocked="{{ ticket_details.blocked ? '1' : '0' }}" {% if ticket_details.open or ticket_details.errors %}open{% endif %}>
+                <summary>{{ __('Ticket details', 'superpowers') }}</summary>
+                <div data-ticket-fields>{% include '@superpowers/ticket_details.html.twig' %}</div>
+                <div role="alert" hidden>{{ __('Could not refresh ticket details. Check your selection.', 'superpowers') }}</div>
+            </details>
+        {% endif %}
+        {% set has_templates = followup_template_dropdown or solution_template_dropdown %}
+        {% if not proactive or has_templates or followup_source_dropdown %}
+        <div class="superpowers-compose-tools">
+            {% if has_templates %}
+                <details name="{{ form_id }}-tools" class="superpowers-tools">
+                    <summary>{{ __('Templates', 'superpowers') }}</summary>
+                    <div class="superpowers-mail-row superpowers-mail-row--followup-meta">
+                        {% if followup_template_dropdown %}
+                            <div class="superpowers-mail-field">{{ followup_template_dropdown|raw }}</div>
+                        {% endif %}
+                        {% if solution_template_dropdown %}
+                            <div class="superpowers-mail-field">{{ solution_template_dropdown|raw }}</div>
+                        {% endif %}
+                    </div>
+                </details>
+            {% endif %}
+            {% if has_templates or followup_source_dropdown %}
+                <button type="button" class="btn btn-sm superpowers-knowledge-search" data-superpowers-email-knowledge
+                        title="{{ __('Knowledge base', 'superpowers') }}" aria-label="{{ __('Knowledge base', 'superpowers') }}">
+                    <i class="ti ti-book" aria-hidden="true"></i>
+                    <span>{{ __('Knowledge base', 'superpowers') }}</span>
+                </button>
+            {% endif %}
+            {% if not proactive or followup_source_dropdown %}
+                <details name="{{ form_id }}-tools" class="superpowers-options">
+                    <summary>{{ __('Sending options', 'superpowers') }}
+                        <strong data-routing-warning hidden>{{ __('Replies may create a new ticket.', 'superpowers') }}</strong>
+                    </summary>
+                    <div>
+                        {% if not proactive %}
+                            <label class="form-check">
+                                <input type="checkbox" class="form-check-input" name="new_conversation" value="1"
+                                       data-superpowers-new-conversation {% if new_conversation %}checked{% endif %}>
+                                {{ __('Start a new conversation', 'superpowers') }}
+                                <span class="superpowers-help">{{ __('Replies may create a new ticket.', 'superpowers') }}</span>
+                            </label>
+                        {% endif %}
+                        {% if followup_source_dropdown %}
+                            <div class="superpowers-mail-field">
+                                {{ __('Followup source', 'superpowers') }}
+                                {{ followup_source_dropdown|raw }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </details>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="superpowers-mail-row superpowers-mail-row--editor">
+            <div class="superpowers-mail-field superpowers-editor">
+                {{ body_editor|raw }}
+            </div>
+        </div>
+
+        <div class="superpowers-mail-row superpowers-mail-row--attach">
+            <div class="superpowers-mail-field superpowers-attach" data-attachment-drop>
+                <input type="file" id="{{ form_id }}-file" class="superpowers-file" multiple hidden>
+                <button type="button" class="btn btn-secondary superpowers-choose-files">
+                    <i class="ti ti-paperclip" aria-hidden="true"></i>{{ __('Attach files', 'superpowers') }}
+                </button>
+                {% if not proactive and history_attachments is not empty %}
+                <details data-history-attachments {% if selected_history_attachments %}open{% endif %}>
+                    <summary>{{ __('Ticket files', 'superpowers') }} (<span data-file-count>0</span>/{{ history_attachments|length }})</summary>
+                    {% if history_attachments|length > 5 %}
+                        <input type="search" class="form-control" aria-label="{{ __('Filter files', 'superpowers') }}" placeholder="{{ __('Filter files', 'superpowers') }}">
+                    {% endif %}
+                        <ul class="superpowers-attachments">
+                            {% for attachment in history_attachments %}
+                                <li>
+                                    <label>
+                                        <input type="checkbox" name="history_attachments[]"
+                                               value="{{ attachment.id }}"
+                                               {% if attachment.id in selected_history_attachments %}checked{% endif %}>
+                                        {{ attachment.filename }}
+                                        <small class="text-secondary">{{ attachment.origin }} · {{ attachment.date }} · {{ attachment.size }} · {{ attachment.mime }}</small>
+                                    </label>
+                                    <a class="superpowers-attachment-open"
+                                       href="{{ attachment.preview_url }}" target="_blank" rel="noopener"
+                                       aria-label="{{ __('Open attachment', 'superpowers') }}"
+                                       title="{{ __('Open attachment', 'superpowers') }}">
+                                        <i class="ti ti-external-link" aria-hidden="true"></i>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                </details>
+                {% endif %}
+                {% if not proactive %}
+                    <label class="form-check form-switch mb-0">
+                        <input type="checkbox" class="form-check-input" name="include_history" value="1"
+                               aria-describedby="{{ form_id }}-history-help" {% if include_history %}checked{% endif %}>
+                        {{ __('Include history', 'superpowers') }}
+                    </label>
+                    <div class="superpowers-history">
+                        <small id="{{ form_id }}-history-help">
+                            {{ __('Include public history as text', 'superpowers') }}.
+                            {{ __('Private notes are excluded. Select files separately.', 'superpowers') }}
+                        </small>
+                        <details data-history-preview>
+                            <summary>{{ __('Preview public history', 'superpowers') }}</summary>
+                            <div role="status" data-error="{{ __('Preview unavailable. Try again.', 'superpowers') }}"></div>
+                        </details>
+                    </div>
+                {% endif %}
+                <ul aria-live="polite" id="{{ form_id }}-attachments" class="superpowers-attachments" data-uploads>
+                    {% for attachment in uploaded_attachments|default([]) %}
+                        <li>{{ attachment.filename }}
+                            {% for key, value in attachment %}<input type="hidden" name="attachments[{{ loop.parent.loop.index0 }}][{{ key }}]" value="{{ value }}">{% endfor %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="superpowers-help">
+                    {{ __('Drag & drop your file here, or choose files.', 'superpowers') }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="superpowers-mailbox" id="{{ form_id }}-mailbox-warning"
+         {% if mailbox_matches is empty %}hidden{% endif %}>
+        <p><i class="ti ti-alert-triangle" aria-hidden="true"></i>
+            {{ __('The intended recipient may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket.', 'superpowers') }}
+        </p>
+        <p><strong>{{ __('Affected addresses:', 'superpowers') }}</strong>
+            <code class="superpowers-mailbox-matches">{{ mailbox_matches|join(', ') }}</code>
+        </p>
+        <p class="superpowers-help">
+            {{ __('Aliases, forwarding, and non-email logins are not detected.', 'superpowers') }}
+        </p>
+        <label>
+            <input type="checkbox" name="mailbox_override" value="1"
+                   {% if mailbox_override %}checked{% endif %}>
+            {{ __('I understand and want to send anyway', 'superpowers') }}
+        </label>
+    </div>
+
+    {% if not proactive %}<input type="hidden" name="expected_status" value="{{ expected_status }}">{% endif %}
+    {% if not proactive %}
+    <template data-status-template>
+        <label class="superpowers-status">{{ __('Status afterwards', 'superpowers') }}
+            <select class="form-select">
+                <option value="">{{ __('Unchanged', 'superpowers') }}</option>
+                {% if can_assign_status|default(false) %}<option value="assigned">{{ __('In progress', 'superpowers') }}</option>{% endif %}
+                <option value="waiting">{{ __('Waiting', 'superpowers') }}</option>
+                <option value="solved">{{ __('Solved', 'superpowers') }}</option>
+            </select>
+        </label>
+    </template>
+    {% endif %}
+    <div class="superpowers-actions">
+        <button type="button" class="btn btn-link text-danger" data-discard hidden>{{ __('Discard changes', 'superpowers') }}</button>
+        {% if not proactive %}
+        {% if inline|default(false) %}
+            <button type="button" class="btn btn-secondary"
+                    data-bs-toggle="collapse" data-bs-target="{{ close_target }}">
+                {{ __('Cancel', 'superpowers') }}
+            </button>
+        {% else %}
+            <a href="{{ path('front/ticket.form.php?id=' ~ tickets_id) }}"
+               class="btn btn-secondary" data-superpowers-dock-cancel>
+                {{ __('Cancel', 'superpowers') }}
+            </a>
+        {% endif %}
+        {% endif %}
+        {% if not proactive and can_assign_status|default(false) %}
+            <label hidden><input type="checkbox" name="set_assigned" value="1" {% if set_assigned|default(false) %}checked{% endif %}></label>
+        {% endif %}
+        {% if not proactive and can_set_waiting|default(false) %}<label class="form-check form-switch d-inline-flex align-items-center mb-0 px-2"
+               title="{{ __('Set ticket status to waiting after sending.', 'superpowers') }}">
+            <i class="ti ti-player-pause me-2" aria-hidden="true"></i>
+            <input type="checkbox" class="form-check-input m-0"
+                   name="set_waiting" value="1"
+                   {% if set_waiting is not defined or set_waiting %}checked{% endif %}>
+            <span class="visually-hidden">
+                {{ __('Set ticket status to waiting after sending.', 'superpowers') }}
+            </span>
+        </label>
+        {% endif %}
+        {% if not proactive and can_set_solved|default(false) %}<label class="form-check form-switch d-inline-flex align-items-center mb-0 px-2"
+               title="{{ __('Set ticket status to solved after sending.', 'superpowers') }}">
+            <i class="ti ti-circle-check me-2" aria-hidden="true"></i>
+            <input type="checkbox" class="form-check-input m-0"
+                   name="set_solved" value="1"
+                   {% if set_solved|default(false) %}checked{% endif %}>
+            <span class="visually-hidden">
+                {{ __('Set ticket status to solved after sending.', 'superpowers') }}
+            </span>
+        </label>
+        {% endif %}<button type="submit" class="btn btn-primary"
+                {% if mailbox_matches and not mailbox_override %}disabled{% endif %}>
+            <i class="ti ti-send" aria-hidden="true"></i>
+            {{ proactive ? __('Create ticket and send', 'superpowers') : __('Send email', 'superpowers') }}
+        </button>
+    </div>
+</form>
+</div>
+{% if native_followup_form %}
+    <div data-superpowers-panel="internal_note" hidden aria-hidden="true">
+        <div class="alert alert-warning py-2 mb-2"><i class="ti ti-lock me-1" aria-hidden="true"></i>{{ __('Only authorized users of the ticket system can see this note.', 'superpowers') }}</div>
+        <div class="form-field superpowers-note-meta superpowers-note-solution-template">
+            <label class="form-label">{{ __('Solution templates', 'superpowers') }}</label>
+            {{ note_solution_template_dropdown|default('')|raw }}
+        </div>
+        {{ native_followup_form|raw }}
+    </div>
+{% endif %}
+</div>

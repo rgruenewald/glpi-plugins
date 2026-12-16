@@ -2,8 +2,8 @@
 
 Read [CONTEXT.md](CONTEXT.md), the affected plugin’s AGENTS.md and CONTEXT.md, and the relevant skill in .agents/skills/ before changing behavior. Plugin-relative paths in product guidance start at plugins/<name>/. Run commands from the repository root.
 
-- Keep all four plugins independently installable, versioned and packaged. Do not introduce a runtime dependency or apply Ticketmailer's direct-delivery restrictions to Agent Notifications queue events.
-- Keep runtime, translations, tests and product documentation under each plugin. Keep shared toolchains, scripts, dependency manifests, CI and release automation at the root.
+- Ship one plugin, superpowers, with independently selectable modules off by default. Never apply Ticketmailer's direct-delivery restrictions to Agent Notifications queue events.
+- Keep runtime, translations, tests and product documentation under plugins/superpowers/. Keep shared toolchains, scripts, dependency manifests, CI and release automation at the root.
 - For handbooks, edit the product sources or shared navigation, never the generated docs/wiki copy. Follow [the sync procedure](docs/repository-layout.md).
 - Local .agent/ state is not a source of project rules. Never commit secrets, _files/, vendor or local .agent/ state.
 
@@ -28,7 +28,7 @@ Global harness skills (TDD, review, guardrails, herdr, etc.) stay global. Projec
 
 ## Releases
 
-- For Ticketmailer use ticketmailer-release for release PRs, versioning and package checks.
+- For GLPI Superpowers use ticketmailer-release for release PRs, versioning and package checks.
 - Use ticketmailer-marketplace for catalog preparation and submission.
 - Process and GitHub setup: docs/RELEASING.md. Never bypass failed gates.
 

@@ -12,7 +12,7 @@ description: ticketmailer compose/send pipeline, recipients, audit intent, SMTP 
 - Public ticket history and selected documents
 - Anything touching ACs A1–A9-ish in the v2 contract
 
-Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
+Paths below are relative to `plugins/superpowers/`. Canonical detail: `docs/specifications/glpi-ticket-email-client-v2/spec.md`.
 
 ## Entry surfaces
 
@@ -64,7 +64,7 @@ Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/spe
 1. AuthZ (login + ticket update/followup) + CSRF
 2. Validate subject, non-empty body, recipients, uploads, mailbox override
 3. Create audit **intent**: `status=pending`, `timeline_status=pending`
-4. **One** SMTP send via `PluginTicketmailerMailer` / GLPI SMTP config
+4. **One** SMTP send via `PluginSuperpowersMailer` / GLPI SMTP config
 5. On SMTP fail → `status=failed`, safe error, **no** success followup, surface failure
 6. On SMTP ok → `status=sent`, store Message-ID
 7. Create exactly one `ITILFollowup` (`itemtype=Ticket`) with full outbound content + secure attachment links, **`_disablenotif=1`**
@@ -88,7 +88,7 @@ Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/spe
 
 ## Reply policy
 
-- Table: `glpi_plugin_ticketmailer_reply_policies`
+- Table: `glpi_plugin_superpowers_reply_policies`
 - Precedence: exact entity+profile → entity default (`profiles_id` null) → global `available`
 - Modes: `available` | `promoted` | `hide_native`
 - Effective: if `hide_native` and no proven GLPI hide extension point → treat as `promoted` (never DOM/CSS hide)
@@ -103,4 +103,4 @@ Paths below are relative to `plugins/ticketmailer/`. Canonical detail: `docs/spe
 
 - GLPI-bundled rich text only
 - Warn: BCC + attachments visible to all ticket readers
-- Labels/errors: en + de gettext domain `ticketmailer`
+- Labels/errors: en + de gettext domain `superpowers`

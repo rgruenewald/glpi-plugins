@@ -4,12 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-export GLPI_PLUGINS=${1:-${GLPI_PLUGINS:-ticketmailer}}
-case "$GLPI_PLUGINS" in
-  ticketmailer) shared=ticketmailer ;;
-  ticketworkspace|agentnotifications|knowledgebase|all) shared=glpi-$GLPI_PLUGINS ;;
-  *) echo 'Expected a plugin identifier or all' >&2; exit 2 ;;
-esac
+shared=superpowers
 compose() { docker --context rootless compose -p "$PROJECT" "$@"; }
 
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -17,7 +12,7 @@ command -v python3 >/dev/null || { echo 'Python 3 is required for free-port sele
 command -v npm >/dev/null || { echo 'npm is required.' >&2; exit 1; }
 
 slug=$(basename "$ROOT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//')
-PROJECT=${TICKETMAILER_PROJECT:-$shared-${slug:-dev}}
+PROJECT=${SUPERPOWERS_PROJECT:-$shared-${slug:-dev}}
 # Compose project names may contain only a conservative subset of characters.
 PROJECT=$(printf '%s' "$PROJECT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]/-/g')
 PROJECT=${PROJECT:-$shared-${slug:-dev}}
@@ -36,14 +31,14 @@ print(*ports)
 PY
 )
 EOF
-export TICKETMAILER_HTTP_PORT=${TICKETMAILER_HTTP_PORT:-$HTTP_PORT}
-export TICKETMAILER_MAIL_PORT=${TICKETMAILER_MAIL_PORT:-$MAIL_PORT}
+export SUPERPOWERS_HTTP_PORT=${SUPERPOWERS_HTTP_PORT:-$HTTP_PORT}
+export SUPERPOWERS_MAIL_PORT=${SUPERPOWERS_MAIL_PORT:-$MAIL_PORT}
 
 bash scripts/composer install --no-interaction --prefer-dist
 npm ci --ignore-scripts
 ./scripts/install-hooks
 
-state="${XDG_STATE_HOME:-$HOME/.local/state}/ticketmailer-worktrees/$PROJECT"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/superpowers-worktrees/$PROJECT"
 mkdir -p "$state"
 chmod 700 "$state"
 seed="$state/test-database.sql"
@@ -62,10 +57,8 @@ if [ -s "$seed" ] && [ ! -e "$state/seed-imported" ]; then
   : > "$state/seed-imported"
 fi
 COMPOSE_PROJECT_NAME="$PROJECT" ./scripts/dev up
-if [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]]; then
-  compose exec -T --user www-data glpi php bin/console glpi:plugin:install ticketmailer --username=glpi --no-interaction --force
-  compose exec -T --user www-data glpi php bin/console glpi:plugin:activate ticketmailer --no-interaction
-fi
+compose exec -T --user www-data glpi php bin/console plugin:install superpowers --username=glpi --no-interaction --force
+compose exec -T --user www-data glpi php bin/console plugin:activate superpowers --no-interaction
 
 # A fresh fallback still gets useful records from the repository's E2E fixture.
 if [ ! -s "$seed" ] && [ ! -e "$state/seed-imported" ]; then
@@ -75,6 +68,6 @@ fi
 
 echo
 echo "READY: $PROJECT"
-echo "GLPI:    http://127.0.0.1:$TICKETMAILER_HTTP_PORT (glpi / glpi)"
-echo "Mailpit: http://127.0.0.1:$TICKETMAILER_MAIL_PORT"
+echo "GLPI:    http://127.0.0.1:$SUPERPOWERS_HTTP_PORT (glpi / glpi)"
+echo "Mailpit: http://127.0.0.1:$SUPERPOWERS_MAIL_PORT"
 echo "Stop:    docker --context rootless compose -p $PROJECT stop"

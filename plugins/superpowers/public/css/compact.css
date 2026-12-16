@@ -1,0 +1,4 @@
+/* Only native central search results, not forms or article tables. */
+body.central table.search-results > tbody > tr > td {
+    padding-block: .25rem;
+}
