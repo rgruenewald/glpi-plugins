@@ -19,7 +19,7 @@ esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/pages"
-for source in docs/handbook plugins/{ticketmailer,superpowers}/docs/wiki; do
+for source in docs/handbook plugins/{ticketmailer,ticketworkspace,agentnotifications,knowledgebase}/docs/wiki; do
   [[ -d "$source" ]] || exit 1
   for entry in "$source"/*; do
     [[ -e "$entry" ]] || continue

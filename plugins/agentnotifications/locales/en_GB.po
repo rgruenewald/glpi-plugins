@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: agentnotifications\n"
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings saved."
+msgstr "Settings saved."
+
+msgid "Select at least one agent profile for notifications."
+msgstr "Select at least one agent profile for notifications."
+
+msgid "Agent notifications via the GLPI queue"
+msgstr "Agent notifications via the GLPI queue"
+
+msgid "Agent profiles"
+msgstr "Agent profiles"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Ticket notification preferences saved."
+msgstr "Ticket notification preferences saved."
+
+msgid "New ticket"
+msgstr "New ticket"
+
+msgid "Ticket assigned to you"
+msgstr "Ticket assigned to you"
+
+msgid "New reply to a ticket"
+msgstr "New reply to a ticket"
+
+msgid "Ticket notifications"
+msgstr "Ticket notifications"
+
+msgid "New tickets and replies to unassigned tickets"
+msgstr "New tickets and replies to unassigned tickets"
+
+msgid "Replies to my tickets"
+msgstr "Replies to my tickets"
+
+msgid "Assignments to me"
+msgstr "Assignments to me"
+
+msgid "Restore inheritance"
+msgstr "Restore inheritance"
+
+msgid "Changes apply to child entities unless overridden. All notifications are on by default."
+msgstr "Changes apply to child entities unless overridden. All notifications are on by default."
+
+msgid "Entity"
+msgstr "Entity"
+
+msgid "Inherited or default"
+msgstr "Inherited or default"
+
+msgid "Save preferences"
+msgstr "Save preferences"
+
+msgid "Settings not saved. Resolve overlapping ticket email rules first."
+msgstr "Settings not saved. Resolve overlapping ticket email rules first."
+
+msgid "Agent notifications blocked by GLPI email rules (IDs):"
+msgstr "Agent notifications blocked by GLPI email rules (IDs):"

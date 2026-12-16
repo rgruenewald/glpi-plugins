@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ticketworkspace\n"
+"Language: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Check the search groups and agent profiles."
+msgstr ""
+
+msgid "Navigation: ticket logo link and agent shortcuts"
+msgstr ""
+
+msgid "Ticket overview: search groups, filters and refresh"
+msgstr ""
+
+msgid "Ticket details: agent actions"
+msgstr ""
+
+msgid "Open tickets instead of the central dashboard for agents (requires navigation)"
+msgstr ""
+
+msgid "Modules"
+msgstr ""
+
+msgid "Agent profiles"
+msgstr ""
+
+msgid "Saved ticket searches (JSON)"
+msgstr ""
+
+msgid "Use local search IDs, each in one group only. Example:"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "All entities (%d)"
+msgstr ""
+
+msgid "Child entities"
+msgstr ""

@@ -10,7 +10,7 @@ Do **not** open a public issue for a suspected vulnerability. Use GitHub's priva
 
 Include:
 
-- affected plugin (Ticketmailer or Superpowers), plugin version and GLPI version;
+- affected plugin, plugin version and GLPI version;
 - a minimal reproduction or proof of concept;
 - impact and required permissions;
 - whether the issue exposes ticket data, recipients, attachments, SMTP configuration, or allows duplicate delivery.
@@ -19,7 +19,7 @@ Do not include production credentials, personal data, or full ticket content. Re
 
 For an accepted report that requires confidential collaborative patching, an administrator may manually select **Start a temporary private fork** from the draft security advisory. GitHub Actions, required status checks, and branch rules do not provide the normal gates in that fork. The confidential diff therefore requires manual review and safe local tests. After confidential integration, all normal repository checks must pass before public release.
 
-## Superpowers security boundaries
+## Agent Notifications security boundaries
 
 Restrict configuration changes to authorized administrators. Select only agent profiles authorized for incoming tickets in the relevant entities. Review existing GLPI email rules and queued deliveries before changes. Include redacted event names and entity scope when reporting incorrect routing.
 

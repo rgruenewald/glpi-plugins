@@ -17,9 +17,33 @@
       "version-file": "VERSION",
       "component": "ticketmailer"
     },
-    "plugins/superpowers": {
+    "plugins/ticketworkspace": {
       "release-type": "simple",
-      "component": "superpowers",
+      "component": "ticketworkspace",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "tag-separator": "-",
+      "draft": true,
+      "extra-files": [
+        "setup.php"
+      ],
+      "version-file": "VERSION"
+    },
+    "plugins/agentnotifications": {
+      "release-type": "simple",
+      "component": "agentnotifications",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "tag-separator": "-",
+      "draft": true,
+      "extra-files": [
+        "setup.php"
+      ],
+      "version-file": "VERSION"
+    },
+    "plugins/knowledgebase": {
+      "release-type": "simple",
+      "component": "knowledgebase",
       "include-component-in-tag": true,
       "include-v-in-tag": true,
       "tag-separator": "-",

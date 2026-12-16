@@ -1,9 +1,19 @@
 [Home / Start](https://github.com/rgruenewald/glpi-plugins/wiki/Home)
 
-## Superpowers
+## Ticket Workspace
 
-- [English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-EN)
-- [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Superpowers-DE)
+- [English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-EN)
+- [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Ticketworkspace-DE)
+
+## Agent Notifications
+
+- [English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-EN)
+- [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Agentnotifications-DE)
+
+## Knowledge Base
+
+- [English handbook](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-EN)
+- [Deutsches Handbuch](https://github.com/rgruenewald/glpi-plugins/wiki/Knowledgebase-DE)
 
 ## Ticketmailer
 

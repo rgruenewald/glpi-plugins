@@ -5,17 +5,19 @@ cd "$(dirname "$0")/.."
 # Keep separate volumes per plugin set; the default retains the original stack.
 export GLPI_PLUGINS=${2:-${GLPI_PLUGINS:-ticketmailer}}
 files=(-f docker-compose.yml)
+addons=()
 case "$GLPI_PLUGINS" in
   ticketmailer) ;;
-  superpowers|both)
-    export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-glpi-$GLPI_PLUGINS}
-    if [[ $GLPI_PLUGINS == superpowers ]]; then
-      files+=(-f docker/compose.without-ticketmailer.yml)
-    fi
-    files+=(-f docker/compose.superpowers.yml)
-    ;;
-  *) echo 'Expected ticketmailer, superpowers or both' >&2; exit 2 ;;
+  all) addons=(ticketworkspace agentnotifications knowledgebase) ;;
+  ticketworkspace|agentnotifications|knowledgebase)
+    files+=(-f docker/compose.without-ticketmailer.yml)
+    addons=("$GLPI_PLUGINS") ;;
+  *) echo 'Expected a plugin identifier or all' >&2; exit 2 ;;
 esac
+if [[ $GLPI_PLUGINS != ticketmailer ]]; then
+  export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-glpi-$GLPI_PLUGINS}
+  for addon in "${addons[@]}"; do files+=(-f "docker/compose.$addon.yml"); done
+fi
 compose() { docker --context rootless compose "${files[@]}" "$@"; }
 case "${1:-help}" in
   prepare)
@@ -26,14 +28,15 @@ case "${1:-help}" in
     test -n "$mapped_uid"
     dirs=()
     acl_files=(docker/glpi/e2e-fixture.php)
-    if [[ $GLPI_PLUGINS != superpowers ]]; then
+    if [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]]; then
       dirs+=(plugins/ticketmailer/{inc,front,ajax,templates,locales,public,sql})
       acl_files+=(plugins/ticketmailer/{setup,hook}.php)
     fi
-    if [[ $GLPI_PLUGINS != ticketmailer ]]; then
-      dirs+=(plugins/superpowers/{bin,front,locales,public,src})
-      acl_files+=(plugins/superpowers/{setup,hook}.php)
-    fi
+    for addon in "${addons[@]}"; do
+      dirs+=("plugins/$addon"/{front,locales,src})
+      [[ $addon == agentnotifications ]] || dirs+=("plugins/$addon/public")
+      acl_files+=("plugins/$addon"/{setup,hook}.php)
+    done
     for dir in "${dirs[@]}"; do
       setfacl -R -m "u:$mapped_uid:rX" "$dir"
       find "$dir" -type d -exec setfacl -m "d:u:$mapped_uid:rX" {} +
@@ -71,7 +74,7 @@ case "${1:-help}" in
     source scripts/dev-plugin.sh
     plugin_preflight
     compose up -d --wait --wait-timeout 240 glpi mailpit
-    plugin_apply
+    plugin_apply "${addons[@]}"
     docker --context rootless compose "${files[@]}" logs --follow --tail 100 glpi db mailpit &
     logs_pid=$!
     wait "$logs_pid"
@@ -82,27 +85,37 @@ case "${1:-help}" in
     compose up -d --wait --wait-timeout 240 glpi mailpit
     if [[ $GLPI_PLUGINS != ticketmailer ]]; then
       source scripts/dev-plugin.sh
-      superpowers_apply
+      addons_apply "${addons[@]}"
     fi
     ;;
   test)
-    if [[ $GLPI_PLUGINS != superpowers ]]; then
+    # Docker cannot create nested mount points under the read-only project bind.
+    mkdir -p vendor .phpunit.cache
+    if [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]]; then
       compose run --rm test
       node --test plugins/ticketmailer/tests/*.test.js
       bash scripts/verify/score.sh
     fi
-    if [[ $GLPI_PLUGINS != ticketmailer ]]; then
-      compose run --rm test sh -ec 'for test in board notifications notifications-migration; do php "plugins/superpowers/tests/$test.php"; done'
-      node --test plugins/superpowers/tests/*.test.mjs
-    fi
+    for addon in "${addons[@]}"; do
+      case $addon in
+        ticketworkspace) unit=board ;;
+        knowledgebase) unit=knowledge ;;
+        agentnotifications) unit=notifications ;;
+      esac
+      compose run --rm test php "plugins/$addon/tests/$unit.php"
+      if [[ $addon == ticketworkspace ]]; then
+        node --test plugins/ticketworkspace/tests/*.test.mjs
+      fi
+    done
     ;;
   e2e)
-    if [[ $GLPI_PLUGINS == superpowers ]]; then
-      echo 'Use bash plugins/superpowers/tests/integration.sh for packaged Superpowers E2E.' >&2
+    if [[ $GLPI_PLUGINS != ticketmailer && $GLPI_PLUGINS != all ]]; then
+      echo 'Use bash scripts/integration/suite.sh for packaged E2E.' >&2
       exit 2
     fi
-    if [[ $GLPI_PLUGINS == both ]]; then
-      export COMPOSE_FILE="$PWD/docker-compose.yml:$PWD/docker/compose.superpowers.yml"
+    if [[ $GLPI_PLUGINS == all ]]; then
+      export COMPOSE_FILE="$PWD/docker-compose.yml"
+      for addon in "${addons[@]}"; do COMPOSE_FILE+=":$PWD/docker/compose.$addon.yml"; done
     fi
     npm ci --ignore-scripts
     npx playwright install chromium
@@ -111,5 +124,5 @@ case "${1:-help}" in
   stop) compose stop glpi db mailpit ;;
   logs) compose logs --tail 100 glpi db mailpit ;;
   status) compose ps ;;
-  *) echo 'Usage: scripts/dev {interactive|up|prepare|test|e2e|stop|logs|status} [ticketmailer|superpowers|both]' ;;
+  *) echo 'Usage: scripts/dev {interactive|up|prepare|test|e2e|stop|logs|status} [ticketmailer|ticketworkspace|agentnotifications|knowledgebase|all]' ;;
 esac

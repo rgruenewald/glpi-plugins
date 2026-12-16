@@ -7,8 +7,8 @@ cd "$ROOT"
 export GLPI_PLUGINS=${1:-${GLPI_PLUGINS:-ticketmailer}}
 case "$GLPI_PLUGINS" in
   ticketmailer) shared=ticketmailer ;;
-  superpowers|both) shared=glpi-$GLPI_PLUGINS ;;
-  *) echo 'Expected ticketmailer, superpowers or both' >&2; exit 2 ;;
+  ticketworkspace|agentnotifications|knowledgebase|all) shared=glpi-$GLPI_PLUGINS ;;
+  *) echo 'Expected a plugin identifier or all' >&2; exit 2 ;;
 esac
 compose() { docker --context rootless compose -p "$PROJECT" "$@"; }
 
@@ -62,7 +62,7 @@ if [ -s "$seed" ] && [ ! -e "$state/seed-imported" ]; then
   : > "$state/seed-imported"
 fi
 COMPOSE_PROJECT_NAME="$PROJECT" ./scripts/dev up
-if [[ $GLPI_PLUGINS != superpowers ]]; then
+if [[ $GLPI_PLUGINS == ticketmailer || $GLPI_PLUGINS == all ]]; then
   compose exec -T --user www-data glpi php bin/console glpi:plugin:install ticketmailer --username=glpi --no-interaction --force
   compose exec -T --user www-data glpi php bin/console glpi:plugin:activate ticketmailer --no-interaction
 fi
