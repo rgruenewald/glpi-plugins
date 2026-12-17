@@ -2,7 +2,7 @@
 
 [Deutsch](https://github.com/rgruenewald/glpi-superpowers/wiki/Knowledgebase-DE) · [GLPI Superpowers](https://github.com/rgruenewald/glpi-superpowers/wiki/Home) · [Installation](https://github.com/rgruenewald/glpi-superpowers/wiki/Installation-EN)
 
-Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. Enable **Knowledge Base**, save and reload the article or FAQ page.
+Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. Enable **Knowledge Base**. Under **Article view**, click the **Superpowers** image and select the profiles. Reload the article or FAQ page. Choosing **GLPI standard** preserves the profile assignments.
 
 ## Check the result
 
@@ -10,4 +10,4 @@ Open **Setup → Plugins → GLPI Superpowers** with configuration update permis
 - The update information appears below the content. Author links remain available.
 - Editing, stored content and article permissions stay unchanged.
 
-To restore the original layout, turn off the option, save and reload. Articles are preserved.
+To restore the original layout, turn off the module and reload. Articles are preserved.

@@ -77,6 +77,122 @@
     list.replaceWith(content);
   }
 
+  const sidebar = context.sidebar || {};
+  const savedFilters = t('Saved filters', 'Suchfilter');
+
+  function sidebarHeader(panel) {
+    const header = panel.querySelector('.card-header');
+    const manage = header?.querySelector('a[href]');
+    const close = header?.querySelector('.close-saved-searches-panel');
+    const title = header?.querySelector('.text-truncate');
+    const tabs = panel.querySelector('.saved-searches-tabs > .nav-tabs');
+    const tickets = tabs?.querySelector('[data-bs-target="#itemtype-filtered"]');
+    const others = tabs?.querySelector('[data-bs-target="#all-savedsearches"]');
+    if (!manage || !close || !title || !tickets || !others) return;
+
+    const compact = sidebar.compact !== false;
+    panel.classList.toggle('sp-compact', compact);
+    panel.classList.toggle('sp-no-counts', sidebar.counts === false);
+    title.textContent = savedFilters;
+    const menu = element('div', 'dropdown-menu dropdown-menu-end');
+    const more = button('', 'btn btn-sm btn-icon btn-ghost-secondary');
+    more.setAttribute('aria-label', t('Filter options', 'Filteroptionen'));
+    more.setAttribute('aria-expanded', 'false');
+    more.dataset.bsToggle = 'dropdown';
+    more.append(element('i', 'ti ti-dots'));
+    const dropdown = element('div', 'dropdown');
+    dropdown.append(more, menu);
+    manage.replaceWith(dropdown);
+    const link = element('a', 'dropdown-item', t('Manage filters', 'Filter verwalten'));
+    link.href = manage.href;
+    menu.append(link);
+    if (context.manageGroups) {
+      const groups = element('a', 'dropdown-item sp-manage-groups', t('Manage search groups', 'Suchgruppen verwalten'));
+      groups.href = root + '/plugins/superpowers/front/config.php?section=workspace#sp-groups';
+      menu.append(groups);
+    }
+    if (compact) {
+      const label = t('Collapse sidebar', 'Seitenleiste einklappen');
+      close.setAttribute('aria-label', label);
+      close.title = close.dataset.bsOriginalTitle = label;
+      close.replaceChildren(element('i', 'ti ti-layout-sidebar-left-collapse'));
+    }
+    if (!sidebar.tabs) {
+      // GLPI checks jQuery :visible before loading. Keep a layout box, not a tab stop.
+      tabs.classList.add('visually-hidden');
+      tabs.inert = true;
+      const switchArea = button('', 'dropdown-item');
+      const update = () => {
+        const other = others.classList.contains('active');
+        title.textContent = other ? t('Other areas', 'Andere Bereiche') : savedFilters;
+        switchArea.textContent = other ? t('Back to ticket filters', 'Zurück zu den Ticketfiltern')
+          : t('Searches in other areas', 'Suchen anderer Bereiche');
+      };
+      switchArea.addEventListener('click', () => {
+        (others.classList.contains('active') ? tickets : others).click();
+        more.focus();
+      });
+      menu.append(element('div', 'dropdown-divider'), switchArea);
+      new MutationObserver(update).observe(others, {attributes: true, attributeFilter: ['class']});
+      update();
+    }
+  }
+
+  function sidebarRail(panel, trigger, key, read, remember) {
+    const rail = button('', 'sp-sidebar-rail');
+    const arrow = element('i', 'ti ti-layout-sidebar-left-expand');
+    arrow.setAttribute('aria-hidden', 'true');
+    rail.append(arrow);
+    rail.setAttribute('aria-controls', panel.id);
+    panel.after(rail);
+    const resize = width => {
+      const value = Math.max(220, Math.min(480, width));
+      panel.style.setProperty('--sp-sidebar-width', value + 'px');
+      rail.setAttribute('aria-valuenow', String(value));
+      return value;
+    };
+    let width = resize(sidebar.width === false ? 240 : Number(read(key + '.width')) || 240);
+    const commitWidth = value => {
+      width = resize(value);
+      if (sidebar.width !== false) remember(key + '.width', String(width));
+    };
+    let drag;
+    let moved = false;
+    rail.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary || panel.classList.contains('d-none')) return;
+      moved = false;
+      drag = {x: event.clientX, start: panel.offsetWidth, id: event.pointerId};
+      rail.setPointerCapture(event.pointerId);
+    });
+    rail.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const delta = event.clientX - drag.x;
+      if (!moved && Math.abs(delta) < 4) return;
+      moved = true;
+      resize(drag.start + delta);
+    });
+    rail.addEventListener('pointerup', event => {
+      if (drag?.id !== event.pointerId) return;
+      if (moved) commitWidth(panel.offsetWidth);
+      drag = null;
+    });
+    rail.addEventListener('lostpointercapture', () => {
+      if (drag) resize(width);
+      drag = null;
+    });
+    rail.addEventListener('click', event => {
+      if (!event.detail || panel.classList.contains('d-none')) trigger()?.click();
+    });
+    rail.addEventListener('dblclick', () => commitWidth(240));
+    rail.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(event.key)) return;
+      event.preventDefault();
+      if (panel.classList.contains('d-none')) trigger()?.click();
+      commitWidth(event.key === 'Home' ? 240 : panel.offsetWidth + (event.key === 'ArrowLeft' ? -16 : 16));
+    });
+    return rail;
+  }
+
   function savedSearchPanel(output) {
     const panel = document.querySelector('.saved-searches-panel.ticket');
     const tab = panel?.querySelector('#itemtype-filtered');
@@ -85,13 +201,35 @@
     const wide = matchMedia('(min-width: 1200px)');
     const desktop = matchMedia('(min-width: 992px)');
     const key = storagePrefix + 'sidebar';
-    let preferred = false;
-    try { preferred = localStorage.getItem(key) === 'open'; } catch { /* optional */ }
+    const read = name => {
+      try { return localStorage.getItem(name); } catch { return null; }
+    };
+    const remember = (name, value) => {
+      try { localStorage.setItem(name, value); } catch { /* private browsing */ }
+    };
+    let preferred = sidebar.visibility === false ? null : read(key);
     let open;
+    const rail = sidebarRail(panel, trigger, key, read, remember);
     const sync = () => {
       const toggle = trigger();
       if (!toggle) return;
-      const label = t('Saved searches', 'Gespeicherte Suchen');
+      const label = savedFilters;
+      rail.title = open ? t('Drag or use arrow keys to resize. Double-click or Home to reset.',
+        'Breite mit Maus oder Pfeiltasten ändern. Doppelklick oder Pos1 zum Zurücksetzen.') : label;
+      rail.setAttribute('aria-label', rail.title);
+      rail.setAttribute('aria-expanded', String(open));
+      if (open) {
+        rail.setAttribute('role', 'separator');
+        rail.setAttribute('aria-orientation', 'vertical');
+        rail.setAttribute('aria-valuemin', '220');
+        rail.setAttribute('aria-valuemax', '480');
+        rail.setAttribute('aria-valuenow', String(panel.offsetWidth));
+      } else {
+        for (const attr of ['role', 'aria-orientation', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow']) {
+          rail.removeAttribute(attr);
+        }
+      }
+      toggle.classList.add('sp-sidebar-toggle');
       toggle.setAttribute('aria-controls', panel.id);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', label);
@@ -100,7 +238,7 @@
     };
     const layout = () => {
       const resizing = open !== undefined;
-      open = wide.matches || (desktop.matches && preferred);
+      open = desktop.matches && (preferred ? preferred === 'open' : wide.matches);
       panel.classList.toggle('pinned', desktop.matches);
       panel.classList.toggle('responsive-toggle', !open);
       panel.classList.toggle('d-none', !open);
@@ -111,6 +249,7 @@
       }
     };
     panel.classList.add('sp-sidebar');
+    sidebarHeader(panel);
     layout();
     wide.addEventListener('change', layout);
     desktop.addEventListener('change', layout);
@@ -120,18 +259,18 @@
       if (visible === open) return;
       open = visible;
       sync();
-      if (!open) trigger()?.focus();
-      else if (!desktop.matches) panel.querySelector('.close-saved-searches-panel')?.focus();
-      if (!desktop.matches || wide.matches) return;
-      preferred = open;
-      try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch { /* optional */ }
+      if (!open) (desktop.matches ? rail : trigger())?.focus();
+      else panel.querySelector('.close-saved-searches-panel')?.focus();
+      if (!desktop.matches) return;
+      preferred = open ? 'open' : 'closed';
+      if (sidebar.visibility !== false) remember(key, preferred);
     }).observe(panel, {attributes: true, attributeFilter: ['class']});
     panel.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && open) panel.querySelector('.close-saved-searches-panel')?.click();
+      if (event.key === 'Escape' && open && !panel.querySelector('.dropdown-menu.show')) panel.querySelector('.close-saved-searches-panel')?.click();
     });
     const filter = panel.querySelector('.filter_savedsearch input');
     if (filter) {
-      filter.placeholder = t('Filter saved searches', 'Gespeicherte Suchen filtern');
+      filter.placeholder = t('Find a filter', 'Filter finden');
       filter.setAttribute('aria-label', filter.placeholder);
       const revealMatches = () => {
         for (const section of panel.querySelectorAll('details.sp-search-group')) {
@@ -141,9 +280,25 @@
       filter.addEventListener('input', revealMatches);
       panel.querySelector('.clear-text')?.addEventListener('click', () => setTimeout(revealMatches, 0));
     }
-    // GLPI ersetzt den Tabinhalt per AJAX bei jedem Tabwechsel.
-    new MutationObserver(() => groupSearches(tab)).observe(tab, {childList: true});
-    groupSearches(tab);
+    const footer = panel.querySelector('.card-footer');
+    const other = panel.querySelector('#all-savedsearches');
+    const updateList = () => {
+      groupSearches(tab);
+      if (!footer) return;
+      const current = other?.classList.contains('active') ? other : tab;
+      const hide = sidebar.filter === 'never' || (sidebar.filter !== 'always'
+        && current.querySelectorAll('.savedsearches-item').length < 8);
+      footer.classList.toggle('d-none', hide);
+      if (filter?.value) {
+        if (hide) filter.value = '';
+        filter.dispatchEvent(new Event('input'));
+        filter.dispatchEvent(new Event('keyup', {bubbles: true}));
+      }
+    };
+    const observer = new MutationObserver(updateList);
+    observer.observe(tab, {childList: true});
+    if (other) observer.observe(other, {childList: true, attributes: true, attributeFilter: ['class']});
+    updateList();
     return sync;
   }
 
@@ -449,7 +604,12 @@
     if (!context.multiple || entityFailed) return;
     const target = controls.querySelector('.primary-controls');
     const component = window.Vue?.components?.['EntitySelector/EntitySelector']?.component;
-    if (!target || !component || typeof window.Vue?.createApp !== 'function' || target.querySelector('.sp-entity-quick')) return;
+    if (!target || target.querySelector('.sp-entity-quick')) return;
+    if (!component || typeof window.Vue?.createApp !== 'function') {
+      target.classList.add('sp-entity-pending');
+      return;
+    }
+    target.classList.remove('sp-entity-pending');
     const source = document.querySelector('[id^="entity-tree-dropdown-"] .entity-dropdown-toggle');
     const wrapper = element('div', 'dropdown sp-entity-quick me-1 me-xl-2');
     target.prepend(wrapper);
@@ -537,15 +697,22 @@
     new MutationObserver(refresh).observe(output, {childList: true});
     // Vue kann auch nach DOMContentLoaded initialisiert werden.
     if (context.multiple && !entityFailed && !output.querySelector('.sp-entity-quick')) {
-      const retry = setInterval(() => {
+      const attach = () => {
         const controls = output.querySelector('.search-controls');
-        if (controls) updateResults(container);
+        if (controls && !entityApp && !entityFailed) mountEntity(controls);
         if (entityApp || entityFailed) clearInterval(retry);
-      }, 200);
-      setTimeout(() => clearInterval(retry), 10000);
+      };
+      const retry = setInterval(attach, 200);
+      document.addEventListener('DOMContentLoaded', attach, {once: true});
+      setTimeout(() => {
+        clearInterval(retry);
+        output.querySelector('.sp-entity-pending')?.classList.remove('sp-entity-pending');
+      }, 10000);
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});
-  else init();
+  // Start as soon as the server-rendered result card exists.
+  if (document.readyState === 'loading' && !document.querySelector('.search_page > [data-glpi-search-container] .search-display-data')) {
+    document.addEventListener('DOMContentLoaded', init, {once: true});
+  } else init();
 })();

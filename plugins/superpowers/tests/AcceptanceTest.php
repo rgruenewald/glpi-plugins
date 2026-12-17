@@ -626,7 +626,7 @@ final class AcceptanceTest extends TestCase
         $this->assertStringNotContainsString("'on_change'", $config);
         $this->assertStringNotContainsString('this.form.submit()', $config);
         $this->assertStringContainsString("'save_global_settings'", $config);
-        $this->assertStringContainsString("'Save for %s'", $config);
+        $this->assertStringContainsString("__('Save', 'superpowers')", $config);
         $this->assertStringContainsString("'Inherit from parent'", $config);
         $this->assertSame(3, substr_count($config, '$footer('));
         $this->assertSame(1, substr_count($config, 'type="submit"'));

@@ -18,7 +18,7 @@ final class Board
             return;
         }
 
-        $agent = Navigation::agent();
+        $agent = WorkspaceSettings::allows('details');
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
         $front = rtrim($CFG_GLPI['root_doc'], '/') . '/front/';
         $list = $path === $front . 'ticket.php';
@@ -31,17 +31,27 @@ final class Board
             ];
             if ($list) {
                 $context += self::entities();
+                $context['manageGroups'] = Session::haveRight('config', UPDATE);
+                $context['sidebar'] = [
+                    'compact' => WorkspaceSettings::get('sidebar_compact') !== '0',
+                    'tabs' => WorkspaceSettings::get('sidebar_tabs') === '1',
+                    'counts' => WorkspaceSettings::get('sidebar_counts') !== '0',
+                    'filter' => WorkspaceSettings::get('sidebar_filter') ?: 'auto',
+                    'width' => WorkspaceSettings::get('sidebar_width') !== '0',
+                    'visibility' => WorkspaceSettings::get('sidebar_visibility') !== '0',
+                ];
             }
             $PLUGIN_HOOKS[Hooks::ADD_HEADER_TAG]['superpowers'][] = [
                 'tag' => 'meta',
                 'properties' => [
                     'name' => 'ticketworkspace-overview',
+                    'data-list' => $list ? '1' : '0',
                     'content' => json_encode($context, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
                 ],
             ];
             self::assets('overview');
         }
-        if ($form && $agent && WorkspaceSettings::enabled('details') && self::positiveId($_GET['id'] ?? null)) {
+        if ($form && WorkspaceSettings::enabled('details') && self::positiveId($_GET['id'] ?? null)) {
             self::assets('details');
         }
     }

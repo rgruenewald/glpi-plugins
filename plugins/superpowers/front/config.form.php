@@ -5,7 +5,7 @@
 require_once __DIR__ . '/../inc/bootstrap.php';
 
 Session::checkLoginUser();
-if (!\GlpiPlugin\Superpowers\Modules::enabled('mailer')) {
+if (!\GlpiPlugin\Superpowers\Modules::active('mailer')) {
     throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 Session::checkRight('config', UPDATE);
@@ -19,6 +19,9 @@ $config_url = rtrim((string) ($CFG_GLPI['root_doc'] ?? ''), '/') . '/plugins/sup
 $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['inline_save']) && ($_POST['complete'] ?? '') !== '1') {
+        throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+    }
     $message = null;
     $saved = true;
     $redirect = $config_url . '?entities_id=' . $entities_id;
@@ -56,22 +59,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 Html::header(__('Outbound email', 'superpowers'), $config_url, 'config', 'plugins');
 
+$revision = \GlpiPlugin\Superpowers\Modules::formSnapshot()['revision'];
+$audience = new \GlpiPlugin\Superpowers\Audience();
 $settings = PluginSuperpowersConfig::forEntity(0);
-$footer = static function (string $label) use ($escape): void {
-    echo '<div class="card-footer d-flex gap-3 flex-wrap align-items-center">'
-        . '<button type="submit" class="btn btn-primary text-wrap text-break">' . $escape($label) . '</button>'
+$footer = static function () use ($escape): void {
+    echo Html::hidden('complete', ['value' => 1]);
+    echo '<div data-fallback class="card-footer sticky-bottom bg-body d-flex gap-3 flex-wrap align-items-center">'
+        . '<button type="submit" class="btn btn-primary text-wrap text-break ms-auto order-last"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>' . $escape(__('Save', 'superpowers')) . '</button>'
         . '<span role="status" data-unsaved hidden>' . $escape(__('Unsaved changes', 'superpowers')) . '</span>'
         . '<span role="status" data-result></span></div></form>';
 };
-echo '<a href="config.php#sp-mailer" class="btn btn-sm btn-outline-secondary mb-3">'
-    . '<i class="ti ti-arrow-left" aria-hidden="true"></i>' . $escape(__('Back to modules', 'superpowers')) . '</a>';
-echo '<div id="superpowers-settings" class="row g-3" data-error="'
-    . $escape(__('Save could not be confirmed. Check the settings before trying again.', 'superpowers')) . '">';
-echo '<div class="col-12 col-xl-6"><form class="card" method="post" action="' . $escape($config_url) . '">';
+$back = $escape(__('Back to modules', 'superpowers'));
+echo '<div id="superpowers-settings" data-revision="' . $revision . '" class="text-break" data-error="'
+    . $escape(__('Save could not be confirmed. Check the settings before trying again.', 'superpowers')) . '">'
+    . '<div class="card sp-detail sp-settings sp-mail"><div class="card-header gap-2 py-2">'
+    . '<a href="config.php#sp-mailer" class="btn btn-icon btn-ghost-secondary flex-shrink-0" title="' . $back . '" aria-label="' . $back . '">'
+    . '<i class="ti ti-arrow-left fs-2" aria-hidden="true"></i></a>'
+    . '<h2 class="mb-0"><i class="ti ti-mail me-2" aria-hidden="true"></i>Ticketmailer</h2>'
+    . '<span data-state class="badge bg-success-lt"><span class="text-body">' . __('Active', 'superpowers') . '</span></span></div>'
+    . '<nav class="nav nav-tabs px-2" id="sp-mail-tabs" hidden>';
+foreach (['replies' => __('Replies and timeline', 'superpowers'), 'actions' => __('Actions & dialog', 'superpowers'),
+    'templates' => __('Template by entity', 'superpowers'), 'creation' => __('Ticket creation', 'superpowers')] as $key => $title) {
+    echo '<a class="nav-link" href="#' . $key . '">' . $escape($title) . '</a>';
+}
+echo '</nav>';
+echo '<div class="card-body">';
+echo '<div data-mail-panel="replies actions"><form data-autosave method="post" action="' . $escape($config_url) . '">';
 echo Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()]);
 echo Html::hidden('entities_id', ['value' => $entities_id]);
 echo Html::hidden('save_global_settings', ['value' => 1]);
-echo '<div class="card-header"><h2 class="card-title">' . __('Global settings', 'superpowers') . '</h2></div>';
+echo '<h2 class="visually-hidden">' . __('Global settings', 'superpowers') . '</h2>';
 $groups = [
     [__('Replies and timeline', 'superpowers'), __('The waiting status only takes effect when the reply is sent. Timeline order applies to all tickets.', 'superpowers'), [
         'set_waiting' => __('Preselect waiting status', 'superpowers'),
@@ -91,23 +108,22 @@ $groups = [
     ]],
 ];
 foreach ($groups as $index => [$title, $description, $options]) {
-    echo '<div class="card-body">';
-    if ($index === 0) {
-        echo '<h3 class="mb-2">' . $escape($title) . '</h3>';
-    } else {
-        echo '<details><summary class="h3 mb-0">' . $escape($title) . '</summary>';
-    }
+    echo '<div class="sp-card sp-mail-options" data-mail-panel="' . ($index === 0 ? 'replies' : 'actions') . '">';
+    echo '<h3 class="mb-2">' . $escape($title) . '</h3>';
     echo '<p class="text-secondary mt-2">' . $escape($description) . '</p>';
     foreach ($options as $key => $label) {
-        echo '<label class="form-check form-switch mb-2" for="superpowers-' . $key . '">'
+        echo '<label class="form-check form-switch mb-0" for="superpowers-' . $key . '">'
             . '<input class="form-check-input" role="switch" type="checkbox" id="superpowers-' . $key
             . '" name="' . $key . '" value="1"' . ($settings[$key] ? ' checked' : '') . '>'
             . '<span class="form-check-label">' . $escape($label) . '</span></label>';
     }
-    echo $index === 0 ? '</div>' : '</details></div>';
+    echo '</div>';
 }
-$footer(__('Save global settings', 'superpowers'));
-echo '</div>';
+$footer();
+echo '<div data-mail-panel="replies">';
+$audience->panel('mailer', 'Ticketmailer');
+echo '</div></div>';
+$audience->forms('config.php?section=mailer', $revision);
 
 global $DB;
 $active_entities = array_values(array_unique(array_map('intval', Session::getActiveEntities())));
@@ -127,8 +143,8 @@ if ($active_entities !== []) {
     }
 }
 
-echo '<div class="col-12 col-xl-6"><div class="card"><div class="card-header"><h2 class="card-title">'
-    . __('Template by entity', 'superpowers') . '</h2></div><div class="card-body text-secondary">'
+echo '<section data-mail-panel="templates"><h2 class="h3">'
+    . __('Template by entity', 'superpowers') . '</h2><div class="text-secondary mb-3">'
     . __('The selected template provides the initial subject and signature.', 'superpowers') . ' '
     . __('Without its own template, an entity can inherit one from a parent entity.', 'superpowers')
     . '</div>';
@@ -150,13 +166,13 @@ foreach ($entities as $matrix_entities_id => $entity) {
     }
     $form_id = 'superpowers-assignment-' . $matrix_entities_id;
     $name = (string) ($entity['name'] ?: $entity['completename']);
-    echo '<form class="border-top text-break" id="' . $form_id . '" data-template="' . $assignment['direct']
+    echo '<form data-autosave class="sp-card" id="' . $form_id . '" data-template="' . $assignment['direct']
         . '" method="post" action="' . $escape($config_url) . '">';
     echo Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()]);
     echo Html::hidden('entities_id', ['value' => $entities_id]);
     echo Html::hidden('assignment_entities_id', ['value' => $matrix_entities_id]);
     echo Html::hidden('save_template_assignment', ['value' => 1]);
-    echo '<div class="card-body"><h3>' . $escape((string) ($entity['completename'] ?: $name)) . '</h3>';
+    echo '<div class="mb-3"><h3>' . $escape((string) ($entity['completename'] ?: $name)) . '</h3>';
     $rand = mt_rand();
     echo '<label class="form-label" for="dropdown_notificationtemplates_id' . $rand . '">'
         . __('Assigned template', 'superpowers') . '</label>';
@@ -169,36 +185,36 @@ foreach ($entities as $matrix_entities_id => $entity) {
         'condition'  => ['itemtype' => Ticket::class],
     ]);
     echo '<div class="form-label mt-3">' . __('Effective template', 'superpowers') . '</div>'
-        . '<div data-effective="' . $escape(__('Refresh after saving all changes to see the effective template.', 'superpowers')) . '">'
+        . '<div data-effective="' . $escape(__('Reload the page to see the effective template.', 'superpowers')) . '">'
         . $effective . '</div></div>';
-    $footer(sprintf(__('Save for %s', 'superpowers'), $name));
+    $footer();
 }
 if ($entities === []) {
-    echo '<div class="card-body">' . __('No accessible entities.', 'superpowers') . '</div>';
+    echo '<div class="sp-card">' . __('No accessible entities.', 'superpowers') . '</div>';
 }
-echo '</div></div>';
+echo '</section>';
 $profiles = PluginSuperpowersCreation::profiles();
 $policies = Config::getConfigurationValues('plugin:superpowers');
-echo '<section class="col-12"><h2>' . __('Ticket creation', 'superpowers') . '</h2><p>'
+echo '<section data-mail-panel="creation"><h2 class="h3">' . __('Ticket creation', 'superpowers') . '</h2><p>'
     . __('Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable.', 'superpowers') . '</p>';
 foreach ($entities as $id => $entity) {
-    echo '<form class="card mb-3" id="creation-' . $id . '" method="post" action="' . $escape($config_url) . '">'
+    echo '<form data-autosave class="sp-card" id="creation-' . $id . '" method="post" action="' . $escape($config_url) . '">'
         . Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()])
         . Html::hidden('entities_id', ['value' => $id])
-        . '<h3 class="card-header">' . $escape($entity['completename']) . '</h3><div class="card-body row g-3">';
+        . '<h3>' . $escape($entity['completename']) . '</h3><div class="row g-3 mb-3">';
     foreach ($profiles as $profile => $name) {
         $mode = $policies[PluginSuperpowersCreation::key($id, $profile)] ?? ($profile ? 'inherit' : 'standard');
         $choices = $profile ? ['inherit' => __('Entity default', 'superpowers')] : [];
         $choices['standard'] = __('GLPI standard', 'superpowers');
         $choices['exclusive'] = __('Ticketmailer only', 'superpowers');
-        echo '<label class="col-md-4">' . $escape($name) . '<select class="form-select" name="creation[' . $profile . ']">';
+        echo '<label class="col-12 col-md-6 col-xl-4 form-label">' . $escape($name) . '<select class="form-select mt-1" name="creation[' . $profile . ']">';
         foreach ($choices as $value => $label) {
             echo '<option value="' . $value . '"' . ($value === $mode ? ' selected' : '') . '>' . $escape($label) . '</option>';
         }
         echo '</select></label>';
     }
     echo '</div>';
-    $footer(sprintf(__('Save for %s', 'superpowers'), $entity['completename']));
+    $footer();
 }
-echo '</section></div>';
+echo '</section></div></div></div>';
 Html::footer();

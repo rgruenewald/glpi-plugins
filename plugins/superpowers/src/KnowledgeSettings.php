@@ -21,7 +21,7 @@ final class KnowledgeSettings
     public static function enabled(string $module): bool
     {
         return $module === 'knowledge' && self::get($module) === '1'
-            && Modules::enabled('knowledge');
+            && Modules::enabled('knowledge') && WorkspaceSettings::get('article_view') !== '0';
     }
 
     public static function save(array $input): void

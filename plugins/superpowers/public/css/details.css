@@ -17,3 +17,11 @@
   display: none !important;
 }
 .sp-fields-toggle { justify-content: flex-start; gap: .4rem; margin-block-end: .5rem; }
+
+/* Never wait indefinitely for a missing plugin script. */
+@media (scripting: enabled) {
+  .card-tabs > #tabspanel:not(.sp-ticket-tabs), #navigationheader:not(:has(.sp-options)) {
+    animation: sp-details-start 650ms step-end;
+  }
+  @keyframes sp-details-start { from { visibility: hidden; } }
+}

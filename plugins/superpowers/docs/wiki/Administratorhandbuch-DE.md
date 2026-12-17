@@ -4,11 +4,27 @@
 
 ## Module einrichten
 
-Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle sechs Module sind nach einer Neuinstallation ausgeschaltet. Aktivieren Sie die benötigten Module und öffnen Sie die zugehörigen Optionen. Navigation und Ticket Workspace teilen sich die Agentenprofile und die gespeicherten Suchen. Die Empfängerprofile für Benachrichtigungen wählen Sie separat. Der Status zeigt die aktuelle Auswahl im Formular. „Unvollständig“ weist auf fehlende Optionen oder Profile hin. „Blockiert“ bedeutet, dass GLPI-E-Mail-Regeln den Versand der Agentenbenachrichtigungen verhindern. Speichern Sie alle Moduländerungen gemeinsam. Bei einem Eingabefehler bleiben die übrigen Angaben im Formular erhalten. Laden Sie offene Seiten neu.
+Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. Alle fünf Module sind nach einer Neuinstallation ausgeschaltet. Klicken Sie auf eine Kachel, um die Einstellungen des Moduls zu öffnen. Der Schalter auf der Kachel schaltet das Modul sofort ein oder aus. Die Einstellungen bleiben beim Ausschalten erhalten. Laden Sie bereits geöffnete Seiten neu.
 
-**Navigation:** Wählen Sie als Ziel für das Logo die Ticketliste oder den GLPI-Standard. Ausgewählte zentrale Agentenprofile erhalten zusätzliche Verknüpfungen. Für diese Profile können Sie die Ticketliste einmal pro Sitzung als Startseite öffnen. Direktlinks mit Abfrageparametern bleiben erhalten.
+Öffnen Sie die Profilzeile direkt an der jeweiligen Funktion. Der Zähler zeigt auch bei eingeklappter Liste, wie viele Profile ausgewählt sind. Beim Update übernehmen Schnellzugriffe, Startseite und Ticketdetails die bisherige gemeinsame Auswahl. Danach können Sie die Profile getrennt ändern. Funktionen ohne bisherige Einschränkung bleiben zunächst für alle berechtigten Profile verfügbar. Die Auswahl erteilt keine GLPI-Rechte. Menüposition und Mini-Dashboard bleiben GLPI-Systemstandards.
 
-**Erscheinungsbild:** Aktivieren Sie kompakte Tabellen, wenn Sie mehr Zeilen auf dem Bildschirm sehen möchten. Speichern Sie und laden Sie die Ansicht neu.
+**Unvollständig** weist auf fehlende Optionen oder Profile hin. **Blockiert** bedeutet, dass GLPI-E-Mail-Regeln den Versand der Agentenbenachrichtigungen verhindern. Öffnen Sie die Kachel, um die Ursache zu prüfen.
+
+**Navigation & Darstellung → Menü & Layout:** Wählen Sie links oder oben als Position des Hauptmenüs. Sie ändern damit direkt den GLPI-Systemstandard der zentralen Oberfläche. Persönliche Einstellungen haben Vorrang. Nach dem Speichern der Menüposition oder Kopfzeile lädt die Seite neu. Die Beispiele für den Tabellenabstand zeigen, wie viele einzeilige Treffer auf dieselbe Fläche passen. Die tatsächliche Anzahl hängt vom Inhalt ab.
+
+Unter **Kopfzeile & Navigation** wählen Sie zuerst **Superpowers** oder **GLPI-Standard**. Bei Superpowers zeigt **Kompakt** die Schnellzugriffe bei oberem Menü in einer Zeile, soweit alle Seitenaktionen erreichbar bleiben. **Erweitert** behält die zweite Zeile. **GLPI-Standard** stellt die ursprüngliche Navigation wieder her. Ticket Workspace, Logo und Farben ändern sich dadurch nicht. Für nicht ausgewählte Profile gilt die GLPI-Navigation. Beim Wechsel zum Standard bleiben die Profile und Schnellzugriffe gespeichert.
+
+Im Menüeditor öffnet **+** die Suche nach verfügbaren Einträgen des GLPI-Hauptmenüs. Klicken Sie auf einen Treffer, um ihn anzufügen. Entfernen Sie einen Schnellzugriff mit **×** oder ziehen Sie ihn an die gewünschte Stelle. Mit der Tastatur verwenden Sie am Griff **Alt + Pfeil links/rechts**. Änderungen werden sofort gespeichert. Die bisherigen Schnellzugriffe bleiben erhalten.
+
+Die Auswahl gilt für alle zugeordneten Profile. Nur für das jeweilige Profil verfügbare Ziele erscheinen. Bei Platzmangel bleiben weitere Ziele über **GLPI-Menü** erreichbar. Dort wechseln Sie zur ursprünglichen Navigation und über **Superpowers** wieder zurück.
+
+**Logo & Farben:** Ziehen Sie eine PNG-, JPG- oder WebP-Datei (maximal 2 MB) in den Logo-Bereich oder klicken Sie auf **Logo hochladen**. Alternativ geben Sie unter **Aus URL** einen direkten HTTPS-Bildlink ein und klicken auf **Logo übernehmen**. Der Browser lädt das Bild einmalig. Wenn der Bildserver den Zugriff blockiert, laden Sie die Datei lokal hoch. Das Logo ist öffentlich sichtbar, die URL wird nicht gespeichert. Die Vorschau zeigt es rechteckig, abgerundet oder kreisförmig. GLPI Superpowers speichert nur eine verkleinerte PNG-Kopie. Mit **GLPI-Logo verwenden** entfernen Sie das eigene Logo, ohne die Farben zu ändern.
+
+Logo, Form und Farben werden sofort für die zentrale Oberfläche, den Self-Service und die Anmeldung gespeichert. Bereits geöffnete Seiten zeigen die Änderungen nach dem Neuladen. Mit **Heller Modus** und **Dunkler Modus** wechseln Sie nur die bearbeitete Palette. Wählen Sie eine Farbkachel, **Eigene Farben** oder **GLPI** für die persönlichen GLPI-Einstellungen. Achten Sie bei eigenen Farben auf Kontrastwarnungen. Das Ausschalten des Moduls setzt die Anpassungen vorübergehend außer Kraft.
+
+**Startseite & Links:** Wählen Sie für das Logo-Ziel und die Startseite jeweils **Ticketübersicht** oder **GLPI-Standard**. Die Profilzuordnung finden Sie direkt unter der Bildauswahl. Für ausgewählte Profile öffnet sich einmal je Sitzung zuerst die persönliche Standardansicht, sofern sie zugänglich ist. Andernfalls gilt die zentral gewählte Startansicht. Öffnen Sie **Startansicht** und wählen Sie einen Filter aus den Gruppen der Ticketübersicht. Die Auswahl wird sofort gespeichert. Private Suchen stehen hier nicht zur Verfügung. Ist auch diese nicht zugänglich, öffnet sich die Ticketübersicht. Direktlinks mit Abfrageparametern bleiben erhalten.
+
+Klicken Sie auf das Bild der gewünschten Ansicht. Ein grüner Rahmen und ein Häkchen markieren Ihre Auswahl. Die Lupe vergrößert das Bild, ohne die Auswahl zu ändern. Bildauswahl, Schalter und Auswahllisten speichern Änderungen sofort. Warten Sie auf **Gespeichert**. Bei einem Fehler prüfen Sie die Auswahl und klicken auf **Erneut versuchen**. Änderungen unter **Suchfilter (JSON)** übernehmen Sie mit **Speichern**.
 
 Anleitungen für die weiteren Module:
 
@@ -32,9 +48,9 @@ Ein Wechsel der Absendereinheit lädt entitätsspezifische Vorgaben neu. Eingege
 
 ## Globale und entitätsspezifische Einstellungen
 
-Öffnen Sie die Plugin-Konfiguration über die GLPI-Pluginverwaltung. Speichern Sie Änderungen an **Antworten und Ticketverlauf**, Ticketaktionen und E-Mail-Editor mit **Global speichern**. Unter **Vorlage je Einheit** speichern Sie jede Zuordnung einzeln. Mit **Von übergeordneter Einheit erben** übernehmen Sie die Vorlage der übergeordneten Einheit.
+Unter **Antworten und Ticketverlauf** wählen Sie die Profile für Ticketmailer. Für andere Profile gelten die nativen Ticketaktionen von GLPI. Die Auswahl ändert weder die Empfänger der Agentenbenachrichtigungen noch die Leserechte für den bisherigen Versandverlauf.
 
-**Speichern Sie jeden Bereich einzeln.** Mit JavaScript bleiben Änderungen in den anderen Bereichen auf der geöffneten Seite erhalten. Speichern Sie diese ebenfalls, bevor Sie die Seite verlassen. Ohne JavaScript bearbeiten und speichern Sie jeweils nur einen Bereich.
+Unter **Vorlage je Einheit** gilt jede Änderung sofort für die gewählte Einheit. Mit **Von übergeordneter Einheit erben** übernehmen Sie die Vorlage der übergeordneten Einheit.
 
 | Einstellung | Zweck |
 | --- | --- |
@@ -50,7 +66,7 @@ Ausgeblendete Felder ändern weder Rechte noch Serverprüfungen. Prüfen Sie nac
 
 ## Manuelle Ticketerstellung
 
-Wählen Sie unter **Ticketerstellung** den **Standard der Entität** oder eine Ausnahme für ein Profil der zentralen Oberfläche. Speichern Sie jede Entität einzeln. Die Profilregel hat Vorrang. **GLPI-Standard** lässt die native Erstellung und **Neue E-Mail** getrennt. Das ist die Voreinstellung. Damit können Sie die native Erstellung auch für ein einzelnes Profil wiederherstellen. Die Antwortrichtlinie bleibt unabhängig.
+Wählen Sie unter **Ticketerstellung** den **Standard der Entität** oder eine Ausnahme für ein Profil der zentralen Oberfläche. Die Profilregel hat Vorrang. **GLPI-Standard** lässt die native Erstellung und **Neue E-Mail** getrennt. Das ist die Voreinstellung. Damit können Sie die native Erstellung auch für ein einzelnes Profil wiederherstellen. Die Antwortrichtlinie bleibt unabhängig.
 
 Bei **Nur Ticketmailer** öffnen **Ticket erstellen** und das Plus in der Ticketliste den E-Mail-Editor. Der separate Menüpunkt **Neue E-Mail** entfällt. Die Bestätigung ist verpflichtend. Ticketmailer blockiert das Absenden des nativen Formulars, die Schnellerstellung im Kanban und die verknüpfte Erstellung. Bestehende Tickets, Self-Service, Mailkollektoren, APIs und automatische Erstellung bleiben unverändert.
 

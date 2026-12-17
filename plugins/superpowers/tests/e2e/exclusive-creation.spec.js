@@ -200,18 +200,18 @@ test('configuration form saves entity policy and profile override restores nativ
   const configURL = '/plugins/superpowers/front/config.form.php?entities_id=0';
   try {
     await login(page, 'glpi', null, 'glpi');
-    await page.goto(configURL);
+    await page.goto(configURL + '#creation');
     const form = page.locator('#creation-0');
     await expect(form).toBeVisible();
     await form.locator('[name="creation[0]"]').selectOption('exclusive');
-    await form.locator('button[type=submit]').click();
+    await expect(page.locator('#sp-save-status.bg-success')).toBeVisible();
     await expect.poll(() => sql("SELECT value FROM glpi_configs WHERE context='plugin:superpowers' AND name='creation_0_0'")).toBe('exclusive');
-    await expect(page).toHaveURL(/#creation-0$/);
+    await expect(page).toHaveURL(/#creation$/);
     await page.goto('/front/ticket.form.php');
     await expect(page).toHaveURL(/plugins\/superpowers\/front\/new.php/);
-    await page.goto(configURL);
+    await page.goto(configURL + '#creation');
     await form.locator('[name="creation[' + superProfile + ']"]').selectOption('standard');
-    await form.locator('button[type=submit]').click();
+    await expect(page.locator('#sp-save-status.bg-success')).toBeVisible();
     await expect.poll(() => sql("SELECT value FROM glpi_configs WHERE context='plugin:superpowers' AND name='creation_0_" + superProfile + "'")).toBe('standard');
     await page.goto('/front/ticket.php');
     await expect(page.locator('a[href$="/front/ticket.form.php"]')).not.toHaveCount(0);

@@ -27,26 +27,31 @@ test('add, name, reorder and move without dropping unknown IDs or empty source g
   const {page, raw, data, valid} = await editor(t, '{"landing":99,"groups":[{"label":"First","ids":[42,5]}]}');
   const click = name => page.getByRole('button', {name, exact: true}).click();
   assert.equal(await raw.isVisible(), false);
-  assert.equal(await page.getByLabel('Start view').inputValue(), '99');
+  assert.equal(await page.getByLabel('Start view').count(), 0);
   assert.equal(await page.locator('img').count(), 0);
-  await click('Move up: A <img> (#5)');
+  assert.equal(await page.getByRole('button', {name:/Move up|Move down/}).count(), 0);
+  await page.locator('#sp-grip-5').press('Alt+ArrowUp');
   assert.deepEqual((await data()).groups[0].ids, [5, 42]);
   await click('Add group');
   assert.equal(await valid(), false);
   await page.keyboard.type('Second');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#sp-label-1').getAttribute('type'), 'text');
   await page.locator('#sp-picker-1').selectOption('5');
-  assert.deepEqual((await data()).groups[0].ids, [5, 42]);
-  await click('Move here');
+  assert.deepEqual((await data()).groups[0].ids, [42]);
+  assert.equal(await page.locator('#sp-picker-1').isVisible(), false);
   assert.equal(await valid(), true);
-  await click('Move up: Group 2');
+  await page.locator('#sp-handle-1').dragTo(page.locator('#sp-handle-0'));
   assert.deepEqual(await data(), {landing:99, groups:[{label:'Second',ids:[5]}, {label:'First',ids:[42]}]});
-  await page.locator('#sp-picker-0').selectOption('42');
-  await click('Move here');
-  assert.equal(await valid(), false);
-  await click('Remove: Group 2');
-  await click('Remove: #42');
-  await page.getByLabel('Start view').selectOption('9');
-  assert.deepEqual(await data(), {landing:9, groups:[{label:'Second',ids:[5]}]});
+  await click('Add filter: Group 1');
+  assert.ok(await page.locator('#sp-picker-0').isVisible());
+  await page.locator('#sp-search-9 .sp-grip').dragTo(page.locator('#sp-handle-0'));
+  assert.deepEqual((await data()).groups[0].ids,[5,9]);
+  assert.equal(await page.locator('div.sp-branch').count(), 0);
+  await page.locator('#sp-grip-9').dragTo(page.locator('#sp-search-5'));
+  assert.deepEqual((await data()).groups[0].ids,[9,5]);
+  await page.locator('#sp-handle-0').dragTo(page.locator('#sp-handle-1'));
+  assert.deepEqual(await data(), {landing:99,groups:[{label:'First',ids:[42]},{label:'Second',ids:[9,5]}]});
   assert.equal(await valid(), true);
 });
 
@@ -60,6 +65,11 @@ test('invalid advanced text remains intact and blocks stale visual edits until f
     assert.equal(await raw.inputValue(), value);
     assert.equal(await page.locator('#sp-group-editor button').count(), 0);
     assert.ok(await page.locator('#sp-searches-error').textContent());
+  }
+  for (const value of ['{"groups":[{"label":"Missing","ids":[99999]}]}', '{"groups":[{"label":"Empty","ids":[]}]}', '{"groups":[{"label":"  ","ids":[5]}]}']) {
+    await raw.fill(value);
+    assert.equal(await valid(), false);
+    assert.equal(await raw.getAttribute('aria-invalid'), 'true');
   }
   const fixed = ' { "groups" : [{"label":"A: 1.0","ids":[9]}] } ';
   await raw.fill(fixed);

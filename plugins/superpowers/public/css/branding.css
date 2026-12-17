@@ -1,0 +1,36 @@
+html[data-sp-logo] body .glpi-logo {
+    background-image: var(--sp-logo, var(--glpi-logo)) !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+}
+html[data-sp-shape="rounded"] .glpi-logo { border-radius: .65rem; }
+html[data-sp-logo][data-sp-shape="rounded"] body .glpi-logo {
+    width: auto !important;
+    aspect-ratio: var(--sp-logo-ratio, 2);
+    max-width: 10rem;
+}
+html[data-sp-shape="circle"] body .glpi-logo {
+    border-radius: 50%;
+    width: auto !important;
+    aspect-ratio: 1;
+}
+html[data-sp-colors] .btn-primary {
+    --tblr-btn-bg: var(--tblr-primary);
+    --tblr-btn-color: var(--tblr-primary-fg);
+    --tblr-btn-border-color: var(--tblr-primary);
+}
+html[data-sp-colors] :is(.navbar, .topbar) .nav-link:is(.active, [aria-current="page"]),
+html[data-sp-colors] .nav-tabs .nav-link.active {
+    box-shadow: inset 0 -3px var(--sp-accent);
+    border-bottom-color: var(--sp-accent);
+}
+html[data-sp-colors] .navbar-vertical .nav-link.active { box-shadow: inset 3px 0 var(--sp-accent); }
+
+/* Never wait indefinitely for a missing plugin script. */
+@media (scripting: enabled) {
+  html:has(meta[name="sp-branding"]):not([data-sp-brand-ready]) :is(.glpi-logo, .topbar, .navbar-vertical) {
+    animation: sp-logo-start 650ms step-end;
+  }
+  @keyframes sp-logo-start { from { visibility: hidden; } }
+}

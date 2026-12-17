@@ -1,4 +1,87 @@
-/* GLPI controls visibility; the breakpoint replaces its persistent pin. */
+/* The resize target occupies the existing gutter. When collapsed it becomes a button. */
+.search_page > .sp-sidebar-rail {
+  display: none;
+  z-index: 1030;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tblr-secondary);
+}
+.sp-sidebar-rail[aria-expanded=true] {
+  align-self: stretch;
+  width: 8px;
+  margin-inline-end: -8px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.sp-sidebar-rail[aria-expanded=true] .ti { display: none; }
+.search_page > .sp-sidebar-rail[aria-expanded=true]:is(:hover, :focus-visible) {
+  background: linear-gradient(var(--tblr-primary), var(--tblr-primary)) center / 2px 100% no-repeat;
+}
+.search_page > .sp-sidebar-rail[aria-expanded=false] {
+  align-self: flex-start;
+  width: 32px;
+  height: 36px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: .5rem;
+  background: var(--tblr-bg-surface);
+  font-size: 1.15rem;
+}
+.sp-sidebar.sp-compact > .card-header {
+  min-height: 0;
+  padding: .5rem .3rem .5rem .65rem;
+  color: var(--tblr-body-color) !important;
+  font-weight: 600;
+}
+.sp-sidebar.sp-compact .card-header .btn-list { gap: 0; }
+.sp-sidebar.sp-compact .card-header .btn { min-width: 28px; min-height: 30px; }
+.sp-sidebar .card-header .dropdown-menu { font-weight: 400; }
+.sp-sidebar.sp-compact .saved-searches-panel-lists .savedsearches-item {
+  padding: .5rem .6rem .5rem 1.4rem !important;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+.sp-sidebar.sp-compact .savedsearches-item:is(.active, :hover) {
+  background: var(--glpi-badge-bg);
+  color: var(--glpi-badge-fg);
+}
+.sp-sidebar.sp-compact .savedsearches-item.active {
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--glpi-badge-fg);
+}
+.sp-sidebar.sp-compact .savedsearches-item .badge {
+  background: transparent !important;
+  color: var(--tblr-secondary) !important;
+  font-weight: 500;
+  letter-spacing: normal;
+  min-width: 0;
+  text-align: end;
+  padding: 0;
+  border: 0;
+}
+.sp-sidebar.sp-no-counts .savedsearches-item .badge { display: none; }
+.sp-sidebar.sp-compact summary.sp-heading {
+  background: transparent;
+  color: var(--tblr-secondary) !important;
+  border: none;
+  letter-spacing: normal;
+  text-transform: none;
+  padding: .6rem .65rem .3rem;
+}
+@media (min-width: 992px) {
+  .search_page > .sp-sidebar-rail { display: grid; place-items: center; }
+  .search-controls .sp-sidebar-toggle { display: none !important; }
+  .search-controls .sp-sidebar-toggle + .show-search-filters { border-radius: var(--tblr-border-radius); }
+}
+@media (max-width: 991.98px) {
+  .sp-sidebar-toggle .ti-bookmarks { display: none; }
+  .search-controls:has(> .sp-query) .primary-controls { flex-wrap: wrap; gap: .3rem .15rem; }
+  .search-controls:has(> .sp-query) :is(.show-search-sorts, .show-search-filters) { padding-inline: .25rem; }
+  .search-controls .sp-entity-quick .entity-dropdown-toggle { max-width: 10rem; padding-inline: .25rem; }
+  .sp-sidebar-toggle::before { content: attr(aria-label); font-size: .75rem; }
+}
 .saved-searches-panel.sp-sidebar .pin-saved-searches-panel { display: none !important; }
 .saved-searches-panel.sp-sidebar .close-saved-searches-panel { display: inline-flex; }
 .saved-searches-panel.sp-sidebar.d-none { display: none !important; }
@@ -14,10 +97,10 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.saved-searches-panel.pinned {
-  width: 240px;
-  min-width: 240px;
-  max-width: 240px;
+.saved-searches-panel.sp-sidebar.pinned {
+  width: var(--sp-sidebar-width);
+  min-width: 220px;
+  max-width: 34%;
   border-radius: .55rem;
 }
 .saved-searches-panel.ticket > .card-header > .ti-star {
@@ -33,10 +116,10 @@
   font-size: .85rem;
   line-height: 1.25;
 }
-.saved-searches-panel .saved-searches-panel-lists .savedsearches-item + .savedsearches-item {
+.saved-searches-panel:not(.sp-compact) .saved-searches-panel-lists .savedsearches-item + .savedsearches-item {
   border-top: 1px solid var(--tblr-border-color-translucent, rgba(0, 0, 0, .06));
 }
-.saved-searches-panel .saved-searches-panel-lists .savedsearches-item.active {
+.saved-searches-panel:not(.sp-compact) .saved-searches-panel-lists .savedsearches-item.active {
   background: var(--tblr-primary-lt, #eaf2fb);
   color: var(--tblr-primary, #1b70b8);
   box-shadow: inset 3px 0 0 var(--tblr-primary, #1b70b8);
@@ -254,4 +337,37 @@ summary.sp-heading {
     min-width: 0;
     max-height: 100dvh;
   }
+}
+
+/* Never wait indefinitely for a missing plugin script. */
+@media (scripting: enabled) {
+  html:has(meta[name="ticketworkspace-overview"][data-list="1"]) .search_page:not(:has(.sp-query)) > :is(.search-container,.saved-searches-panel) {
+    animation: sp-list-start 650ms step-end;
+  }
+  @media (min-width: 1200px) {
+    html:has(meta[name="ticketworkspace-overview"][data-list="1"]) .search_page:not(:has(.sp-query))::before {
+      content: ''; width: 0; padding: 0; flex: none;
+      animation: sp-filter-space 650ms step-end;
+    }
+  }
+  .search-controls .primary-controls.sp-entity-pending { display: flex; align-items: center; flex-wrap: nowrap; }
+  .sp-entity-pending::before { margin-inline-end: .5rem; }
+  .search-controls { --sp-entity-space: 9rem; }
+  :is(.sp-entity-pending, .sp-entity-quick:not(:has(.entity-dropdown-toggle)))::before {
+    content: ''; display: block; width: var(--sp-entity-space); height: 2rem; border-radius: .35rem; background: var(--tblr-border-color);
+  }
+  @container (max-width: 1020px) {
+    .search-controls { --sp-entity-space: 7.8rem; }
+  }
+  @container (max-width: 600px) {
+    .search-controls { --sp-entity-space: 7.3rem; }
+  }
+  .sp-sidebar #itemtype-filtered .spinner-border { position: absolute; opacity: 0; }
+  .sp-sidebar #itemtype-filtered:has(.spinner-border)::before {
+    content: ''; display: block; margin: .75rem; height: 7rem;
+    background: repeating-linear-gradient(transparent 0 12px, var(--tblr-border-color) 12px 20px, transparent 20px 32px);
+    max-width: 70%;
+  }
+  @keyframes sp-filter-space { from { width: 240px; background: var(--tblr-bg-surface); } }
+  @keyframes sp-list-start { from { visibility: hidden; } }
 }

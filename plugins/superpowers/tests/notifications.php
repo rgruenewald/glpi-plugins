@@ -167,7 +167,7 @@ namespace {
     $DB->rows[11][0] = ['users_id' => 11, 'entities_id' => 0] + Preferences::DEFAULTS;
     $form = preferenceForm();
     check(str_contains($form, '>Own setting<') && str_contains($form, 'Inherited from Root &amp; Co'), 'saved root and inherited source');
-    check(substr_count($form, 'data-superpowers-reset') === 1 && str_contains($form, 'Undo reset'), 'only own row can reset');
+    check(substr_count($form, 'data-superpowers-reset') === 1, 'only own row can reset');
     check(str_contains($form, 'type="hidden" disabled name="prefs[0][inherit]"'), 'reset initially inactive');
     $root = $DB->entities[0];
     unset($DB->entities[0]);

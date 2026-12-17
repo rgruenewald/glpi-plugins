@@ -6,6 +6,7 @@ parameters:
     phpVersion: 80300
     scanFiles:
         - plugins/superpowers/tests/static/glpi.stub
+        - plugins/superpowers/tests/static/frontend.stub
     paths:
         - plugins/superpowers/src
         - plugins/superpowers/bin

@@ -40,7 +40,7 @@ Das Paket enthält die Laufzeitdateien und kompilierten Übersetzungen. Node.js,
 
 1. Als Administrator **Konfiguration → Plugins** öffnen.
 2. **GLPI Superpowers** auswählen, **Installieren** und danach **Aktivieren** ausführen.
-3. Alle Module sind zunächst aus. Öffnen Sie die Plugin-Konfiguration, wählen Sie die gewünschten Module und speichern Sie.
+3. Alle Module sind zunächst aus. Öffnen Sie die Plugin-Konfiguration, schalten Sie die gewünschten Module auf den Kacheln ein.
 4. Plugin-Konfiguration, Entitätseinstellungen und Profilrechte anhand des [Administratorhandbuchs](https://github.com/rgruenewald/glpi-superpowers/wiki/Administratorhandbuch-DE) prüfen.
 
 Die Menübezeichnungen hängen von der GLPI-Sprache ab. Fehlen nach einem Update übersetzte Texte, kann die übliche GLPI-Cache-Aktualisierung nötig sein.
