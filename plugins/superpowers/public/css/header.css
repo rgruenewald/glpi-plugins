@@ -1,0 +1,49 @@
+.page:has(> .sp-header-replaced) .page-body { --glpi-contextbar-height: 0px; }
+.topbar:has(.sp-header-actions) .navbar-brand { padding-block: 0; margin-inline-end: 1.25rem; }
+.topbar:has(.sp-header-actions) .glpi-logo { width: 76px; height: 42px; background-size: contain; background-position: center; }
+.topbar:has(.sp-header-actions) .user-menu-dropdown-toggle .text-muted-menu { display: none; }
+@media (min-width: 1200px) {
+  .topbar:has(.sp-header-actions) .navbar-collapse:has(.sp-navigation) { justify-content: center !important; }
+  .topbar:has(.sp-header-actions) .sp-navigation > li > a[aria-current=page] {
+    box-shadow: inset 0 -3px #ffc65c; color: white; border-radius: 0;
+  }
+  .topbar .sp-header-actions .sp-new strong { display: inline; }
+}
+.page > .secondary-bar.sp-header-replaced { display: none !important; }
+.topbar .sp-header-actions { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+.topbar .sp-header-actions .sp-new { height: 32px; white-space: nowrap; gap: .35rem; padding-inline: .7rem; }
+.topbar .sp-global-toggle { height: 32px; width: 32px; background: #ffffff19; color: inherit; border: 0; }
+.topbar .sp-global-toggle:is(:hover, :focus-visible, .show) { background: #ffffff30; }
+.topbar .sp-global-panel { width: min(21rem, calc(100vw - 1.5rem)); }
+@media (max-width: 1199px) {
+  .topbar .sp-header-actions { order: 0; margin-inline-start: auto; }
+}
+@media (max-width: 600px) {
+  .topbar .sp-header-actions { gap: .1rem; }
+  .topbar .sp-header-actions .sp-new strong { display: none; }
+}
+.topbar .sp-header-actions .sp-new .ti-plus { padding: 0; }
+.topbar .sp-header-actions .sp-new strong { font-weight: 500; padding: 0; }
+.topbar:has(.sp-header-actions) + .secondary-bar { --glpi-topbar-height: 56px; }
+.page:has(.sp-header-actions) .page-body { --glpi-topbar-height: 56px; }
+.sp-article-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-inline-end: .5rem; }
+.sp-article-links .btn { white-space: nowrap; }
+@media (max-width: 1199px) {
+  .topbar .sp-header-actions .sp-new strong { display: none; }
+}
+
+/* Never wait indefinitely for a missing plugin script. */
+@media (scripting: enabled) {
+  body.horizontal-layout .page:not(:has(> .topbar .sp-header-actions)) > .secondary-bar,
+  html:has(meta[name="ticketworkspace-overview"][data-list="1"]) body.horizontal-layout .page:not(:has(.sp-query)) > .secondary-bar {
+    animation: sp-header-start 650ms step-end;
+  }
+  body.horizontal-layout .topbar:not(:has(.sp-header-actions)) {
+    animation: sp-top-start 650ms step-end;
+  }
+  @keyframes sp-top-start { from { height: 56px; min-height: 56px; overflow: hidden; } }
+  body.horizontal-layout .topbar:not(:has(.sp-header-actions)) > .header-container {
+    animation: sp-header-start 650ms step-end;
+  }
+  @keyframes sp-header-start { from { visibility: hidden; height: 0; min-height: 0; padding-block: 0; overflow: hidden; } }
+}

@@ -1,12 +1,18 @@
 .sp-navigation .nav-link { gap: .35rem; }
-.sp-navigation .sp-sections-list {
-  min-width: min(16rem, 85vw);
-  max-height: 75vh;
-  overflow-y: auto;
+.sp-menu-hidden, .sp-navigation > li[hidden] { display: none !important; }
+.sp-navigation, .sp-navigation > li { min-width: 0; }
+@media (min-width: 1200px) {
+  .topbar .navbar-collapse:has(.sp-navigation) { min-width: 0; }
+  .topbar .sp-navigation { flex-wrap: nowrap; max-width: 100%; }
+  .topbar .navbar-collapse:has(.sp-back), .topbar .navbar-nav:has(.sp-back) { flex-wrap: wrap; }
+  .topbar .sp-back .menu-label { display: none; }
+  .topbar .sp-navigation > li { flex: 0 0 auto; white-space: nowrap; }
 }
-.sp-navigation .sp-sections-list .dropdown-header {
-  display: block;
-  padding: .6rem 1rem .25rem;
+
+/* Never wait indefinitely for a missing plugin script. */
+@media (scripting: enabled) {
+  html:has(meta[name="sp-shortcuts"]):not([data-sp-nav-ready]) .topbar .navbar-collapse {
+    animation: sp-menu-start 650ms step-end;
+  }
+  @keyframes sp-menu-start { from { visibility: hidden; } }
 }
-.sp-navigation .sp-sections-list .dropdown-item { gap: .5rem; }
-.sp-sections-list .trigger-fuzzy { white-space: normal; }

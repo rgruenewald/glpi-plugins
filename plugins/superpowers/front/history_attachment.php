@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../inc/bootstrap.php';
 
 Session::checkLoginUser();
-if (!\GlpiPlugin\Superpowers\Modules::enabled('mailer')) {
+if (!\GlpiPlugin\Superpowers\Modules::active('mailer')) {
     throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 

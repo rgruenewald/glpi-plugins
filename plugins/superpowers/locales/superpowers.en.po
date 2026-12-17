@@ -87,7 +87,8 @@ msgstr "Cancel"
 msgid "Attachments"
 msgstr "Attachments"
 
-#: inc/timeline.class.php templates/compose.html.twig templates/log_entry.html.twig
+#: inc/timeline.class.php templates/compose.html.twig
+#: templates/log_entry.html.twig
 msgid "Open attachment"
 msgstr "Open attachment"
 
@@ -177,8 +178,14 @@ msgstr "Unsupported delivery mode."
 msgid "Email reply"
 msgstr "Email reply"
 
-msgid "One or more recipients match an active incoming mailbox login. Aliases, forwarding, and non-email logins are not detected."
-msgstr "One or more recipients match an active incoming mailbox login. The intended recipient may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket. Aliases, forwarding, and non-email logins are not detected."
+msgid ""
+"One or more recipients match an active incoming mailbox login. Aliases, "
+"forwarding, and non-email logins are not detected."
+msgstr ""
+"One or more recipients match an active incoming mailbox login. The intended "
+"recipient may not receive the message because GLPI uses the ticket number to"
+" assign it to this ticket instead of creating a new ticket. Aliases, "
+"forwarding, and non-email logins are not detected."
 
 msgid "I understand and want to send anyway"
 msgstr "I understand and want to send anyway"
@@ -204,11 +211,21 @@ msgstr "From"
 msgid "Field \"%1$s\" contains an invalid address: %2$s"
 msgstr "Field \"%1$s\" contains an invalid address: %2$s"
 
-msgid "Recipient(s) match an active incoming mailbox login: %s. Confirm the override to send anyway. Aliases, forwarding, and non-email logins are not detected."
-msgstr "Recipient(s) match an active incoming mailbox login: %s. Confirm the override to send anyway. Aliases, forwarding, and non-email logins are not detected."
+msgid ""
+"Recipient(s) match an active incoming mailbox login: %s. Confirm the "
+"override to send anyway. Aliases, forwarding, and non-email logins are not "
+"detected."
+msgstr ""
+"Recipient(s) match an active incoming mailbox login: %s. Confirm the "
+"override to send anyway. Aliases, forwarding, and non-email logins are not "
+"detected."
 
-msgid "Match is best-effort against active collector logins that look like emails. Aliases, forwarding, and non-email logins are not detected."
-msgstr "Match is best-effort against active collector logins that look like emails. Aliases, forwarding, and non-email logins are not detected."
+msgid ""
+"Match is best-effort against active collector logins that look like emails. "
+"Aliases, forwarding, and non-email logins are not detected."
+msgstr ""
+"Match is best-effort against active collector logins that look like emails. "
+"Aliases, forwarding, and non-email logins are not detected."
 
 msgid "Drop or paste images into the message to embed them inline."
 msgstr "Drop or paste images into the message to embed them inline."
@@ -349,8 +366,12 @@ msgstr "Could not store uploaded file."
 msgid "Only image files can be embedded inline."
 msgstr "Only image files can be embedded inline."
 
-msgid "The intended recipient may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket."
-msgstr "The intended recipient may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket."
+msgid ""
+"The intended recipient may not receive the message because GLPI uses the "
+"ticket number to assign it to this ticket instead of creating a new ticket."
+msgstr ""
+"The intended recipient may not receive the message because GLPI uses the "
+"ticket number to assign it to this ticket instead of creating a new ticket."
 
 msgid "Affected addresses:"
 msgstr "Affected addresses:"
@@ -358,8 +379,12 @@ msgstr "Affected addresses:"
 msgid "Aliases, forwarding, and non-email logins are not detected."
 msgstr "Aliases, forwarding, and non-email logins are not detected."
 
-msgid "This address may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket."
-msgstr "This address may not receive the message because GLPI uses the ticket number to assign it to this ticket instead of creating a new ticket."
+msgid ""
+"This address may not receive the message because GLPI uses the ticket number"
+" to assign it to this ticket instead of creating a new ticket."
+msgstr ""
+"This address may not receive the message because GLPI uses the ticket number"
+" to assign it to this ticket instead of creating a new ticket."
 
 #: front/config.form.php
 msgid "Notification template assignments by entity"
@@ -446,8 +471,12 @@ msgid "To recipients become requesters; CC recipients become observers."
 msgstr "To recipients become requesters; CC recipients become observers."
 
 #: front/new.php inc/proactive.class.php front/send.php
-msgid "BCC recipients are visible to ticket readers but do not become ticket observers."
-msgstr "BCC recipients are visible to ticket readers but do not become ticket observers."
+msgid ""
+"BCC recipients are visible to ticket readers but do not become ticket "
+"observers."
+msgstr ""
+"BCC recipients are visible to ticket readers but do not become ticket "
+"observers."
 
 #: front/new.php inc/proactive.class.php front/send.php
 msgid "Not allowed."
@@ -458,16 +487,22 @@ msgid "This message has already been submitted."
 msgstr "This message has already been submitted."
 
 #: front/new.php inc/proactive.class.php front/send.php
-msgid "This message has already been submitted. Check the ticket before sending again."
-msgstr "This message has already been submitted. Check the ticket before sending again."
+msgid ""
+"This message has already been submitted. Check the ticket before sending "
+"again."
+msgstr ""
+"This message has already been submitted. Check the ticket before sending "
+"again."
 
 #: front/new.php inc/proactive.class.php front/send.php
 msgid "Could not create the ticket. No email was sent."
 msgstr "Could not create the ticket. No email was sent."
 
 #: front/new.php inc/proactive.class.php front/send.php
-msgid "Ticket created, but its entity or permissions changed. No email was sent."
-msgstr "Ticket created, but its entity or permissions changed. No email was sent."
+msgid ""
+"Ticket created, but its entity or permissions changed. No email was sent."
+msgstr ""
+"Ticket created, but its entity or permissions changed. No email was sent."
 
 #: front/new.php inc/proactive.class.php front/send.php
 msgid "An uploaded file is unavailable. Please attach it again."
@@ -525,8 +560,12 @@ msgstr "Email dialog"
 msgid "Behavior"
 msgstr "Behavior"
 
-msgid "Enabled actions replace their native equivalents. Disabled actions remain available in the native menu."
-msgstr "Enabled actions replace their native equivalents. Disabled actions remain available in the native menu."
+msgid ""
+"Enabled actions replace their native equivalents. Disabled actions remain "
+"available in the native menu."
+msgstr ""
+"Enabled actions replace their native equivalents. Disabled actions remain "
+"available in the native menu."
 
 msgid "Choose the available email and internal-note controls."
 msgstr "Choose the available email and internal-note controls."
@@ -550,33 +589,57 @@ msgstr "Sender"
 msgid "Show full entity hierarchy in sender selection"
 msgstr "Show full entity hierarchy in sender selection"
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
 msgid "Solved"
 msgstr "Solved"
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
-msgstr "This ticket is solved or closed. Replies and internal notes keep its status unchanged. Use GLPI to reopen it explicitly."
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
+msgid ""
+"This ticket is solved or closed. Replies and internal notes keep its status "
+"unchanged. Use GLPI to reopen it explicitly."
+msgstr ""
+"This ticket is solved or closed. Replies and internal notes keep its status "
+"unchanged. Use GLPI to reopen it explicitly."
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig inc/timeline.class.php
+#: inc/timelineaction.class.php hook.php templates/compose.html.twig
 msgid "GLPI does not allow adding a followup to this ticket."
 msgstr "GLPI does not allow adding a followup to this ticket."
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "The ticket status has changed. Reopen the dialog and check the status before submitting."
-msgstr "The ticket status has changed. Reopen the dialog and check the status before submitting."
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
+msgid ""
+"The ticket status has changed. Reopen the dialog and check the status before"
+" submitting."
+msgstr ""
+"The ticket status has changed. Reopen the dialog and check the status before"
+" submitting."
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
 msgid "GLPI does not allow the selected ticket status change."
 msgstr "GLPI does not allow the selected ticket status change."
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "The email was sent, but the ticket status could not be changed. Check the current ticket status. Do not send the email again."
-msgstr "The email was sent, but the ticket status could not be changed. Check the current ticket status. Do not send the email again."
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
+msgid ""
+"The email was sent, but the ticket status could not be changed. Check the "
+"current ticket status. Do not send the email again."
+msgstr ""
+"The email was sent, but the ticket status could not be changed. Check the "
+"current ticket status. Do not send the email again."
 
-#: inc/timeline.class.php inc/timelineaction.class.php hook.php templates/compose.html.twig
-msgid "The internal note was added, but the ticket status could not be changed. Check the current ticket status."
-msgstr "The internal note was added, but the ticket status could not be changed. Check the current ticket status."
+#: inc/timeline.class.php inc/timelineaction.class.php hook.php
+#: templates/compose.html.twig
+msgid ""
+"The internal note was added, but the ticket status could not be changed. "
+"Check the current ticket status."
+msgstr ""
+"The internal note was added, but the ticket status could not be changed. "
+"Check the current ticket status."
 
 #: inc/recipients.class.php
 #, php-format
@@ -584,8 +647,12 @@ msgid "A message can have at most %d recipients across To, CC, and BCC."
 msgstr "A message can have at most %d recipients across To, CC, and BCC."
 
 #: templates/compose.html.twig
-msgid "BCC is hidden in the email headers, but visible to everyone who can read the ticket."
-msgstr "BCC is hidden in the email headers, but visible to everyone who can read the ticket."
+msgid ""
+"BCC is hidden in the email headers, but visible to everyone who can read the"
+" ticket."
+msgstr ""
+"BCC is hidden in the email headers, but visible to everyone who can read the"
+" ticket."
 
 #: inc/mailer.class.php templates/log_entry.html.twig
 msgid "Unable to send email."
@@ -675,8 +742,12 @@ msgstr "Ticket #%d created. Email sent."
 msgid "Ticket #%d created. Email could not be sent."
 msgstr "Ticket #%d created. Email could not be sent."
 
-msgid "Ticket #%d created. Email sent, but the timeline is incomplete. Do not send again."
-msgstr "Ticket #%d created. Email sent, but the timeline is incomplete. Do not send again."
+msgid ""
+"Ticket #%d created. Email sent, but the timeline is incomplete. Do not send "
+"again."
+msgstr ""
+"Ticket #%d created. Email sent, but the timeline is incomplete. Do not send "
+"again."
 
 msgid "Email delivery log"
 msgstr "Email delivery log"
@@ -699,11 +770,19 @@ msgstr "Unconfirmed"
 msgid "The mail server accepted the email. The timeline entry was recorded."
 msgstr "The mail server accepted the email. The timeline entry was recorded."
 
-msgid "The mail server accepted the email, but the timeline entry is incomplete. Do not send again. Check the ticket timeline."
-msgstr "The mail server accepted the email, but the timeline entry is incomplete. Do not send again. Check the ticket timeline."
+msgid ""
+"The mail server accepted the email, but the timeline entry is incomplete. Do"
+" not send again. Check the ticket timeline."
+msgstr ""
+"The mail server accepted the email, but the timeline entry is incomplete. Do"
+" not send again. Check the ticket timeline."
 
-msgid "The mail server accepted the email. The timeline entry is still pending. Do not send again."
-msgstr "The mail server accepted the email. The timeline entry is still pending. Do not send again."
+msgid ""
+"The mail server accepted the email. The timeline entry is still pending. Do "
+"not send again."
+msgstr ""
+"The mail server accepted the email. The timeline entry is still pending. Do "
+"not send again."
 
 msgid "Sending is not confirmed. Check the log before trying again."
 msgstr "Sending is not confirmed. Check the log before trying again."
@@ -738,17 +817,29 @@ msgstr "Could not save this template. Check your selection."
 msgid "Global settings saved."
 msgstr "Global settings saved."
 
-msgid "Saving this section will discard unsaved changes in other sections. Continue?"
-msgstr "Saving this section will discard unsaved changes in other sections. Continue?"
+msgid ""
+"Saving this section will discard unsaved changes in other sections. "
+"Continue?"
+msgstr ""
+"Saving this section will discard unsaved changes in other sections. "
+"Continue?"
 
 msgid "Replies and timeline"
 msgstr "Replies and timeline"
 
-msgid "The waiting status only takes effect when the reply is sent. Timeline order applies to all tickets."
-msgstr "The waiting status only takes effect when the reply is sent. Timeline order applies to all tickets."
+msgid ""
+"The waiting status only takes effect when the reply is sent. Timeline order "
+"applies to all tickets."
+msgstr ""
+"The waiting status only takes effect when the reply is sent. Timeline order "
+"applies to all tickets."
 
-msgid "Choose which actions appear as buttons on the ticket. Other actions stay in the GLPI menu."
-msgstr "Choose which actions appear as buttons on the ticket. Other actions stay in the GLPI menu."
+msgid ""
+"Choose which actions appear as buttons on the ticket. Other actions stay in "
+"the GLPI menu."
+msgstr ""
+"Choose which actions appear as buttons on the ticket. Other actions stay in "
+"the GLPI menu."
 
 msgid "Save global settings"
 msgstr "Save global settings"
@@ -756,8 +847,10 @@ msgstr "Save global settings"
 msgid "Template by entity"
 msgstr "Template by entity"
 
-msgid "Without its own template, an entity can inherit one from a parent entity."
-msgstr "Without its own template, an entity can inherit one from a parent entity."
+msgid ""
+"Without its own template, an entity can inherit one from a parent entity."
+msgstr ""
+"Without its own template, an entity can inherit one from a parent entity."
 
 msgid "No template"
 msgstr "No template"
@@ -771,8 +864,12 @@ msgstr "Inherit from parent"
 msgid "Save for %s"
 msgstr "Save for %s"
 
-msgid "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
-msgstr "Resize timeline and draft. Use arrow keys or drag. Double-click or press Enter to reset."
+msgid ""
+"Resize timeline and draft. Use arrow keys or drag. Double-click or press "
+"Enter to reset."
+msgstr ""
+"Resize timeline and draft. Use arrow keys or drag. Double-click or press "
+"Enter to reset."
 
 msgid "Ticket details"
 msgstr "Ticket details"
@@ -783,8 +880,12 @@ msgstr "Could not refresh ticket details. Check your selection."
 msgid "Ticket creation"
 msgstr "Ticket creation"
 
-msgid "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
-msgstr "Exclusive mode requires ticket creation, read and update rights. Linked creation is unavailable."
+msgid ""
+"Exclusive mode requires ticket creation, read and update rights. Linked "
+"creation is unavailable."
+msgstr ""
+"Exclusive mode requires ticket creation, read and update rights. Linked "
+"creation is unavailable."
 
 msgid "Entity default"
 msgstr "Entity default"
@@ -795,8 +896,12 @@ msgstr "GLPI standard"
 msgid "Ticketmailer only"
 msgstr "Ticketmailer only"
 
-msgid "Linked creation is not supported. Create a ticket separately in Ticketmailer."
-msgstr "Linked creation is not supported. Create a ticket separately in Ticketmailer."
+msgid ""
+"Linked creation is not supported. Create a ticket separately in "
+"Ticketmailer."
+msgstr ""
+"Linked creation is not supported. Create a ticket separately in "
+"Ticketmailer."
 
 msgid "Use Ticketmailer to create tickets."
 msgstr "Use Ticketmailer to create tickets."
@@ -838,8 +943,12 @@ msgstr "Ticket overview: search groups, filters and refresh"
 msgid "Ticket details: agent actions"
 msgstr "Ticket details: agent actions"
 
-msgid "Open tickets instead of the central dashboard for agents (requires navigation)"
-msgstr "Open tickets instead of the central dashboard for agents (requires navigation)"
+msgid ""
+"Open tickets instead of the central dashboard for agents (requires "
+"navigation)"
+msgstr ""
+"Open tickets instead of the central dashboard for agents (requires "
+"navigation)"
 
 msgid "Modules"
 msgstr "Modules"
@@ -862,8 +971,12 @@ msgstr "All entities (%d)"
 msgid "Child entities"
 msgstr "Child entities"
 
-msgid "Knowledge base: avoid duplicate headings and move update information below the article"
-msgstr "Knowledge base: avoid duplicate headings and move update information below the article"
+msgid ""
+"Knowledge base: avoid duplicate headings and move update information below "
+"the article"
+msgstr ""
+"Knowledge base: avoid duplicate headings and move update information below "
+"the article"
 
 msgid "Select at least one agent profile for notifications."
 msgstr "Select at least one agent profile for notifications."
@@ -898,8 +1011,12 @@ msgstr "Assignments to me"
 msgid "Restore inheritance"
 msgstr "Restore inheritance"
 
-msgid "Changes apply to child entities unless overridden. All notifications are on by default."
-msgstr "Changes apply to child entities unless overridden. All notifications are on by default."
+msgid ""
+"Changes apply to child entities unless overridden. All notifications are on "
+"by default."
+msgstr ""
+"Changes apply to child entities unless overridden. All notifications are on "
+"by default."
 
 msgid "Inherited or default"
 msgstr "Inherited or default"
@@ -934,8 +1051,8 @@ msgstr "Logo destination"
 msgid "Ticket list"
 msgstr "Ticket list"
 
-msgid "Agent shortcuts"
-msgstr "Agent shortcuts"
+msgid "Customize menu bar"
+msgstr "Customize menu bar"
 
 msgid "Open tickets at sign-in for agents"
 msgstr "Open tickets at sign-in for agents"
@@ -965,7 +1082,8 @@ msgid "Logo destination, agent shortcuts and start view."
 msgstr "Logo destination, agent shortcuts and start view."
 
 msgid "Ticket overview for ticket readers, detail actions for agent profiles."
-msgstr "Ticket overview for ticket readers, detail actions for agent profiles."
+msgstr ""
+"Ticket overview for ticket readers, detail actions for agent profiles."
 
 msgid "Send email directly from tickets and add private notes."
 msgstr "Send email directly from tickets and add private notes."
@@ -982,14 +1100,22 @@ msgstr "Enable and save Ticketmailer to configure outbound email."
 msgid "Start view and search groups"
 msgstr "Start view and search groups"
 
-msgid "No visible effect. Enable the overview or select detail actions and agent profiles."
-msgstr "No visible effect. Enable the overview or select detail actions and agent profiles."
+msgid ""
+"No visible effect. Enable the overview or select detail actions and agent "
+"profiles."
+msgstr ""
+"No visible effect. Enable the overview or select detail actions and agent "
+"profiles."
 
 msgid "Ticket views"
 msgstr "Ticket views"
 
-msgid "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
-msgstr "Group names are visible to all central ticket readers. Only shared ticket searches are listed."
+msgid ""
+"Group names are visible to all central ticket readers. Only shared ticket "
+"searches are listed."
+msgstr ""
+"Group names are visible to all central ticket readers. Only shared ticket "
+"searches are listed."
 
 msgid "Discard changes to both the email and the internal note?"
 msgstr "Discard changes to both the email and the internal note?"
@@ -1203,3 +1329,690 @@ msgstr "Active"
 
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
+
+msgid ""
+"Compact tables fit more search results on screen, so agents can scroll less "
+"in long lists."
+msgstr ""
+"Compact tables fit more search results on screen, so agents can scroll less "
+"in long lists."
+
+msgid ""
+"Choose the page agents see after sign-in, where the GLPI logo takes them and"
+" whether they see shortcuts."
+msgstr ""
+"Choose the page agents see after sign-in, where the GLPI logo takes them and"
+" whether they see shortcuts."
+
+msgid ""
+"Group saved ticket searches in the sidebar. Agents can reply, create tasks "
+"and add documents directly in the ticket timeline."
+msgstr ""
+"Group saved ticket searches in the sidebar. Agents can reply, create tasks "
+"and add documents directly in the ticket timeline."
+
+msgid ""
+"Write emails and replies directly in a ticket. Sent messages appear in the "
+"timeline. Use private notes for internal discussions."
+msgstr ""
+"Write emails and replies directly in a ticket. Sent messages appear in the "
+"timeline. Use private notes for internal discussions."
+
+msgid ""
+"Choose which agent profiles receive automatic emails about new tickets, "
+"external replies and assignments."
+msgstr ""
+"Choose which agent profiles receive automatic emails about new tickets, "
+"external replies and assignments."
+
+msgid ""
+"Articles and FAQs that start with a main heading no longer show an extra "
+"title. Update details appear below the text."
+msgstr ""
+"Articles and FAQs that start with a main heading no longer show an extra "
+"title. Update details appear below the text."
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "%1$d of %2$d switched on · %3$d need attention"
+msgstr "%1$d of %2$d switched on · %3$d need attention"
+
+msgid "Shared settings"
+msgstr "Shared settings"
+
+msgid "No additional settings. Use the switch on the module overview."
+msgstr "No additional settings. Use the switch on the module overview."
+
+msgid ""
+"Enable Ticketmailer on the module overview to configure outbound email."
+msgstr ""
+"Enable Ticketmailer on the module overview to configure outbound email."
+
+msgid "Choose a logo destination, shortcuts or a start page."
+msgstr "Choose a logo destination, shortcuts or a start page."
+
+msgid "Select a ticket view."
+msgstr "Select a ticket view."
+
+msgid "Select shared agent profiles for these options."
+msgstr "Select shared agent profiles for these options."
+
+msgid "Settings were not saved."
+msgstr "Settings were not saved."
+
+msgid "For Navigation and Ticket Workspace"
+msgstr "For Navigation and Ticket Workspace"
+
+msgid "Navigation & Appearance"
+msgstr "Navigation & Appearance"
+
+msgid ""
+"Choose the menu position and table spacing. Set up shortcuts and the start "
+"page for agents."
+msgstr ""
+"Choose the menu position and table spacing. Set up shortcuts and the start "
+"page for agents."
+
+msgid "Ticket overview"
+msgstr "Ticket overview"
+
+msgid "Menu & layout"
+msgstr "Menu & layout"
+
+msgid "Start page & logo"
+msgstr "Start page & logo"
+
+msgid "Check the GLPI default. Reload if it was changed elsewhere."
+msgstr "Check the GLPI default. Reload if it was changed elsewhere."
+
+msgid "Keep unavailable searches in their original group."
+msgstr "Keep unavailable searches in their original group."
+
+msgid "Select at least one feature."
+msgstr "Select at least one feature."
+
+msgid "System-wide GLPI default. Personal preferences take priority."
+msgstr "System-wide GLPI default. Personal preferences take priority."
+
+msgid "Module off. Enable it on the overview to use its features."
+msgstr "Module off. Enable it on the overview to use its features."
+
+msgid "Use the enhanced ticket list"
+msgstr "Use the enhanced ticket list"
+
+msgid ""
+"Anyone with ticket read access can open saved searches in the sidebar, "
+"filter the list and refresh it automatically when idle."
+msgstr ""
+"Anyone with ticket read access can open saved searches in the sidebar, "
+"filter the list and refresh it automatically when idle."
+
+msgid "Search groups in the sidebar"
+msgstr "Search groups in the sidebar"
+
+msgid ""
+"Drag groups and searches into place or use the arrows and selection lists. "
+"Each shared search can belong to one group."
+msgstr ""
+"Drag groups and searches into place or use the arrows and selection lists. "
+"Each shared search can belong to one group."
+
+msgid ""
+"My searches are private. Only the owner sees them. Group names are visible "
+"to everyone with ticket read access."
+msgstr ""
+"My searches are private. Only the owner sees them. Group names are visible "
+"to everyone with ticket read access."
+
+msgid "Sidebar preview"
+msgstr "Sidebar preview"
+
+msgid "Show mini dashboard"
+msgstr "Show mini dashboard"
+
+msgid "Displays the colored status bar above the ticket list."
+msgstr "Displays the colored status bar above the ticket list."
+
+msgid "Ticket dashboard"
+msgstr "Ticket dashboard"
+
+msgid "Keep current selection"
+msgstr "Keep current selection"
+
+msgid "Select a dashboard"
+msgstr "Select a dashboard"
+
+msgid "Use enhanced ticket details"
+msgstr "Use enhanced ticket details"
+
+msgid ""
+"Agents can reply, create tasks and add documents in the ticket timeline "
+"without switching tabs. GLPI permissions still apply."
+msgstr ""
+"Agents can reply, create tasks and add documents in the ticket timeline "
+"without switching tabs. GLPI permissions still apply."
+
+msgid "Who can use these actions?"
+msgstr "Who can use these actions?"
+
+msgid "Edit agent profiles"
+msgstr "Edit agent profiles"
+
+msgid "Example ticket: Printer not responding"
+msgstr "Example ticket: Printer not responding"
+
+msgid "The print queue has stopped again."
+msgstr "The print queue has stopped again."
+
+msgid "Shared agent profiles"
+msgstr "Shared agent profiles"
+
+msgid ""
+"This selection controls ticket details in Ticket Workspace and the shortcuts"
+" and start page in Navigation & Appearance. It does not restrict the ticket "
+"list or change notification recipients."
+msgstr ""
+"This selection controls ticket details in Ticket Workspace and the shortcuts"
+" and start page in Navigation & Appearance. It does not restrict the ticket "
+"list or change notification recipients."
+
+msgid "Main menu position"
+msgstr "Main menu position"
+
+msgid "Left"
+msgstr "Left"
+
+msgid "Top"
+msgstr "Top"
+
+msgid ""
+"Selected profiles get direct links to tickets, the knowledge base and the "
+"dashboard. Other menu entries remain under More sections."
+msgstr ""
+"Selected profiles get direct links to tickets, the knowledge base and the "
+"dashboard. Other menu entries remain under More sections."
+
+msgid "Use compact tables"
+msgstr "Use compact tables"
+
+msgid ""
+"Smaller row spacing fits more search results on screen, independently of "
+"shortcuts."
+msgstr ""
+"Smaller row spacing fits more search results on screen, independently of "
+"shortcuts."
+
+msgid "Table preview"
+msgstr "Table preview"
+
+msgid "Compact"
+msgstr "Compact"
+
+msgid "Keep current selection"
+msgstr "Keep current selection"
+
+msgid "Agents without access to the selected search start on the ticket list."
+msgstr ""
+"Agents without access to the selected search start on the ticket list."
+
+msgid ""
+"Choose who may receive ticket links by email. This selection is independent "
+"of the shared agent profiles."
+msgstr ""
+"Choose who may receive ticket links by email. This selection is independent "
+"of the shared agent profiles."
+
+msgid "When does GLPI send an email?"
+msgstr "When does GLPI send an email?"
+
+msgid "External reply"
+msgstr "External reply"
+
+msgid "Assignment to an agent"
+msgstr "Assignment to an agent"
+
+msgid "Users can adjust these events per entity in their preferences."
+msgstr "Users can adjust these events per entity in their preferences."
+
+msgid "Last updated"
+msgstr "Last updated"
+
+msgid "Open the VPN client and select Connect."
+msgstr "Open the VPN client and select Connect."
+
+msgid "Last updated"
+msgstr "Last updated"
+
+msgid "Save %s"
+msgstr "Save %s"
+
+msgid "Actions & dialog"
+msgstr "Actions & dialog"
+
+msgid "Sidebar with search groups"
+msgstr "Sidebar with search groups"
+
+msgid "Quick search and filters"
+msgstr "Quick search and filters"
+
+msgid "Compact toolbar"
+msgstr "Compact toolbar"
+
+msgid "Quick entity switching"
+msgstr "Quick entity switching"
+
+msgid "Automatic refresh"
+msgstr "Automatic refresh"
+
+msgid "Ticket options menu"
+msgstr "Ticket options menu"
+
+msgid "Ticket fields at a glance"
+msgstr "Ticket fields at a glance"
+
+msgid "Replies in the timeline"
+msgstr "Replies in the timeline"
+
+msgid "Tasks and documents"
+msgstr "Tasks and documents"
+
+msgid "Which ticket list should GLPI show?"
+msgstr "Which ticket list should GLPI show?"
+
+msgid "How should agents work on tickets?"
+msgstr "How should agents work on tickets?"
+
+msgid "For everyone with ticket read access in the central interface."
+msgstr "For everyone with ticket read access in the central interface."
+
+msgid ""
+"For selected agent profiles only. Everyone else uses the GLPI standard view."
+msgstr ""
+"For selected agent profiles only. Everyone else uses the GLPI standard view."
+
+msgid "Use all the features listed below together."
+msgstr "Use all the features listed below together."
+
+msgid "Without the additional Ticket Workspace features."
+msgstr "Without the additional Ticket Workspace features."
+
+msgid "Enabled together"
+msgstr "Enabled together"
+
+msgid "Disabled together"
+msgstr "Disabled together"
+
+msgid "Saved search groups are kept."
+msgstr "Saved search groups are kept."
+
+msgid "Selected agent profiles are kept."
+msgstr "Selected agent profiles are kept."
+
+msgid "GLPI system default · Independent of the selected view"
+msgstr "GLPI system default · Independent of the selected view"
+
+msgid "Sidebar with search filters"
+msgstr "Sidebar with search filters"
+
+msgid "Custom toolbar"
+msgstr "Custom toolbar"
+
+msgid "Automatic background refresh of the ticket list"
+msgstr "Automatic background refresh of the ticket list"
+
+msgid "Ticket Workspace features"
+msgstr "Ticket Workspace features"
+
+msgid "Saved filters"
+msgstr "Saved filters"
+
+msgid "Open a saved search in the left sidebar to see matching tickets."
+msgstr "Open a saved search in the left sidebar to see matching tickets."
+
+msgid "Search or filter"
+msgstr "Search or filter"
+
+msgid ""
+"Enter a term above the results. Search covers all tickets in the active "
+"entities. Filter narrows the current results."
+msgstr ""
+"Enter a term above the results. Search covers all tickets in the active "
+"entities. Filter narrows the current results."
+
+msgid ""
+"Above the results, open More to choose columns, export tickets or open the "
+"trash."
+msgstr ""
+"Above the results, open More to choose columns, export tickets or open the "
+"trash."
+
+msgid "Entity selector above results"
+msgstr "Entity selector above results"
+
+msgid ""
+"If you have access to several entities, switch above the results instead of "
+"opening your profile menu."
+msgstr ""
+"If you have access to several entities, switch above the results instead of "
+"opening your profile menu."
+
+msgid ""
+"The visible overview refreshes every 15 seconds when idle. Editing filters "
+"or selecting tickets pauses updates."
+msgstr ""
+"The visible overview refreshes every 15 seconds when idle. Editing filters "
+"or selecting tickets pauses updates."
+
+msgid "Which ticket overview should GLPI show?"
+msgstr "Which ticket overview should GLPI show?"
+
+msgid ""
+"Turn off the colored status bar above the ticket overview. Turning it back "
+"on uses the GLPI default dashboard. Choose a different dashboard in GLPI "
+"settings."
+msgstr ""
+"Turn off the colored status bar above the ticket overview. Turning it back "
+"on uses the GLPI default dashboard. Choose a different dashboard in GLPI "
+"settings."
+
+msgid "My team"
+msgstr "My team"
+
+msgid "Open tickets"
+msgstr "Open tickets"
+
+msgid "Assigned to me"
+msgstr "Assigned to me"
+
+msgid "My searches"
+msgstr "My searches"
+
+msgid "Printer"
+msgstr "Printer"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "More"
+msgstr "More"
+
+msgid "Title"
+msgstr "Title"
+
+msgid "Updated"
+msgstr "Updated"
+
+msgid "Reception printer offline"
+msgstr "Reception printer offline"
+
+msgid "Print job stuck"
+msgstr "Print job stuck"
+
+msgid "Replace toner"
+msgstr "Replace toner"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "Just updated"
+msgstr "Just updated"
+
+msgid "Sidebar"
+msgstr "Sidebar"
+
+msgid "Simplified sidebar"
+msgstr "Simplified sidebar"
+
+msgid "Tabs for tickets and other areas"
+msgstr "Tabs for tickets and other areas"
+
+msgid "Show result counts per filter"
+msgstr "Show result counts per filter"
+
+msgid "Remember sidebar width"
+msgstr "Remember sidebar width"
+
+msgid "Remember whether the sidebar is open"
+msgstr "Remember whether the sidebar is open"
+
+msgid "Show search field"
+msgstr "Show search field"
+
+msgid "From 8 filters"
+msgstr "From 8 filters"
+
+msgid "Always"
+msgstr "Always"
+
+msgid "Never"
+msgstr "Never"
+
+msgid "Other areas"
+msgstr "Other areas"
+
+msgid "Filter saved searches"
+msgstr "Filter saved searches"
+
+msgid "Search groups"
+msgstr "Search groups"
+
+msgid "Search filters"
+msgstr "Search filters"
+
+msgid ""
+"Drag filters into groups. Use + to add a group or assign a saved filter."
+msgstr ""
+"Drag filters into groups. Use + to add a group or assign a saved filter."
+
+msgid "Where does this selection apply?"
+msgstr "Where does this selection apply?"
+
+msgid ""
+"When Ticket Workspace is enabled for ticket details, only the selected "
+"profiles use it. Other profiles keep the GLPI standard view."
+msgstr ""
+"When Ticket Workspace is enabled for ticket details, only the selected "
+"profiles use it. Other profiles keep the GLPI standard view."
+
+msgid ""
+"The same profiles use the configured shortcuts and start page when those "
+"options are enabled."
+msgstr ""
+"The same profiles use the configured shortcuts and start page when those "
+"options are enabled."
+
+msgid ""
+"The ticket overview, GLPI permissions and notification recipients stay "
+"unchanged."
+msgstr ""
+"The ticket overview, GLPI permissions and notification recipients stay "
+"unchanged."
+
+msgid "Search filters (JSON)"
+msgstr "Search filters (JSON)"
+
+msgid ""
+"Open Ticket options at the top right to switch tabs without leaving the "
+"ticket."
+msgstr ""
+"Open Ticket options at the top right to switch tabs without leaving the "
+"ticket."
+
+msgid ""
+"Type, category and priority stay visible. Open More details to see the other"
+" fields."
+msgstr ""
+"Type, category and priority stay visible. Open More details to see the other"
+" fields."
+
+msgid "Use Reply below the timeline to respond in the ticket."
+msgstr "Use Reply below the timeline to respond in the ticket."
+
+msgid ""
+"Use the arrow next to Reply to add a task or attach a document to the "
+"timeline."
+msgstr ""
+"Use the arrow next to Reply to add a task or attach a document to the "
+"timeline."
+
+msgid "More sections"
+msgstr "More sections"
+
+msgid "Help"
+msgstr "Help"
+
+msgid "Profiles for %s"
+msgstr "Profiles for %s"
+
+msgid "Select profiles for the enabled features."
+msgstr "Select profiles for the enabled features."
+
+msgid "Compact tables"
+msgstr "Compact tables"
+
+msgid "Start page"
+msgstr "Start page"
+
+msgid "Reset restores the inherited setting."
+msgstr "Reset restores the inherited setting."
+
+msgid "Settings changed elsewhere. Reload the page before editing."
+msgstr "Settings changed elsewhere. Reload the page before editing."
+
+msgid ""
+"Choose who may receive ticket links by email. This does not change access to"
+" other features."
+msgstr ""
+"Choose who may receive ticket links by email. This does not change access to"
+" other features."
+
+msgid "Reload the page to see the effective template."
+msgstr "Reload the page to see the effective template."
+
+msgid "Search filter sidebar"
+msgstr "Search filter sidebar"
+
+msgid "Before"
+msgstr "Before"
+
+msgid "After"
+msgstr "After"
+
+msgid "Compact header"
+msgstr "Compact header"
+
+msgid ""
+"With the menu at the top, the compact header keeps global search in the main"
+" bar across pages."
+msgstr ""
+"With the menu at the top, the compact header keeps global search in the main"
+" bar across pages."
+
+msgid "Enlarge preview"
+msgstr "Enlarge preview"
+
+msgid "Header"
+msgstr "Header"
+
+msgid "Mini dashboard"
+msgstr "Mini dashboard"
+
+msgid "With mini dashboard"
+msgstr "With mini dashboard"
+
+msgid "Without mini dashboard"
+msgstr "Without mini dashboard"
+
+msgid "Table spacing"
+msgstr "Table spacing"
+
+msgid "Article view"
+msgstr "Article view"
+
+msgid "Logo & colors"
+msgstr "Logo & colors"
+
+msgid "Start page & links"
+msgstr "Start page & links"
+
+msgid "Check the shape, color values and palette."
+msgstr "Check the shape, color values and palette."
+
+msgid "Choose a valid PNG, JPEG or WebP image up to 2 MB."
+msgstr "Choose a valid PNG, JPEG or WebP image up to 2 MB."
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Text and icons"
+msgstr "Text and icons"
+
+msgid "Buttons"
+msgstr "Buttons"
+
+msgid "Active items"
+msgstr "Active items"
+
+msgid "Workspace background"
+msgstr "Workspace background"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Choose logo"
+msgstr "Choose logo"
+
+msgid "Use GLPI logo"
+msgstr "Use GLPI logo"
+
+msgid "Rectangular"
+msgstr "Rectangular"
+
+msgid "Rounded"
+msgstr "Rounded"
+
+msgid "Circular"
+msgstr "Circular"
+
+msgid "Color scheme"
+msgstr "Color scheme"
+
+msgid ""
+"Choose a palette for each mode. GLPI keeps each user’s light or dark mode."
+msgstr ""
+"Choose a palette for each mode. GLPI keeps each user’s light or dark mode."
+
+msgid "Light mode"
+msgstr "Light mode"
+
+msgid "Dark mode"
+msgstr "Dark mode"
+
+msgid "Follow GLPI preferences"
+msgstr "Follow GLPI preferences"
+
+msgid "Custom colors"
+msgstr "Custom colors"
+
+msgid "Low contrast. Adjust the menu, text or accent color."
+msgstr "Low contrast. Adjust the menu, text or accent color."
+
+msgid ""
+"Saving applies the preview to the central interface, self-service and sign-"
+"in page."
+msgstr ""
+"Saving applies the preview to the central interface, self-service and sign-"
+"in page."
+
+msgid "Restore GLPI defaults"
+msgstr "Restore GLPI defaults"
+
+msgid "Header & navigation"
+msgstr "Header & navigation"
+
+msgid "Expanded"
+msgstr "Expanded"

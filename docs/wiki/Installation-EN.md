@@ -40,7 +40,7 @@ The package contains runtime files and compiled translations. Node.js, npm, Comp
 
 1. Sign in as an administrator and open **Setup → Plugins**.
 2. Find **GLPI Superpowers**, choose **Install**, then **Enable**.
-3. All modules start off. Open the plugin configuration, choose your modules and save.
+3. All modules start off. Open the plugin configuration, use the tile switches to enable the modules you need.
 4. Review the plugin configuration, entity settings and profile permissions using the [administrator guide](https://github.com/rgruenewald/glpi-superpowers/wiki/Administrator-Guide-EN).
 
 Menu names can vary with GLPI’s language. Missing translated strings may require GLPI’s usual cache refresh after an upgrade.

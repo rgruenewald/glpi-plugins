@@ -4,11 +4,27 @@
 
 ## Configure modules
 
-Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All six modules start off on a fresh install. Enable the modules you need and expand their options. Navigation and Ticket Workspace share agent profiles and saved searches. Select notification recipient profiles separately. The status reflects your current selection. “Incomplete” indicates missing options or profiles. “Blocked” means GLPI email rules prevent agent notifications. Save all module changes together. If validation fails, correct the highlighted section without re-entering the other settings. Reload open pages.
+Open **Setup → Plugins → GLPI Superpowers** with configuration update permission. All five modules start off on a fresh install. Click a tile to open the module settings. The switch on a tile turns the module on or off immediately. Turning a module off preserves its settings. Reload any open pages.
 
-**Navigation:** Set the logo destination to the ticket list or keep the GLPI default. Selected central agent profiles also get shortcuts and can start on the ticket list once per session. Direct links with query parameters are preserved.
+Expand the profile row on each feature to select profiles. The count stays visible when the list is collapsed. On upgrade, shortcuts, the start page and ticket details inherit the former shared selection. You can then change them independently. Previously unrestricted features remain available to all eligible profiles. Profile switches never grant GLPI rights. Menu position and the mini dashboard remain GLPI system defaults.
 
-**Appearance:** Enable compact tables to fit more rows on screen. Save and reload the view.
+**Incomplete** indicates missing options or profiles. **Blocked** means GLPI email rules prevent agent notifications. Open the tile to see the cause.
+
+**Navigation & Appearance → Menu & layout:** Place the main menu on the left or at the top. This directly changes the GLPI system default for the central interface. Personal settings take precedence. The page reloads after saving the menu position or header. Table spacing previews compare single-line results in the same space. The actual row count depends on the content.
+
+Under **Header & navigation**, choose **Superpowers** or **GLPI standard**. With Superpowers, **Compact** puts shortcuts in a single row for the top menu where all page actions remain accessible. **Expanded** keeps the second row. **GLPI standard** restores native navigation without changing Ticket Workspace, logo or colors. Profiles outside the selection use GLPI navigation. Switching to the standard keeps the selected profiles and shortcuts for later use.
+
+In the editor, select **+** to search available GLPI main menu entries and click a result to pin it. Remove a shortcut with **×** or drag it to reorder. On the keyboard, focus its handle and use **Alt + Left/Right**. Edits save immediately. Existing shortcuts are retained.
+
+The selection applies to all assigned profiles. Only destinations available to the current profile appear. Use **GLPI menu** to access the original menu, including items that do not fit, and **Superpowers** to switch back.
+
+**Logo & colors:** Drop a PNG, JPG or WebP file (up to 2 MB) onto the logo area or click **Choose logo**. Alternatively, enter a direct HTTPS image link under **From URL** and click **Import logo**. The browser fetches the image once. If the image server blocks access, upload the file instead. The logo is public, but the URL is not stored. Preview rectangular, rounded and circular shapes. GLPI Superpowers stores only a scaled PNG copy. **Use GLPI logo** removes the custom logo without changing colors.
+
+Logo, shape and color changes save immediately for the central interface, self-service and sign-in page. Reload other open pages to see them. **Light mode** and **Dark mode** switch only the palette being edited. Select a color tile, **Custom colors** or **GLPI** to follow personal GLPI preferences. Check contrast warnings when choosing custom colors. Disabling the module suspends overrides without deleting them.
+
+**Start page & links:** Choose **Ticket overview** or **GLPI standard** separately for the logo destination and the start page. Set profiles directly under each picture selection. Once per session, selected profiles start with their personal default ticket search if accessible. Otherwise, the configured start view applies. Open **Start view** and select a filter from the ticket overview groups. The selection saves immediately. Private searches are not available here. If that search is inaccessible too, the ticket overview opens. Direct links with query parameters are preserved.
+
+Select a view by clicking its picture. A green border and check mark indicate your selection. Use the magnifier to enlarge an image without selecting it. Pictures, switches and lists save changes immediately. Wait for **Saved**. If saving fails, check your selection and choose **Retry**. Use **Save** for manual changes to **Search filters (JSON)**.
 
 Other module guides:
 
@@ -32,9 +48,9 @@ Changing a sender entity rebuilds entity-specific defaults while preserving the 
 
 ## Global and entity settings
 
-Open the plugin configuration from GLPI plugin administration. Use **Save global settings** for **Replies and timeline**, ticket actions and email editor controls. Under **Template by entity**, save each assignment separately. Choose **Inherit from parent** to use the parent entity’s template.
+Select Ticketmailer profiles under **Replies and timeline**. Other profiles use native GLPI ticket actions. The selection does not change agent notification recipients or read access to existing delivery history.
 
-**Save each section separately.** With JavaScript enabled, changes to other sections stay on the open page. Save them before leaving. Without JavaScript, edit and save only one section at a time.
+Under **Template by entity**, changes apply immediately to the selected entity. Choose **Inherit from parent** to use the parent entity’s template.
 
 | Setting | Purpose |
 | --- | --- |
@@ -50,7 +66,7 @@ Hiding fields changes neither permissions nor server validation. Check that requ
 
 ## Manual ticket creation
 
-In **Ticket creation**, select an entity and save its default or an exception for a central profile. The profile setting takes precedence over the entity default. **GLPI standard** keeps native creation and **New email** separate. It is the initial setting and also restores native creation for an individual profile. The reply policy is independent.
+In **Ticket creation**, choose an entity default or an exception for a central profile. The profile setting takes precedence over the entity default. **GLPI standard** keeps native creation and **New email** separate. It is the initial setting and also restores native creation for an individual profile. The reply policy is independent.
 
 With **Ticketmailer only**, **Create ticket** and the ticket list’s **Add** open the email composer. There is no separate **New email** entry or option to skip the acknowledgement. Native form submissions, Kanban quick creation and linked creation are blocked. Existing tickets, Self-Service, mail collectors, APIs and automated creation are unaffected.
 

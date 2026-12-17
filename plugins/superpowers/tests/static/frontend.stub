@@ -1,0 +1,7 @@
+<?php
+namespace Glpi\Toolbox;
+
+final class FrontEnd
+{
+    public static function getVersionCacheKey(string $version): string {}
+}

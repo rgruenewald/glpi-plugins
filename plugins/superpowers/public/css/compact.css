@@ -1,4 +1,4 @@
 /* Only native central search results, not forms or article tables. */
-body.central table.search-results > tbody > tr > td {
-    padding-block: .25rem;
+body.central .search_page .search-container .search-card table.search-results > tbody > tr > td {
+    padding-block: .125rem;
 }

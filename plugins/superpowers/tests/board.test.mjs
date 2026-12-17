@@ -38,7 +38,7 @@ function render({lang = 'en', saved, storage, view, sidebar, user = 72, action =
     },
     createElement() {
       return {
-        dataset: {}, setAttribute() {}, append(...children) { this.children = children; },
+        dataset: {}, setAttribute() {}, removeAttribute() {}, focus() {}, append(...children) { this.children = children; },
         addEventListener(type, handler) { this[type] = handler; },
       };
     },
@@ -127,15 +127,16 @@ test('idle refresh requires history support and restores it even on a GLPI error
   assert.equal(view.push_history, true);
 });
 
-test('sidebar follows GLPI controls and remembers only medium widths per user', () => {
+test('desktop sidebar remembers visibility and width per user, mobile opens separately', () => {
   const storage = new Map();
   storage.getItem = storage.get;
   storage.setItem = storage.set;
   function sidebar(width, user = 72) {
     const classes = new Set(['d-none']);
-    const toggle = {dataset: {}, setAttribute(k, v) { this[k] = v; }, focus() {}};
+    const toggle = {dataset: {}, classList: {add() {}}, setAttribute(k, v) { this[k] = v; }, focus() {}};
     const panel = {
-      id: 'panel', addEventListener() {},
+      id: 'panel', addEventListener() {}, after(rail) { this.rail = rail; },
+      style: {setProperty(name, value) { panel.offsetWidth = parseInt(value, 10); }},
       querySelector: s => s === '#itemtype-filtered' ? {querySelector() {}} : null,
       classList: {
         add: name => classes.add(name), contains: name => classes.has(name),
@@ -147,6 +148,18 @@ test('sidebar follows GLPI controls and remembers only medium widths per user', 
     assert.equal(toggle['aria-controls'], 'panel');
     assert.equal(classes.has('pinned'), width >= 992);
     return {
+      get width() { return panel.offsetWidth; },
+      key(key) { panel.rail.keydown({key, preventDefault() {}}); },
+      drag(delta, cancel = false) {
+        const rail = panel.rail;
+        rail.setPointerCapture = () => {};
+        const pointer = {button: 0, isPrimary: true, pointerId: 1, clientX: 300};
+        rail.pointerdown(pointer);
+        rail.pointermove({...pointer, clientX: 300 + delta});
+        if (!cancel) rail.pointerup(pointer);
+        rail.lostpointercapture();
+      },
+      reset() { panel.rail.dblclick(); },
       get open() { return toggle['aria-expanded'] === 'true'; },
       click() {
         panel.classList.toggle('d-none', this.open);
@@ -156,9 +169,25 @@ test('sidebar follows GLPI controls and remembers only medium widths per user', 
   }
   const wide = sidebar(1440);
   assert.ok(wide.open);
+  wide.key('ArrowRight');
+  assert.equal(sidebar(1440).width, 256);
+  assert.equal(sidebar(1440, 73).width, 240);
+  wide.key('Home');
+  assert.equal(wide.width, 240);
+  wide.drag(90);
+  assert.equal(sidebar(1440).width, 330);
+  wide.drag(100, true);
+  assert.equal(wide.width, 330);
+  wide.drag(200);
+  assert.equal(wide.width, 480);
+  wide.drag(-500);
+  assert.equal(wide.width, 220);
+  wide.reset();
+  assert.equal(sidebar(1440).width, 240);
   wide.click();
   assert.ok(!wide.open);
-  assert.ok(sidebar(1440).open);
+  assert.ok(!sidebar(1440).open);
+  assert.ok(sidebar(1440, 73).open);
   const medium = sidebar(1080);
   assert.ok(!medium.open);
   medium.click();

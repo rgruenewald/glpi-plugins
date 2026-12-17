@@ -121,6 +121,8 @@
     sync();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ticketOptions, {once: true});
-  else ticketOptions();
+  // Keep the native tabs until both the tab panes and Bootstrap exist.
+  if (document.readyState === 'loading' && !(document.querySelector('.card-tabs > .tab-content') && window.bootstrap?.Tab)) {
+    document.addEventListener('DOMContentLoaded', ticketOptions, {once: true});
+  } else ticketOptions();
 })();

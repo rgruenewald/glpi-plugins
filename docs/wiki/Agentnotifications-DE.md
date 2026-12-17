@@ -6,7 +6,7 @@ Agent Notifications verschickt über die GLPI-Warteschlange einen Betreff und ei
 
 **Der Versand ist zunächst aus.** Prüfen Sie die GLPI-Mailkonfiguration und die Verarbeitung der Warteschlange. Öffnen Sie **Konfiguration → Plugins → GLPI Superpowers** mit dem Recht, die Konfiguration zu ändern. **Agent Notifications**: Aktive E-Mail-Regeln für Tickets mit den Ereignissen `new`, `add_followup` oder `assign_user` blockieren den Versand, auch bei anderen Empfängern. Prüfen Sie die angezeigten Regel-IDs. Benötigen Sie eine dieser Regeln, lassen Sie den Versand im Plugin ausgeschaltet. Das Plugin ändert keine Regeln. Auch später auftretende Konflikte unterbrechen den Versand.
 
-Wählen Sie nur zentrale Profile aus, die neue Tickets erhalten dürfen. Aktivieren Sie die Benachrichtigungen und speichern Sie. Laden Sie offene Seiten neu und starten Sie dauerhaft laufende Hintergrundprozesse neu.
+Öffnen Sie die Kachel **Agentenbenachrichtigungen**. Wählen Sie nur zentrale Profile aus, die neue Tickets erhalten dürfen. Warten Sie auf **Gespeichert** und schalten Sie das Modul auf der Kachel ein. Laden Sie offene Seiten neu und starten Sie dauerhaft laufende Hintergrundprozesse neu.
 
 ## Wer erhält welche Nachricht?
 
@@ -16,6 +16,6 @@ Wählen Sie nur zentrale Profile aus, die neue Tickets erhalten dürfen. Aktivie
 
 Sie erhalten keine Nachricht über Ihre eigenen Aktionen. Interne Antworten, private Notizen und ausdrücklich unterdrückte Ereignisse lösen keine Benachrichtigungen aus.
 
-Unter **Persönliche Einstellungen → Ticketbenachrichtigungen** können Sie die drei Fälle je Einheit ändern. Anfangs sind alle drei ausgewählt. Untereinheiten übernehmen die nächste übergeordnete Einstellung. Die Zeile zeigt die eigene Einstellung, die Herkunft der geerbten Werte oder den Standard. Der Name der übergeordneten Einheit erscheint nur bei ausreichendem Zugriff. **Zurücksetzen** entfernt Ihre eigene Einstellung erst beim Speichern. Bis dahin können Sie das Zurücksetzen rückgängig machen.
+Unter **Persönliche Einstellungen → Ticketbenachrichtigungen** können Sie die drei Fälle je Einheit ändern. Anfangs sind alle drei ausgewählt. Untereinheiten übernehmen die nächste übergeordnete Einstellung. Die Zeile zeigt die eigene Einstellung, die Herkunft der geerbten Werte oder den Standard. Der Name der übergeordneten Einheit erscheint nur bei ausreichendem Zugriff. Änderungen gelten sofort. **Zurücksetzen** entfernt Ihre eigene Einstellung. Danach gilt wieder die geerbte Einstellung oder der Standard.
 
 Testen Sie mit einem Beispielticket und einer isolierten Warteschlange. Prüfen Sie Empfänger und Sprache bei einem neuen Ticket. Beim Deaktivieren bleiben die Einstellungen erhalten. Die Deinstallation von GLPI Superpowers löscht auch die persönlichen Einstellungen. Bereits eingereihte Nachrichten bleiben in der Warteschlange.

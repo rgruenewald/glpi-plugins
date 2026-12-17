@@ -51,7 +51,7 @@ final class PluginIdentityTest extends TestCase
                 '/front/central.php?next=ticket.form.php' => [],
                 '/front/config.form.php' => [],
                 '/plugins/other/front/new.php' => [],
-                '/glpi/plugins/superpowers/front/config.form.php' => ['settings'],
+                '/glpi/plugins/superpowers/front/config.form.php' => ['settings', 'autosave'],
                 '/marketplace/superpowers/front/new.php' => ['proactive-images', 'compose-attachments', 'compose-recipients', 'composer', 'compose-workspace'],
                 '/plugins/superpowers/front/compose.php' => ['compose-attachments', 'compose-recipients', 'composer', 'compose-workspace'],
                 '/front/ticket.form.php?id=42' => ['compose-attachments', 'compose-recipients', 'composer', 'compose-workspace', 'ticket-timeline', 'compose-entry', 'compose-dock'],
@@ -61,7 +61,9 @@ final class PluginIdentityTest extends TestCase
                 plugin_superpowers_register_mailer();
                 self::assertSame(array_map(static fn ($name) => "public/js/$name.js", $scripts),
                     $GLOBALS['PLUGIN_HOOKS']['add_javascript']['superpowers'] ?? [], $uri);
-                self::assertSame(in_array('composer', $scripts, true), isset($GLOBALS['PLUGIN_HOOKS']['add_css']['superpowers']), $uri);
+                $styles = in_array('composer', $scripts, true) ? ['public/css/superpowers.css']
+                    : ($scripts === ['settings', 'autosave'] ? ['css/modules.css'] : []);
+                self::assertSame($styles, $GLOBALS['PLUGIN_HOOKS']['add_css']['superpowers'] ?? [], $uri);
             }
         } finally {
             $_SERVER = $server;

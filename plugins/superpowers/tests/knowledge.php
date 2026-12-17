@@ -14,6 +14,7 @@ namespace Glpi\Plugin {
 namespace {
     use GlpiPlugin\Superpowers\KnowledgeSettings;
 
+    require __DIR__ . '/../src/WorkspaceSettings.php';
     require __DIR__ . '/../src/KnowledgeSettings.php';
     require __DIR__ . '/../src/Modules.php';
     require __DIR__ . '/../setup.php';
@@ -45,9 +46,10 @@ namespace {
     final class Config
     {
         public static array $data = [];
-        public static function getConfigurationValues(string $context, array $keys): array
+        public static function getConfigurationValues(string $context, array $keys = []): array
         {
-            return array_intersect_key(self::$data[$context] ?? [], array_flip($keys));
+            $values = self::$data[$context] ?? [];
+            return $keys ? array_intersect_key($values, array_flip($keys)) : $values;
         }
         public static function setConfigurationValues(string $context, array $values): void
         {
@@ -94,6 +96,10 @@ namespace {
         check(page($path)['add_css']['superpowers'] === ['css/knowledge.css'], $path);
     }
     check(!isset(page('central.php?next=helpdesk.faq.php')['add_css']), 'no CSS outside article and FAQ');
+    \GlpiPlugin\Superpowers\WorkspaceSettings::save('knowledge', ['article_view' => '0']);
+    check(!isset(page($article)['add_css']) && KnowledgeSettings::get('knowledge') === '1', 'standard view retains module');
+    \GlpiPlugin\Superpowers\WorkspaceSettings::save('knowledge', ['article_view' => '1']);
+    check(isset(page($article)['add_css']), 'enhanced view restored');
     Plugin::$active = false;
     check(!isset(page($article)['add_css']) && KnowledgeSettings::get('knowledge') === '1', 'inactive but retained');
     Plugin::$active = true;

@@ -6,87 +6,110 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => browser?.close());
 
-async function open(t, html, script) {
+async function open(t, html) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     t.after(() => page.close());
-    page.setDefaultTimeout(2500);
-    await page.setContent(html);
-    await page.addScriptTag({ path: require.resolve('../public/js/' + script) });
-    return page;
-}
-
-const footer = '<button type="submit">Save</button><span data-unsaved hidden>Changed</span><span data-result></span>';
-const mailer = `<div id="superpowers-settings" data-error="Not confirmed">
-    <form><input type="checkbox" name="waiting">${footer}</form>
-    <form id="creation-2"><select name="creation[0]"><option>standard</option><option>exclusive</option></select>${footer}</form>
-    <form><select name="notificationtemplates_id"><option>0</option><option>10</option></select>${footer}</form>
-</div>`;
-const canLeave = page => page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
-
-test('creation changes, reverts and Select2 edits without native events guard navigation', async t => {
-    const page = await open(t, mailer, 'settings.js');
-    const mode = page.locator('#creation-2 select');
-    assert.equal(await canLeave(page), true);
-    await mode.selectOption('exclusive');
-    assert.equal(await canLeave(page), false);
-    await mode.selectOption('standard');
-    assert.equal(await canLeave(page), true);
-    await page.locator('select').last().evaluate(field => { field.value = '10'; });
-    assert.equal(await canLeave(page), false);
-    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
-    assert.equal(await page.locator('[data-unsaved]:visible').count(), 1);
-});
-
-test('saving preserves other sections and only acknowledges confirmed values', async t => {
-    const page = await open(t, mailer, 'settings.js');
+    page.setDefaultTimeout(3000);
+    await page.setContent('<main id="superpowers-settings">' + html + '</main>');
     await page.evaluate(() => {
+        window.sent = [];
         window.fetch = async (_, { body }) => {
-            window.sent = Object.fromEntries(body);
-            return new Response(JSON.stringify({ saved: true, message: 'Saved' }));
+            window.sent.push(Object.fromEntries(body));
+            return new Response(JSON.stringify({ saved: true }));
         };
     });
-    await page.locator('select').last().evaluate(field => { field.value = '10'; });
-    await page.check('[name=waiting]');
-    await page.locator('button').first().click();
-    await page.getByText('Saved', { exact: true }).waitFor();
-    assert.deepEqual(await page.evaluate(() => window.sent), { waiting: 'on', inline_save: '1' });
-    assert.equal(await page.locator('select').last().inputValue(), '10');
-    assert.equal(await canLeave(page), false);
-    await page.locator('select').last().selectOption('0');
-    assert.equal(await canLeave(page), true);
-    await page.uncheck('[name=waiting]');
-    await page.locator('#creation-2 select').selectOption('exclusive');
-    await page.evaluate(() => { window.fetch = async () => new Response('Error', { status: 500 }); });
-    await page.locator('button').first().click();
-    await page.getByText('Not confirmed').waitFor();
-    assert.equal(await page.locator('[data-unsaved]:visible').count(), 2);
-    assert.equal(await canLeave(page), false);
+    for (const script of ['modules.js','autosave.js']) {
+        await page.addScriptTag({path: require.resolve('../public/js/' + script)});
+    }
+    return page;
+}
+const canLeave = page => page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+const saved = page => page.waitForSelector('#sp-save-status.bg-success');
+
+test('failed preferences block other entities until the failed row is saved', async t => {
+    const page = await open(t, '<form data-autosave data-sp-preferences><table>' + [1,2].map(n =>
+        '<tr><td><input type="checkbox" name="prefs['+n+'][notify]"></td></tr>').join('') + '</table></form>');
+    await page.evaluate(() => {
+        window.fetch = async (_, {body}) => {
+            window.sent.push(Object.fromEntries(body));
+            return new Response(JSON.stringify({saved: window.sent.length > 1, preferences:document.querySelector('form').outerHTML}));
+        };
+    });
+    await page.locator('input').first().check();
+    await page.waitForSelector('#sp-save-status.bg-danger');
+    assert.equal(await page.locator('tr').last().evaluate(row => row.inert), true);
+    await page.getByRole('button', {name:'Retry'}).click();
+    await saved(page);
+    assert.equal(await page.locator('tr').last().evaluate(row => row.inert), false);
+    assert.deepEqual(await page.evaluate(() => window.sent.map(s => s['prefs[1][notify]'])), ['on', 'on']);
 });
 
-test('incomplete views, agent scope, landing and blocked notifications stay distinct', async t => {
-    const page = await open(t, `<form id="superpowers-settings">
-        <input type="hidden" name="complete"><input name="logo" value="default">
-        <input type="checkbox" name="modules[workspace]" checked><small data-scope="workspace"></small><span></span>
-        <input type="checkbox" name="overview"><input type="checkbox" name="details" checked>
-        <input type="checkbox" name="modules[navigation]" checked><small data-scope="navigation"></small><span></span>
-        <input type="checkbox" name="landing"><input type="checkbox" name="navigation" checked>
-        <input type="checkbox" name="modules[notifications]" checked><small data-scope="notifications"></small><span></span>
-        <div data-conflict></div><div id="sp-group-editor"></div><span data-unsaved hidden></span>
-        <a href="#sp-profiles">Profiles</a><details id="sp-profiles"><summary>Agents</summary>
-        <label><input type="checkbox" name="agent_profiles[]">Support</label></details></form>`, 'modules.js');
-    const state = key => page.locator('[data-scope=' + key + '] + span').textContent();
-    assert.equal(await state('workspace'), 'Incomplete');
-    assert.equal(await state('notifications'), 'Blocked');
+test('layout reload waits for failed saves to be retried', async t => {
+    const page = await open(t, '<form data-autosave><input name="header_mode" type="checkbox"></form>');
+    await page.evaluate(() => {
+        const success = window.fetch;
+        window.fetch = async () => {
+            window.fetch = success;
+            return new Response(JSON.stringify({ saved: false }));
+        };
+    });
+    await page.check('[name=header_mode]');
+    await page.waitForSelector('#sp-save-status.bg-danger');
+    assert.equal(await canLeave(page), false);
+    await Promise.all([page.waitForNavigation(), page.getByRole('button', {name:'Retry'}).click()]);
+});
+
+test('serializes global and entity edits and coalesces queued changes', async t => {
+    const page = await open(t, '<form data-autosave><input name="waiting" type="checkbox"></form>' +
+        '<form data-autosave><select name="creation[0]"><option>standard</option><option>exclusive</option></select></form>');
+    await page.evaluate(() => {
+        const send = window.fetch;
+        window.fetch = (...args) => {
+            const result = send(...args);
+            return window.sent.length === 1 ? new Promise(resolve => { window.complete = () => resolve(result); }) : result;
+        };
+    });
+    await page.check('input');
+    await page.selectOption('select', 'exclusive');
+    await page.selectOption('select', 'standard');
+    assert.equal(await canLeave(page), false);
+    assert.equal(await page.evaluate(() => window.sent.length), 1);
+    await page.evaluate(() => window.complete());
+    await saved(page);
+    assert.deepEqual(await page.evaluate(() => window.sent), [
+        {waiting:'on', inline_save:'1'}, {'creation[0]':'standard', inline_save:'1'},
+    ]);
+    assert.equal(await canLeave(page), true);
+});
+
+test('failed writes stay visible until a successful retry', async t => {
+    const page = await open(t, '<form data-autosave><input type="checkbox" name="waiting"></form>');
+    await page.evaluate(() => {
+        const send = window.fetch;
+        window.fetch = () => { window.fetch = send; return new Response('{"saved":false,"message":"Not saved"}'); };
+    });
+    await page.check('input');
+    await page.getByText('Not saved').waitFor();
+    assert.equal(await canLeave(page), false);
+    await page.getByRole('button', {name:'Retry'}).click();
+    await saved(page);
+    assert.equal(await canLeave(page), true);
+});
+
+test('manual JSON is not sent by switches and profiles have independent form owners', async t => {
+    const page = await open(t, '<form class="sp-detail" data-autosave><input name="overview" value="1" type="checkbox">' +
+        '<section data-depends="overview"><input type="checkbox" name="profiles[]" value="7" form="details"></section>' +
+        '<textarea id="sp-searches" name="searches">{}</textarea><button type="button" data-save-json hidden>Save</button></form>' +
+        '<form data-autosave id="details" hidden><input type="hidden" name="feature" value="details"></form>');
+    assert.equal(await page.isVisible('section'), false);
+    await page.fill('textarea', '{"groups":[]}');
     await page.check('[name=overview]');
-    assert.equal(await state('workspace'), 'Incomplete');
-    await page.click('a');
-    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
-    await page.getByLabel('Support').check();
-    assert.equal(await state('workspace'), 'Active');
-    assert.equal(await page.locator('[data-scope=navigation]').textContent(), 'Shortcuts · Support');
-    await page.check('[name=landing]');
-    assert.equal(await page.locator('[data-scope=navigation]').textContent(), 'Shortcuts · Tickets at sign-in · Support');
-    await page.uncheck('[name="modules[notifications]"]');
-    assert.equal(await state('notifications'), 'Off');
-    assert.equal(await page.locator('[data-conflict]').isVisible(), false);
+    await page.check('section input');
+    assert.equal(await canLeave(page), false);
+    await page.click('[data-save-json]');
+    await saved(page);
+    assert.deepEqual(await page.evaluate(() => window.sent), [
+        {overview:'1', inline_save:'1'}, {'profiles[]':'7',feature:'details',inline_save:'1'},
+        {overview:'1',searches:'{"groups":[]}',inline_save:'1'},
+    ]);
 });
