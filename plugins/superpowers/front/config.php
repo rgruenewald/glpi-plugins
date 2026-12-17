@@ -61,7 +61,7 @@ $inline = $posted && ($_POST['inline_save'] ?? '') === '1' && $section !== 'togg
 $error = '';
 if ($posted) {
     try {
-        $savedRevision = Modules::save($audiencePost ? 'audience' : ($tab ?? $section), $_POST);
+        $result = Modules::save($audiencePost ? 'audience' : ($tab ?? $section), $_POST);
         if (!$inline) {
             if ($audiencePost && $section === 'mailer') {
                 Html::redirect($GLOBALS['CFG_GLPI']['root_doc'] . '/plugins/superpowers/front/config.form.php');
@@ -100,7 +100,12 @@ if ($posted) {
         $posted = false;
     }
 }
-$settings = Modules::selected();
+$snapshot = Modules::formSnapshot();
+$revision = $snapshot['revision'];
+if ($error !== '' && ($_POST['revision'] ?? null) !== $revision) {
+    $posted = false;
+}
+$settings = $snapshot['settings'];
 $saved = array_intersect_key($settings, $labels);
 $saved['navigation'] = $settings['interface'];
 $profiles = WorkspaceSettings::profiles();
@@ -109,7 +114,7 @@ $missing = static fn(string $feature): bool => !array_intersect(array_keys($prof
 $recipients = array_intersect(explode(',', NotificationSettings::get('agent_profiles')), array_keys($profiles));
 $needsAgents = WorkspaceSettings::effective('navigation') === '1' || WorkspaceSettings::effective('landing') === '1';
 $issues = [];
-if (!$settings['appearance'] && !Branding::read() && !$needsAgents && WorkspaceSettings::effective('logo') !== 'tickets') {
+if (!$settings['appearance'] && !$snapshot['branding'] && !$needsAgents && WorkspaceSettings::effective('logo') !== 'tickets') {
     $issues['navigation'] = __('Select at least one feature.', 'superpowers');
 } elseif ((WorkspaceSettings::effective('navigation') === '1' && $missing('navigation'))
     || (WorkspaceSettings::effective('landing') === '1' && $missing('landing'))
@@ -138,17 +143,12 @@ $status = static fn(string $key): array => match (true) {
     isset($issues[$key]) => [__('Incomplete', 'superpowers'), 'warning'],
     default => [__('Active', 'superpowers'), 'success'],
 };
-if ($inline && isset($savedRevision)) {
+if ($inline && isset($result)) {
     [$state, $color] = $status($section);
-    $default = match ($tab) {
-        'overview' => WorkspaceSettings::systemDefault('default_dashboard_mini_ticket'),
-        'layout' => WorkspaceSettings::systemDefault('page_layout'),
-        default => null,
-    };
     header('Content-Type: application/json');
     echo json_encode([
         'branding' => $tab === 'branding' ? Branding::appearance() : null,
-        'saved' => true, 'revision' => $savedRevision, 'original' => $default, 'state' => $state, 'color' => $color,
+        'saved' => true, 'revision' => $result['revision'], 'original' => $result['original'], 'state' => $state, 'color' => $color,
         'issue' => $saved[$section] && $section !== 'notifications' ? ($issues[$section] ?? '') : '',
     ], JSON_THROW_ON_ERROR);
     exit;
@@ -184,7 +184,7 @@ $check = static function (string $name, string $label, bool $checked, string $va
     </label>
 <?php };
 ?>
-<div id="superpowers-settings" class="text-break" data-revision="<?= Modules::revision() ?>">
+<div id="superpowers-settings" class="text-break" data-revision="<?= $revision ?>">
     <?php if (Modules::conflict()): ?>
         <p class="alert alert-danger"><?= $escape(__('Deactivate the predecessor plugins before using Superpowers.', 'superpowers')) ?></p>
     <?php elseif ($section === ''): ?>
@@ -205,6 +205,7 @@ $check = static function (string $name, string $label, bool $checked, string $va
                     <p class="mb-auto"><?= $escape($descriptions[$key]) ?></p>
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <form method="post" action="?section=toggle">
+                            <input type="hidden" name="revision" value="<?= $revision ?>">
                             <?= $csrf() ?>
                             <input type="hidden" name="module" value="<?= $key === 'navigation' ? 'interface' : $key ?>">
                             <input type="hidden" name="enabled" value="<?= $enabled ? '0' : '1' ?>">
@@ -225,6 +226,7 @@ $check = static function (string $name, string $label, bool $checked, string $va
         [$state, $color] = $status($section);
         ?>
         <form method="post" action="<?= $escape($action) ?>" class="card sp-detail sp-settings" <?= $tabs || in_array($section, ['notifications', 'knowledge'], true) ? 'data-autosave' : '' ?>>
+            <input type="hidden" name="revision" value="<?= $revision ?>">
             <div class="card-header gap-2 py-2">
                 <?php $back = $escape(__('Back to modules', 'superpowers')); ?>
                 <a class="btn btn-icon btn-ghost-secondary flex-shrink-0" href="config.php#sp-<?= $section ?>"
@@ -418,7 +420,7 @@ $check = static function (string $name, string $label, bool $checked, string $va
                         <?php $audience->panel('navigation', __('Header & navigation', 'superpowers'), 'menu_source', true); ?>
                     </fieldset>
                 <?php elseif ($tab === 'branding'):
-                    $brand = Branding::read();
+                    $brand = $snapshot['branding'];
                     $de = $locale === 'de';
                     $demoTickets = [
                         [1084, $de ? 'VPN-Zugang einrichten' : 'Set up VPN access', 'Mia Berger', 'new', '09:42'],
@@ -435,7 +437,6 @@ $check = static function (string $name, string $label, bool $checked, string $va
                     ];
                     $colorNames = [__('Menu', 'superpowers'), __('Text and icons', 'superpowers'), __('Buttons', 'superpowers'), __('Active items', 'superpowers'), __('Workspace background', 'superpowers')];
                     ?>
-                    <input type="hidden" name="revision" value="<?= Modules::revision() ?>">
                     <div id="sp-brand-editor" data-standard="<?= $escape($GLOBALS['CFG_GLPI']['root_doc'] . '/pics/logos/logo-GLPI-100-white.png') ?>" data-logo="<?= $escape($brand['image'] ?? '') ?>">
                         <section class="sp-card">
                             <h3><?= $escape(__('Logo', 'superpowers')) ?></h3>
@@ -671,7 +672,7 @@ $check = static function (string $name, string $label, bool $checked, string $va
                 </div>
             <?php endif; ?>
         </form>
-        <?php $audience->forms($action); ?>
+        <?php $audience->forms($action, $revision); ?>
     <?php endif; ?>
 </div>
 <?php Html::footer();

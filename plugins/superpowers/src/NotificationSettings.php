@@ -13,12 +13,16 @@ final class NotificationSettings
     public const CONTEXT = 'plugin:superpowers';
     private static ?array $values = null;
 
+    public static function loadSnapshot(array $config): void
+    {
+        $values = json_decode($config['notifications'] ?? '{}', true);
+        self::$values = is_array($values) ? $values : [];
+    }
+
     public static function get(string $key): string
     {
         if (self::$values === null) {
-            $config = Config::getConfigurationValues(self::CONTEXT, ['notifications']);
-            $values = json_decode($config['notifications'] ?? '{}', true);
-            self::$values = is_array($values) ? $values : [];
+            self::loadSnapshot(Config::getConfigurationValues(self::CONTEXT, ['notifications']));
         }
         return self::$values[$key] ?? '';
     }

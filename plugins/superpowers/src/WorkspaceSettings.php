@@ -27,12 +27,16 @@ final class WorkspaceSettings
 
     public const AUDIENCES = ['overview', 'details', 'navigation', 'landing', 'compact', 'logo', 'knowledge', 'mailer'];
 
+    public static function loadSnapshot(array $config): void
+    {
+        $values = json_decode($config['workspace'] ?? '{}', true);
+        self::$values = is_array($values) ? $values : [];
+    }
+
     public static function get(string $key): string
     {
         if (self::$values === null) {
-            $config = Config::getConfigurationValues(self::CONTEXT, ['workspace']);
-            $values = json_decode($config['workspace'] ?? '{}', true);
-            self::$values = is_array($values) ? $values : [];
+            self::loadSnapshot(Config::getConfigurationValues(self::CONTEXT, ['workspace']));
         }
         return self::$values[$key] ?? self::SIDEBAR_DEFAULTS[$key] ?? ($key === 'searches' ? '{}' : '');
     }
@@ -162,13 +166,14 @@ final class WorkspaceSettings
         $values['shortcuts'] = $raw === '' ? 'none' : $raw;
     }
 
-    public static function save(string $section, array $input): void
+    public static function save(string $section, array $input): ?string
     {
         // Registration may have cached an older snapshot before the writer acquired the lock.
         self::$values = null;
         // Only fields owned by this page may replace stored values.
         self::get('logo');
         $values = self::$values;
+        $original = null;
         $checked = static fn(string $key): string => ($input[$key] ?? '') === '1' ? '1' : '0';
         if ($section === 'layout') {
             // Keep the existing keys so older layouts and the saved profile selection survive.
@@ -203,7 +208,7 @@ final class WorkspaceSettings
                 }
                 $values['shortcuts'] = $links ? implode(',', array_unique($links)) : 'none';
             }
-            self::saveDefault('page_layout', $input);
+            $original = self::saveDefault('page_layout', $input);
         } elseif ($section === 'start') {
             $values['logo'] = ($input['logo'] ?? '') === 'tickets' ? 'tickets' : 'default';
             $values['landing'] = $checked('landing');
@@ -231,7 +236,7 @@ final class WorkspaceSettings
             if ($values['overview'] === '1' && isset($input['searches'])) {
                 $values['searches'] = self::mergeGroups($input['searches']);
             }
-            self::saveDefault('default_dashboard_mini_ticket', $input);
+            $original = self::saveDefault('default_dashboard_mini_ticket', $input);
         } elseif ($section === 'details') {
             $values['details'] = $checked('details');
         } elseif ($section === 'knowledge') {
@@ -263,6 +268,7 @@ final class WorkspaceSettings
         if (Config::getConfigurationValues(self::CONTEXT)['workspace'] !== $json) {
             throw new \RuntimeException('Ticket Workspace settings not saved');
         }
+        return $original;
     }
 
     public static function dashboards(): array
@@ -276,10 +282,13 @@ final class WorkspaceSettings
         return Config::getConfigurationValues('core', [$name])[$name] ?? '';
     }
 
-    private static function saveDefault(string $name, array $input): void
+    private static function saveDefault(string $name, array $input): ?string
     {
         if (!isset($input['original_default'])) {
-            return;
+            return null;
+        }
+        if (self::systemDefault($name) !== $input['original_default']) {
+            throw new InvalidArgumentException('default');
         }
         $next = $input[$name] ?? $input['original_default'];
         if ($name === 'default_dashboard_mini_ticket') {
@@ -292,10 +301,9 @@ final class WorkspaceSettings
             }
         }
         if ($next === $input['original_default']) {
-            return;
+            return null;
         }
-        if (!is_string($next) || !Session::haveRight('config', UPDATE) || Session::getCurrentInterface() !== 'central'
-            || self::systemDefault($name) !== $input['original_default']) {
+        if (!is_string($next) || !Session::haveRight('config', UPDATE) || Session::getCurrentInterface() !== 'central') {
             throw new InvalidArgumentException('default');
         }
         if ($name === 'page_layout' ? !in_array($next, ['horizontal', 'vertical'], true)
@@ -306,6 +314,7 @@ final class WorkspaceSettings
         if (self::systemDefault($name) !== $next) {
             throw new \RuntimeException('GLPI default not saved');
         }
+        return $next;
     }
 
     private static function mergeGroups(mixed $raw): string

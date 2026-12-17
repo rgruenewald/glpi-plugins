@@ -407,8 +407,22 @@ async function mailSettings(page) {
   const access = root.locator('[data-feature=mailer] label').filter({hasText:'Super-Admin'}).locator('input');
   const toggleProfiles = root.locator('[data-feature=mailer] summary');
   await toggleProfiles.click();
+  const second = await login(page.context().browser());
+  await second.goto(page.url());
+  const fallback = second.locator('#sp-access-mailer');
+  await expect(fallback.locator('[name=revision]')).toHaveValue(await root.getAttribute('data-revision'));
   await access.uncheck();
   await saved(page);
+  // Submit the stale fallback form in an independent session, without JS rewriting its revision.
+  const stale = await fallback.evaluate(async form => {
+    const data = new FormData(form);
+    data.set('inline_save', '1');
+    const response = await fetch(form.action, {method:'POST', body:data});
+    return response.json();
+  });
+  expect(stale.saved).toBe(false);
+  expect(stale.message).toContain('changed elsewhere');
+  await second.close();
   expect((await page.request.get('/plugins/superpowers/front/new.php')).status()).toBe(403);
   const settingsUrl = page.url();
   await page.goto('/front/ticket.form.php?id=' + ticket);

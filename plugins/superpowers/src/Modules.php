@@ -17,6 +17,7 @@ final class Modules
     private const PREDECESSORS = ['ticketmailer', 'ticketboard', 'agentnotifications', 'ticketworkspace', 'knowledgebase'];
 
     private static ?array $registration = null;
+    private static ?bool $formLegacyNavigation = null;
 
     public static function register(callable $register): void
     {
@@ -58,9 +59,9 @@ final class Modules
         return false;
     }
 
-    public static function selected(): array
+    public static function selected(?array $config = null): array
     {
-        $config = Config::getConfigurationValues(self::CONTEXT, ['modules']);
+        $config ??= Config::getConfigurationValues(self::CONTEXT, ['modules']);
         $values = json_decode($config['modules'] ?? '{}', true);
         $selected = [];
         foreach (self::KEYS as $key) {
@@ -73,7 +74,7 @@ final class Modules
 
     public static function legacyNavigation(): bool
     {
-        return self::$registration['modules']['legacy_navigation'] ?? self::selected()['navigation'];
+        return self::$registration['modules']['legacy_navigation'] ?? self::$formLegacyNavigation ?? self::selected()['navigation'];
     }
 
     public static function enabled(string $key): bool
@@ -98,13 +99,29 @@ final class Modules
     }
 
     // Refuse stale forms, including edits made in another tab to the same JSON document.
-    public static function revision(): string
+    public static function revision(?array $config = null): string
     {
-        $config = Config::getConfigurationValues(self::CONTEXT, ['modules', 'workspace', 'notifications', 'branding']);
+        $config ??= self::configuration();
         return hash('sha256', serialize([$config['modules'] ?? '', $config['workspace'] ?? '', $config['notifications'] ?? '', $config['branding'] ?? '']));
     }
 
-    public static function save(string $section, array $input): string
+    private static function configuration(): array
+    {
+        return Config::getConfigurationValues(self::CONTEXT, ['modules', 'workspace', 'notifications', 'branding']);
+    }
+
+    // Read the revision and form data in one SELECT, replacing any earlier hook caches.
+    public static function formSnapshot(): array
+    {
+        $config = self::configuration();
+        WorkspaceSettings::loadSnapshot($config);
+        NotificationSettings::loadSnapshot($config);
+        $settings = self::selected($config);
+        self::$formLegacyNavigation = $settings['navigation'];
+        return ['revision' => self::revision($config), 'settings' => $settings, 'branding' => Branding::read($config)];
+    }
+
+    public static function save(string $section, array $input): array
     {
         global $DB;
         if (($input['complete'] ?? '') !== '1' || self::conflict()) {
@@ -121,14 +138,17 @@ final class Modules
         }
     }
 
-    private static function saveLocked(string $section, array $input): string
+    private static function saveLocked(string $section, array $input): array
     {
         global $DB;
         $DB->beginTransaction();
         try {
-            if (isset($input['revision']) && $input['revision'] !== self::revision()) {
+            $config = self::configuration();
+            $original = null;
+            if (($input['revision'] ?? null) !== self::revision($config)) {
                 throw new InvalidArgumentException('stale');
             }
+            NotificationSettings::loadSnapshot($config);
             if ($section === 'toggle') {
                 self::toggle($input['module'] ?? '', $input['enabled'] ?? '');
             } elseif ($section === 'branding') {
@@ -139,7 +159,7 @@ final class Modules
                     'agent_profiles' => $input['recipients'] ?? [],
                 ]);
             } else {
-                WorkspaceSettings::save($section, $input);
+                $original = WorkspaceSettings::save($section, $input);
                 if ($section === 'layout') {
                     $selected = self::selected();
                     $selected['appearance'] = ($input['compact'] ?? '') === '1';
@@ -149,7 +169,7 @@ final class Modules
             $revision = self::revision();
             $DB->commit();
             unset($_SESSION['glpimenu']);
-            return $revision;
+            return ['revision' => $revision, 'original' => $original];
         } catch (Throwable $error) {
             $DB->rollBack();
             throw $error;

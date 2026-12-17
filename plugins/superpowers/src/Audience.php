@@ -39,11 +39,12 @@ final class Audience
         </details>
     <?php }
 
-    public function forms(string $action): void
+    public function forms(string $action, string $revision): void
     {
         foreach ($this->owners as $feature): ?>
             <form hidden method="post" action="<?= htmlspecialchars($action) ?>" id="sp-access-<?= $feature ?>" data-autosave>
                 <?= Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()]) ?>
+                <input type="hidden" name="revision" value="<?= htmlspecialchars($revision) ?>">
                 <input type="hidden" name="feature" value="<?= $feature ?>">
                 <input type="hidden" name="complete" value="1">
             </form>

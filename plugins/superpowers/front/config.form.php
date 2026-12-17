@@ -59,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 Html::header(__('Outbound email', 'superpowers'), $config_url, 'config', 'plugins');
 
+$revision = \GlpiPlugin\Superpowers\Modules::formSnapshot()['revision'];
 $audience = new \GlpiPlugin\Superpowers\Audience();
 $settings = PluginSuperpowersConfig::forEntity(0);
 $footer = static function () use ($escape): void {
@@ -69,7 +70,7 @@ $footer = static function () use ($escape): void {
         . '<span role="status" data-result></span></div></form>';
 };
 $back = $escape(__('Back to modules', 'superpowers'));
-echo '<div id="superpowers-settings" data-revision="' . \GlpiPlugin\Superpowers\Modules::revision() . '" class="text-break" data-error="'
+echo '<div id="superpowers-settings" data-revision="' . $revision . '" class="text-break" data-error="'
     . $escape(__('Save could not be confirmed. Check the settings before trying again.', 'superpowers')) . '">'
     . '<div class="card sp-detail sp-settings sp-mail"><div class="card-header gap-2 py-2">'
     . '<a href="config.php#sp-mailer" class="btn btn-icon btn-ghost-secondary flex-shrink-0" title="' . $back . '" aria-label="' . $back . '">'
@@ -122,7 +123,7 @@ $footer();
 echo '<div data-mail-panel="replies">';
 $audience->panel('mailer', 'Ticketmailer');
 echo '</div></div>';
-$audience->forms('config.php?section=mailer');
+$audience->forms('config.php?section=mailer', $revision);
 
 global $DB;
 $active_entities = array_values(array_unique(array_map('intval', Session::getActiveEntities())));

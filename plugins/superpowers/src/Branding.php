@@ -64,9 +64,9 @@ final class Branding
         return $data;
     }
 
-    public static function read(): array
+    public static function read(?array $config = null): array
     {
-        $config = Config::getConfigurationValues(Modules::CONTEXT, ['branding']);
+        $config ??= Config::getConfigurationValues(Modules::CONTEXT, ['branding']);
         $data = json_decode($config['branding'] ?? '[]', true);
         return is_array($data) ? $data : [];
     }

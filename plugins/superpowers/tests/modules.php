@@ -240,6 +240,21 @@ namespace {
         check(!$workspace::allows($feature), 'empty audience denies access');
     }
     check(!$DB->locked, 'released lock after stale request');
+    try {
+        Modules::save('audience', ['feature'=>'mailer', 'profiles'=>['5'], 'complete'=>'1']);
+        throw new RuntimeException('missing revision accepted');
+    } catch (InvalidArgumentException $expected) {
+        check($expected->getMessage() === 'stale', 'revision required without JS');
+    }
+    foreach (['layout'=>['page_layout','vertical','horizontal'], 'overview'=>['default_dashboard_mini_ticket','disabled','mini_tickets']] as $tab => [$key,$original,$changed]) {
+        Config::$values[$key] = $changed;
+        try {
+            Modules::save($tab, ['complete'=>'1','revision'=>Modules::revision(),'original_default'=>$original,$key=>$original]);
+            throw new RuntimeException('stale GLPI default accepted');
+        } catch (InvalidArgumentException $expected) {
+            check($expected->getMessage() === 'default' && Config::$values[$key] === $changed, 'unrelated save preserves changed default');
+        }
+    }
     $DB->locked = true;
     try {
         Modules::save('audience', ['feature'=>'mailer', 'profiles'=>['5'], 'complete'=>'1']);
@@ -251,6 +266,8 @@ namespace {
     $current = json_decode(Config::$values['workspace'], true);
     $current['profiles_details'] = '5';
     Config::$values['workspace'] = json_encode($current);
+    $snapshot = Modules::formSnapshot();
+    check($workspace::allows('details') && $snapshot['revision'] === Modules::revision(), 'rendered profiles match revision, not cached registration');
     Modules::save('audience', ['feature'=>'logo', 'profiles'=>[], 'complete'=>'1', 'revision'=>Modules::revision()]);
     check($workspace::allows('details') && !$DB->locked, 'read current profiles under lock');
     check(!Modules::enabled('mailer') && Modules::active('mailer'), 'mailer administration survives exclusion');
