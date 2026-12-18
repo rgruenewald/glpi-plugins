@@ -4,7 +4,7 @@
 
 Run `mise install` and `mise trust .mise.toml` after reviewing the project configuration.
 `./scripts/ci all` re-executes with the pinned Node and Python versions. mise selects npm 12.2.3
-before the npm bundled with Node 26.15.0. CI checks both versions explicitly. `packageManager` documents
+before the npm bundled with Node 26.15.1. CI checks both versions explicitly. `packageManager` documents
 that version. `scripts/toolchain.env` pins Composer, the four PHP matrix images,
 and the GLPI archive. Dockerfiles pin base images; Compose uses matching digest-pinned
 MariaDB and Mailpit images for development and packaged integration. OS package

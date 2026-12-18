@@ -1,7 +1,7 @@
 # GLPI 12 image with explicit plugin lifecycle. Pinned to a
 # specific minor version so updates don't drift.
 
-FROM php:8.6-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
+FROM php:8.6-apache@sha256:80f410839506c2233659b991cf9554c3c71154e0335279590f9f29b4080f6df6
 
 ARG GLPI_VERSION=12.0.3
 ARG GLPI_SHA256=7be43a9b472db86506975ccef278e8f1f8164c556b399e057184dae9fdedce02
