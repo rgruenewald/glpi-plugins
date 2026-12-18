@@ -29,7 +29,7 @@ python_bin=$(mise which python3)
 PATH="$(dirname "$python_bin"):$PATH"
 export PATH
 test "$(python3 --version)" = "Python 3.15.3" || { echo "Pinned Python is required." >&2; exit 1; }
-test "$(node --version)" = v26.15.0 || { echo "Pinned Node is required." >&2; exit 1; }
+test "$(node --version)" = v26.15.1 || { echo "Pinned Node is required." >&2; exit 1; }
 test "$(npm --version)" = 12.2.3 || { echo "Use the npm version pinned by mise." >&2; exit 1; }
 
 # Workers share the parent evidence directory and never initialize/finalize it.
